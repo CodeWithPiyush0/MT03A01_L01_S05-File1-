@@ -1,0 +1,1054 @@
+{
+ "version": "0.2",
+ "skill_code": "MT03A01_L01_S05",
+ "lo_code": "MT03A01_L01",
+ "grade": "G3",
+ "attribute": "A01",
+ "skill_type": "CORE",
+ "part_label": "",
+ "theme": "toybox",
+ "title": {
+  "hi": "संख्या बनाओ, संख्या तोड़ो",
+  "en": "Composes & decomposes 3-digit numbers"
+ },
+ "landing_hero": {
+  "kind": "hto_build",
+  "n": 243,
+  "beats": {
+   "h": 5.99,
+   "t": 6.46,
+   "o": 6.89,
+   "make": 7.8,
+   "break": 8.27,
+   "cheer": 8.64,
+   "end": 9.13
+  }
+ },
+ "skill_description_hi": "3-अंकीय संख्याओं की सैकड़ा, दहाई और इकाई में रचना और विघटन करता है (ठोस, सचित्र, संख्यात्मक)।",
+ "phase_distribution": {
+  "tutorial": 4,
+  "guided": 9,
+  "practice": 2
+ },
+ "scaffold_rules": {
+  "nudge_timeout_ms": {
+   "tutorial": 12000,
+   "guided": 12000,
+   "practice": 12000,
+   "independent": 12000
+  },
+  "max_attempts": 3
+ },
+ "signals_expected": [
+  "slide_entered",
+  "slide_completed",
+  "hto_demo_done",
+  "hto_built",
+  "mcq_correct",
+  "numpad_correct",
+  "hto_tray_round",
+  "mastery_score",
+  "lesson_completed"
+ ],
+ "assets": {
+  "audio_ext": "ogg",
+  "img_ext": "webp",
+  "audio": {
+   "sfx_celebrate": "assets/voiceover/sfx_celebrate.ogg",
+   "vo_cel": "assets/voiceover/vo_cel.ogg",
+   "vo_g1_correct": "assets/voiceover/vo_g1_correct.ogg",
+   "vo_g1_correct_late": "assets/voiceover/vo_g1_correct_late.ogg",
+   "vo_g1_prompt": "assets/voiceover/vo_g1_prompt.ogg",
+   "vo_g1_w1_h": "assets/voiceover/vo_g1_w1_h.ogg",
+   "vo_g1_w1_o": "assets/voiceover/vo_g1_w1_o.ogg",
+   "vo_g1_w1_t": "assets/voiceover/vo_g1_w1_t.ogg",
+   "vo_g1_w2_h": "assets/voiceover/vo_g1_w2_h.ogg",
+   "vo_g1_w2_o": "assets/voiceover/vo_g1_w2_o.ogg",
+   "vo_g1_w2_t": "assets/voiceover/vo_g1_w2_t.ogg",
+   "vo_g2_correct": "assets/voiceover/vo_g2_correct.ogg",
+   "vo_g2_correct_late": "assets/voiceover/vo_g2_correct_late.ogg",
+   "vo_g2_go_o": "assets/voiceover/vo_g2_go_o.ogg",
+   "vo_g2_go_t": "assets/voiceover/vo_g2_go_t.ogg",
+   "vo_g2_prompt": "assets/voiceover/vo_g2_prompt.ogg",
+   "vo_g2_wr1": "assets/voiceover/vo_g2_wr1.ogg",
+   "vo_g3_correct": "assets/voiceover/vo_g3_correct.ogg",
+   "vo_g3_correct_late": "assets/voiceover/vo_g3_correct_late.ogg",
+   "vo_g3_prompt": "assets/voiceover/vo_g3_prompt.ogg",
+   "vo_g3_wr2": "assets/voiceover/vo_g3_wr2.ogg",
+   "vo_g3_wr3": "assets/voiceover/vo_g3_wr3.ogg",
+   "vo_g4_correct": "assets/voiceover/vo_g4_correct.ogg",
+   "vo_g4_correct_late": "assets/voiceover/vo_g4_correct_late.ogg",
+   "vo_g4_prompt": "assets/voiceover/vo_g4_prompt.ogg",
+   "vo_g4_wr2": "assets/voiceover/vo_g4_wr2.ogg",
+   "vo_g4_wr3": "assets/voiceover/vo_g4_wr3.ogg",
+   "vo_g5_correct": "assets/voiceover/vo_g5_correct.ogg",
+   "vo_g5_correct_late": "assets/voiceover/vo_g5_correct_late.ogg",
+   "vo_g5_prompt": "assets/voiceover/vo_g5_prompt.ogg",
+   "vo_g5_wr2": "assets/voiceover/vo_g5_wr2.ogg",
+   "vo_g6_correct": "assets/voiceover/vo_g6_correct.ogg",
+   "vo_g6_correct_late": "assets/voiceover/vo_g6_correct_late.ogg",
+   "vo_g6_prompt": "assets/voiceover/vo_g6_prompt.ogg",
+   "vo_g6_wr2": "assets/voiceover/vo_g6_wr2.ogg",
+   "vo_g7_correct": "assets/voiceover/vo_g7_correct.ogg",
+   "vo_g7_correct_late": "assets/voiceover/vo_g7_correct_late.ogg",
+   "vo_g7_prompt": "assets/voiceover/vo_g7_prompt.ogg",
+   "vo_g7_wr2": "assets/voiceover/vo_g7_wr2.ogg",
+   "vo_g8_prompt": "assets/voiceover/vo_g8_prompt.ogg",
+   "vo_g8_wr2": "assets/voiceover/vo_g8_wr2.ogg",
+   "vo_g8_wr3": "assets/voiceover/vo_g8_wr3.ogg",
+   "vo_g9_prompt": "assets/voiceover/vo_g9_prompt.ogg",
+   "vo_g9_wr2": "assets/voiceover/vo_g9_wr2.ogg",
+   "vo_g9_wr3": "assets/voiceover/vo_g9_wr3.ogg",
+   "vo_gm_ask": "assets/voiceover/vo_gm_ask.ogg",
+   "vo_gm_end": "assets/voiceover/vo_gm_end.ogg",
+   "vo_gm_intro1": "assets/voiceover/vo_gm_intro1.ogg",
+   "vo_gm_intro2": "assets/voiceover/vo_gm_intro2.ogg",
+   "vo_gm_intro3": "assets/voiceover/vo_gm_intro3.ogg",
+   "vo_gm_ok1": "assets/voiceover/vo_gm_ok1.ogg",
+   "vo_gm_ok1_late": "assets/voiceover/vo_gm_ok1_late.ogg",
+   "vo_gm_ok2": "assets/voiceover/vo_gm_ok2.ogg",
+   "vo_gm_ok2_late": "assets/voiceover/vo_gm_ok2_late.ogg",
+   "vo_gm_ok3": "assets/voiceover/vo_gm_ok3.ogg",
+   "vo_gm_ok3_late": "assets/voiceover/vo_gm_ok3_late.ogg",
+   "vo_gm_ok4": "assets/voiceover/vo_gm_ok4.ogg",
+   "vo_gm_ok4_late": "assets/voiceover/vo_gm_ok4_late.ogg",
+   "vo_gm_w1": "assets/voiceover/vo_gm_w1.ogg",
+   "vo_gm_w2": "assets/voiceover/vo_gm_w2.ogg",
+   "vo_gm_w3": "assets/voiceover/vo_gm_w3.ogg",
+   "vo_landing": "assets/voiceover/vo_landing.ogg",
+   "vo_look": "assets/voiceover/vo_look.ogg",
+   "vo_look_htu": "assets/voiceover/vo_look_htu.ogg",
+   "vo_pt_guided": "assets/voiceover/vo_pt_guided.ogg",
+   "vo_pt_practice": "assets/voiceover/vo_pt_practice.ogg",
+   "vo_pt_tutorial": "assets/voiceover/vo_pt_tutorial.ogg",
+   "vo_right_is": "assets/voiceover/vo_right_is.ogg",
+   "vo_shabash": "assets/voiceover/vo_shabash.ogg",
+   "vo_t1_hundred": "assets/voiceover/vo_t1_hundred.ogg",
+   "vo_t1_intro": "assets/voiceover/vo_t1_intro.ogg",
+   "vo_t1_one": "assets/voiceover/vo_t1_one.ogg",
+   "vo_t1_recap": "assets/voiceover/vo_t1_recap.ogg",
+   "vo_t1_ten": "assets/voiceover/vo_t1_ten.ogg",
+   "vo_t2_count": "assets/voiceover/vo_t2_count.ogg",
+   "vo_t2_expand": "assets/voiceover/vo_t2_expand.ogg",
+   "vo_t2_h": "assets/voiceover/vo_t2_h.ogg",
+   "vo_t2_intro": "assets/voiceover/vo_t2_intro.ogg",
+   "vo_t2_num": "assets/voiceover/vo_t2_num.ogg",
+   "vo_t2_o": "assets/voiceover/vo_t2_o.ogg",
+   "vo_t2_t": "assets/voiceover/vo_t2_t.ogg",
+   "vo_t3_done": "assets/voiceover/vo_t3_done.ogg",
+   "vo_t3_h": "assets/voiceover/vo_t3_h.ogg",
+   "vo_t3_intro": "assets/voiceover/vo_t3_intro.ogg",
+   "vo_t3_num": "assets/voiceover/vo_t3_num.ogg",
+   "vo_t3_o": "assets/voiceover/vo_t3_o.ogg",
+   "vo_t3_sent": "assets/voiceover/vo_t3_sent.ogg",
+   "vo_t3_t": "assets/voiceover/vo_t3_t.ogg",
+   "vo_t3_table": "assets/voiceover/vo_t3_table.ogg",
+   "vo_t3_you": "assets/voiceover/vo_t3_you.ogg",
+   "vo_t4_intro": "assets/voiceover/vo_t4_intro.ogg",
+   "vo_t4_n0": "assets/voiceover/vo_t4_n0.ogg",
+   "vo_t4_n1": "assets/voiceover/vo_t4_n1.ogg",
+   "vo_t4_n2": "assets/voiceover/vo_t4_n2.ogg",
+   "vo_t4_z0": "assets/voiceover/vo_t4_z0.ogg",
+   "vo_t4_z1": "assets/voiceover/vo_t4_z1.ogg",
+   "vo_t4_z2": "assets/voiceover/vo_t4_z2.ogg"
+  },
+  "audio_text": {
+   "vo_cel": "शाबाश! आपने कर दिखाया।",
+   "vo_g1_correct": "शाबाश! ब्लॉक्स की कुल संख्या, एक सौ तिरपन।",
+   "vo_g1_correct_late": "ब्लॉक्स की कुल संख्या, एक सौ तिरपन।",
+   "vo_g1_prompt": "ब्लॉक्स गिनिए और उसके नीचे खाली डिब्बे में उसका सही अंक लिखिए — पहले सैकड़ा, फिर दहाई, फिर इकाई।",
+   "vo_g1_w1_h": "ध्यान से देखिए, कितने सैकड़े हैं।",
+   "vo_g1_w1_o": "ध्यान से देखिए, कितनी इकाइयाँ हैं।",
+   "vo_g1_w1_t": "ध्यान से देखिए, कितनी दहाइयाँ हैं।",
+   "vo_g1_w2_h": "यहाँ एक सैकड़ा है।",
+   "vo_g1_w2_o": "यहाँ तीन इकाइयाँ हैं।",
+   "vo_g1_w2_t": "यहाँ पाँच बंडल हैं।",
+   "vo_g2_correct": "शाबाश! तीन सैकड़े, पाँच दहाइयाँ और छः इकाइयाँ — तीन सौ छप्पन।",
+   "vo_g2_correct_late": "तीन सैकड़े, पाँच दहाइयाँ और छः इकाइयाँ — तीन सौ छप्पन।",
+   "vo_g2_go_o": "और फिर इकाइयाँ रखिए।",
+   "vo_g2_go_t": "फिर दहाइयाँ रखिए।",
+   "vo_g2_prompt": "ब्लॉक्स से तीन सौ छप्पन बनाइए। पहले सैकड़ा रखिए।",
+   "vo_g2_wr1": "ध्यान से देखिए, तीन सैकड़े हैं, पाँच दहाइयाँ, और छः इकाइयाँ हैं।",
+   "vo_g3_correct": "शाबाश! तीन सौ पाँच यानी तीन सैकड़े, पाँच इकाइयाँ और दहाई एक भी नहीं।",
+   "vo_g3_correct_late": "तीन सौ पाँच यानी तीन सैकड़े, पाँच इकाइयाँ और दहाई एक भी नहीं।",
+   "vo_g3_prompt": "दिए हुए ब्लॉक्स को गिनिए। इनसे कौन-सी संख्या बनती है? सही संख्या चुनिए।",
+   "vo_g3_wr2": "इसमें तीन सैकड़े, शून्य दहाइयाँ, और पाँच इकाइयाँ हैं।",
+   "vo_g3_wr3": "कुल 305 ब्लॉक्स हैं।",
+   "vo_g4_correct": "शाबाश! पाँच सौ तेईस यानी पाँच सैकड़े, दो दहाइयाँ और तीन इकाइयाँ।",
+   "vo_g4_correct_late": "पाँच सौ तेईस यानी पाँच सैकड़े, दो दहाइयाँ और तीन इकाइयाँ।",
+   "vo_g4_prompt": "5 सैकड़े, 2 दहाइयाँ और 3 इकाइयाँ मिलकर कौन-सी संख्या बनती है? सही संख्या चुनिए।",
+   "vo_g4_wr2": "इसमें पाँच सैकड़े, दो दहाइयाँ, और तीन इकाइयाँ हैं।",
+   "vo_g4_wr3": "कुल 523 ब्लॉक्स हैं।",
+   "vo_g5_correct": "शाबाश! चार सौ बासठ।",
+   "vo_g5_correct_late": "चार सौ बासठ।",
+   "vo_g5_prompt": "चार सैकड़े, 6 दहाइयाँ और दो इकाइयाँ — कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
+   "vo_g5_wr2": "चार सैकड़े, छः दहाइयाँ, और 2 इकाइयाँ।",
+   "vo_g6_correct": "शाबाश! तीन सौ आठ।",
+   "vo_g6_correct_late": "तीन सौ आठ।",
+   "vo_g6_prompt": "तीन सैकड़े, शून्य दहाइयाँ और आठ इकाइयाँ — कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
+   "vo_g6_wr2": "तीन सैकड़े, शून्य दहाइयाँ और आठ इकाइयाँ।",
+   "vo_g7_correct": "शाबाश! दो सौ चालीस।",
+   "vo_g7_correct_late": "दो सौ चालीस।",
+   "vo_g7_prompt": "दो सैकड़े, चार दहाइयाँ और शून्य इकाइयाँ — कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
+   "vo_g7_wr2": "दो सैकड़े, चार दहाइयाँ और शून्य इकाइयाँ।",
+   "vo_g8_prompt": "संख्या 607 के लिए, सही संख्या वाक्य चुनिए।",
+   "vo_g8_wr2": "संख्या 607 में, छः सैकड़े, शून्य दहाइयाँ और सात इकाइयाँ।",
+   "vo_g8_wr3": "607 का संख्या वाक्य यह है।",
+   "vo_g9_prompt": "संख्या 853 के लिए, सही संख्या वाक्य चुनिए।",
+   "vo_g9_wr2": "संख्या 853 में, आठ सैकड़े, पाँच दहाइयाँ और तीन इकाइयाँ।",
+   "vo_g9_wr3": "आठ सौ तिरपन का संख्या वाक्य यह है।",
+   "vo_gm_ask": "जो ट्रे बाकी ट्रे से अलग है, उस पर टैप कीजिए।",
+   "vo_gm_end": "वाह! मशीन फिर से चल पड़ी। आपकी मदद से सारी मिठाइयाँ बन गईं!",
+   "vo_gm_intro1": "अरे! मेरी मिठाई की मशीन रुक गई है।",
+   "vo_gm_intro2": "हर ट्रे पर एक ही संख्या होनी चाहिए, पर हर बार एक ट्रे अलग है।",
+   "vo_gm_intro3": "अलग ट्रे पर टैप कीजिए, और मशीन फिर से चलाइए!",
+   "vo_gm_ok1": "शाबाश! बाकी सब ट्रे में 342 है, पर इस ट्रे में 324 है।",
+   "vo_gm_ok1_late": "बाकी सब ट्रे में 342 है, पर इस ट्रे में 324 है।",
+   "vo_gm_ok2": "शाबाश! बाकी सब ट्रे में 405 है, पर इस ट्रे में 45 है।",
+   "vo_gm_ok2_late": "बाकी सब ट्रे में 405 है, पर इस ट्रे में 45 है।",
+   "vo_gm_ok3": "शाबाश! बाकी सब ट्रे में 260 है, पर इस ट्रे में 206 है।",
+   "vo_gm_ok3_late": "बाकी सब ट्रे में 260 है, पर इस ट्रे में 206 है।",
+   "vo_gm_ok4": "शाबाश! बाकी सब ट्रे में 518 है, पर इस ट्रे में 581 है।",
+   "vo_gm_ok4_late": "बाकी सब ट्रे में 518 है, पर इस ट्रे में 581 है।",
+   "vo_gm_w1": "ध्यान से देखिए, हर ट्रे पर कौन-सी संख्या है?",
+   "vo_gm_w2": "हर ट्रे की संख्या देखिए। कौन-सी संख्या अलग है?",
+   "vo_gm_w3": "यह ट्रे अलग है। इस पर टैप कीजिए।",
+   "vo_landing": "नमस्ते दोस्त! मैं हूँ स्विफ्टी! आज हम सैकड़ा, दहाई और इकाई से संख्याएँ बनाना और तोड़ना सीखेंगे।",
+   "vo_look": "ध्यान से देखिए।",
+   "vo_look_htu": "ध्यान से देखिए — सैकड़ा, दहाई, इकाई।",
+   "vo_pt_guided": "बहुत बढ़िया! अब हम साथ मिलकर शुरू करते हैं। चलिए, साथ में करें!",
+   "vo_pt_practice": "वाह! अब आपकी बारी।",
+   "vo_pt_tutorial": "ध्यान से देखिए और मेरे साथ जानिए। चलिए, शुरू करें!",
+   "vo_right_is": "सही संख्या यह है।",
+   "vo_shabash": "शाबाश!",
+   "vo_t1_hundred": "अब दस दहाइयों को एक साथ रखें, तो बन गया एक सैकड़ा — सौ।",
+   "vo_t1_intro": "पहले ब्लॉक्स को पहचानते हैं।",
+   "vo_t1_one": "यह एक इकाई है, यानी एक।",
+   "vo_t1_recap": "एक इकाई — एक। एक दहाई — दस। एक सैकड़ा — सौ।",
+   "vo_t1_ten": "दस इकाइयाँ एक के ऊपर एक रखें, तो बन गई एक दहाई, यानी दस।",
+   "vo_t2_count": "हमारे पास 3 सैकड़े, 5 दहाइयाँ और 2 इकाइयाँ हैं।",
+   "vo_t2_expand": "तीन सौ बावन यानी तीन सौ, और पचास, और दो।",
+   "vo_t2_h": "यहाँ तीन सैकड़े हैं।",
+   "vo_t2_intro": "यहाँ हमारे पास कुछ ब्लॉक्स हैं। आइए, इन्हें गिनते हैं।",
+   "vo_t2_num": "अंक तीन, पाँच और दो से बनी संख्या तीन सौ बावन। इसे संख्या की रचना कहते हैं।",
+   "vo_t2_o": "यहाँ दो इकाइयाँ हैं।",
+   "vo_t2_t": "यहाँ पाँच दहाइयाँ हैं।",
+   "vo_t3_done": "शाबाश! दो सौ इकतीस यानी दो सौ, और तीस, और एक। इसे संख्या का विघटन कहते हैं।",
+   "vo_t3_h": "अब इस तालिका के सैकड़े में, दो सैकड़े बनाते हैं।",
+   "vo_t3_intro": "अब इसका उल्टा करते हैं — एक संख्या को तोड़ते हैं।",
+   "vo_t3_num": "यह संख्या है दो सौ इकतीस।",
+   "vo_t3_o": "इस बटन पर टैप करके 1 इकाई का ब्लॉक रखिए।",
+   "vo_t3_sent": "इसका संख्या वाक्य है: दो सौ जोड़ तीस जोड़ एक।",
+   "vo_t3_t": "इस बटन पर टैप करके 3 दहाई के बंडल रखिए।",
+   "vo_t3_table": "यह एक सैकड़ा, दहाई और इकाई की तालिका है।",
+   "vo_t3_you": "अब आप दहाई और इकाई के ब्लॉक्स बनाइए।",
+   "vo_t4_intro": "कुछ और संख्याएँ देखते हैं।",
+   "vo_t4_n0": "यहाँ चार सैकड़े, शून्य दहाइयाँ, यानी कुछ नहीं, और 2 इकाइयाँ हैं।",
+   "vo_t4_n1": "यहाँ चार सैकड़े, दो दहाइयाँ, और शून्य इकाइयाँ, यानी कुछ नहीं, हैं।",
+   "vo_t4_n2": "यहाँ शून्य सैकड़े, चार दहाइयाँ, और दो इकाइयाँ हैं।",
+   "vo_t4_z0": "चार सौ दो में, दहाई में शून्य बताता है कि कोई दहाई नहीं है।",
+   "vo_t4_z1": "चार सौ बीस में, इकाई में शून्य बताता है कि कोई इकाई नहीं है।",
+   "vo_t4_z2": "बयालीस में, सैकड़े में शून्य बताता है कि कोई सैकड़ा नहीं है।"
+  }
+ },
+ "slides": [
+  {
+   "id": "T1",
+   "phase": "tutorial",
+   "eis": "iconic",
+   "type": "HTO_MEET",
+   "prompt_hi": "",
+   "audio": {
+    "intro": "vo_t1_intro",
+    "one": "vo_t1_one",
+    "ten": "vo_t1_ten",
+    "hundred": "vo_t1_hundred",
+    "recap": "vo_t1_recap"
+   },
+   "data": {
+    "cues": {
+     "one": {
+      "cube": 0.094,
+      "label": 0.597
+     },
+     "ten": {
+      "rod": 0.517,
+      "label": 0.806
+     },
+     "hundred": {
+      "join": 0.287,
+      "label": 0.548
+     },
+     "recap": {
+      "o": 0.037,
+      "t": 0.372,
+      "h": 0.724
+     }
+    }
+   }
+  },
+  {
+   "id": "T2",
+   "phase": "tutorial",
+   "eis": "iconic",
+   "type": "HTO_MAT",
+   "prompt_hi": "",
+   "audio": {
+    "intro": "vo_t2_intro",
+    "count": "vo_t2_count",
+    "h": "vo_t2_h",
+    "t": "vo_t2_t",
+    "o": "vo_t2_o",
+    "num": "vo_t2_num",
+    "expand": "vo_t2_expand"
+   },
+   "data": {
+    "n": 352,
+    "mode": "compose",
+    "cues": {
+     "count": {
+      "h": 0.213,
+      "t": 0.421,
+      "o": 0.66
+     },
+     "h": {
+      "beat": 0.299,
+      "digit": 0.663
+     },
+     "t": {
+      "beat": 0.283,
+      "digit": 0.679
+     },
+     "o": {
+      "beat": 0.301,
+      "digit": 0.66
+     },
+     "num": {
+      "h": 0.081,
+      "t": 0.149,
+      "o": 0.241,
+      "card": 0.435
+     },
+     "expand": {
+      "h": 0.4,
+      "t": 0.649,
+      "o": 0.856
+     }
+    }
+   }
+  },
+  {
+   "id": "T3",
+   "phase": "tutorial",
+   "eis": "iconic",
+   "type": "HTO_MAT",
+   "prompt_hi": "",
+   "audio": {
+    "intro": "vo_t3_intro",
+    "num": "vo_t3_num",
+    "sent": "vo_t3_sent",
+    "table": "vo_t3_table",
+    "h": "vo_t3_h",
+    "you": "vo_t3_you",
+    "t": "vo_t3_t",
+    "o": "vo_t3_o",
+    "done": "vo_t3_done"
+   },
+   "data": {
+    "n": 231,
+    "mode": "decompose",
+    "cues": {
+     "num": {
+      "card": 0.487
+     },
+     "sent": {
+      "h": 0.491,
+      "t": 0.689,
+      "o": 0.851
+     },
+     "h": {
+      "tap": 0.559
+     },
+     "t": {
+      "hand": 0.069
+     },
+     "o": {
+      "hand": 0.071
+     },
+     "done": {
+      "num": 0.188,
+      "h": 0.374,
+      "t": 0.495,
+      "o": 0.594,
+      "end": 0.732
+     }
+    }
+   }
+  },
+  {
+   "id": "T4",
+   "phase": "tutorial",
+   "eis": "iconic",
+   "type": "HTO_CONTRAST",
+   "prompt_hi": "",
+   "audio": {
+    "intro": "vo_t4_intro",
+    "n0": "vo_t4_n0",
+    "z0": "vo_t4_z0",
+    "n1": "vo_t4_n1",
+    "z1": "vo_t4_z1",
+    "n2": "vo_t4_n2",
+    "z2": "vo_t4_z2"
+   },
+   "data": {
+    "nums": [
+     402,
+     420,
+     42
+    ],
+    "next_after_ms": 5000,
+    "cues": {
+     "n0": {
+      "h": 0.107,
+      "t": 0.275,
+      "o": 0.726
+     },
+     "n1": {
+      "h": 0.105,
+      "t": 0.271,
+      "o": 0.475
+     },
+     "n2": {
+      "h": 0.138,
+      "t": 0.385,
+      "o": 0.665
+     },
+     "z0": {
+      "zero": 0.413
+     },
+     "z1": {
+      "zero": 0.421
+     },
+     "z2": {
+      "zero": 0.393
+     }
+    }
+   }
+  },
+  {
+   "id": "G1",
+   "phase": "guided",
+   "eis": "iconic",
+   "type": "HTO_MAT",
+   "prompt_hi": "ब्लॉक्स गिनिए और सही संख्या लिखिए।",
+   "audio": {
+    "prompt": "vo_g1_prompt",
+    "correct": "vo_g1_correct",
+    "w1_h": "vo_g1_w1_h",
+    "w1_t": "vo_g1_w1_t",
+    "w1_o": "vo_g1_w1_o",
+    "w2_h": "vo_g1_w2_h",
+    "w2_t": "vo_g1_w2_t",
+    "w2_o": "vo_g1_w2_o",
+    "correct_late": "vo_g1_correct_late"
+   },
+   "data": {
+    "n": 153,
+    "mode": "read",
+    "cues": {
+     "correct": {
+      "card": 0.725
+     },
+     "correct_late": {
+      "card": 0.611
+     }
+    }
+   }
+  },
+  {
+   "id": "G2",
+   "phase": "guided",
+   "eis": "iconic",
+   "type": "HTO_MAT",
+   "prompt_hi": "356 बनाइए।",
+   "audio": {
+    "prompt": "vo_g2_prompt",
+    "go_t": "vo_g2_go_t",
+    "go_o": "vo_g2_go_o",
+    "correct": "vo_g2_correct",
+    "wr1": "vo_g2_wr1",
+    "correct_late": "vo_g2_correct_late"
+   },
+   "data": {
+    "n": 356,
+    "mode": "build",
+    "cues": {
+     "correct": {
+      "h": 0.244,
+      "t": 0.389,
+      "o": 0.567,
+      "n": 0.786
+     },
+     "correct_late": {
+      "h": 0.049,
+      "t": 0.231,
+      "o": 0.456,
+      "n": 0.728
+     },
+     "wr1": {
+      "h": 0.268,
+      "t": 0.494,
+      "o": 0.732
+     }
+    }
+   }
+  },
+  {
+   "id": "G3",
+   "phase": "guided",
+   "eis": "iconic",
+   "type": "HTO_PICK",
+   "prompt_hi": "सही संख्या चुनिए।",
+   "audio": {
+    "prompt": "vo_g3_prompt",
+    "correct": "vo_g3_correct",
+    "try_again": "vo_look",
+    "wr2": "vo_g3_wr2",
+    "wr3": "vo_g3_wr3",
+    "correct_late": "vo_g3_correct_late"
+   },
+   "data": {
+    "n": 305,
+    "mode": "blocks",
+    "options": [
+     350,
+     305,
+     35
+    ],
+    "answer": 305,
+    "cues": {
+     "prompt": {
+      "h": 0.037,
+      "t": 0.108,
+      "o": 0.206,
+      "opts": 0.761
+     },
+     "wr2": {
+      "h": 0.149,
+      "t": 0.352,
+      "o": 0.648
+     },
+     "correct": {
+      "n": 0.236,
+      "h": 0.429,
+      "t": 0.759,
+      "o": 0.577
+     },
+     "correct_late": {
+      "n": 0.047,
+      "h": 0.288,
+      "t": 0.699,
+      "o": 0.472
+     }
+    }
+   }
+  },
+  {
+   "id": "G4",
+   "phase": "guided",
+   "eis": "iconic",
+   "type": "HTO_PICK",
+   "prompt_hi": "सही संख्या चुनिए।",
+   "audio": {
+    "prompt": "vo_g4_prompt",
+    "correct": "vo_g4_correct",
+    "try_again": "vo_look",
+    "wr2": "vo_g4_wr2",
+    "wr3": "vo_g4_wr3",
+    "correct_late": "vo_g4_correct_late"
+   },
+   "data": {
+    "n": 523,
+    "mode": "blocks",
+    "options": [
+     523,
+     10,
+     325
+    ],
+    "answer": 523,
+    "cues": {
+     "prompt": {
+      "h": 0.035,
+      "t": 0.154,
+      "o": 0.292,
+      "opts": 0.776
+     },
+     "wr2": {
+      "h": 0.156,
+      "t": 0.385,
+      "o": 0.647
+     },
+     "correct": {
+      "n": 0.255,
+      "h": 0.467,
+      "t": 0.631,
+      "o": 0.795
+     },
+     "correct_late": {
+      "n": 0.051,
+      "h": 0.321,
+      "t": 0.53,
+      "o": 0.739
+     }
+    }
+   }
+  },
+  {
+   "id": "G5",
+   "phase": "guided",
+   "eis": "symbolic",
+   "type": "HTO_PICK",
+   "prompt_hi": "400 + 60 + 2 से कौन-सी संख्या बनेगी?",
+   "audio": {
+    "prompt": "vo_g5_prompt",
+    "correct": "vo_g5_correct",
+    "try_again": "vo_look_htu",
+    "wr2": "vo_g5_wr2",
+    "wr3": "vo_right_is",
+    "correct_late": "vo_g5_correct_late"
+   },
+   "data": {
+    "n": 462,
+    "mode": "expand",
+    "options": [
+     264,
+     462,
+     400602
+    ],
+    "answer": 462,
+    "cues": {
+     "try_again": {
+      "h": 0.405,
+      "t": 0.617,
+      "o": 0.782
+     },
+     "wr2": {
+      "h": 0.068,
+      "t": 0.329,
+      "o": 0.651
+     },
+     "prompt": {
+      "opts": 0.773
+     }
+    }
+   }
+  },
+  {
+   "id": "G6",
+   "phase": "guided",
+   "eis": "symbolic",
+   "type": "HTO_PICK",
+   "prompt_hi": "300 + 0 + 8 से कौन-सी संख्या बनेगी?",
+   "audio": {
+    "prompt": "vo_g6_prompt",
+    "correct": "vo_g6_correct",
+    "try_again": "vo_look_htu",
+    "wr2": "vo_g6_wr2",
+    "wr3": "vo_right_is",
+    "correct_late": "vo_g6_correct_late"
+   },
+   "data": {
+    "n": 308,
+    "mode": "expand",
+    "options": [
+     308,
+     380,
+     30008
+    ],
+    "answer": 308,
+    "cues": {
+     "try_again": {
+      "h": 0.405,
+      "t": 0.617,
+      "o": 0.782
+     },
+     "wr2": {
+      "h": 0.068,
+      "t": 0.33,
+      "o": 0.671
+     },
+     "prompt": {
+      "opts": 0.781
+     }
+    }
+   }
+  },
+  {
+   "id": "G7",
+   "phase": "guided",
+   "eis": "symbolic",
+   "type": "HTO_PICK",
+   "prompt_hi": "200 + 40 + 0 से कौन-सी संख्या बनेगी?",
+   "audio": {
+    "prompt": "vo_g7_prompt",
+    "correct": "vo_g7_correct",
+    "try_again": "vo_look_htu",
+    "wr2": "vo_g7_wr2",
+    "wr3": "vo_right_is",
+    "correct_late": "vo_g7_correct_late"
+   },
+   "data": {
+    "n": 240,
+    "mode": "expand",
+    "options": [
+     240,
+     204,
+     20040
+    ],
+    "answer": 240,
+    "cues": {
+     "try_again": {
+      "h": 0.405,
+      "t": 0.617,
+      "o": 0.782
+     },
+     "wr2": {
+      "h": 0.068,
+      "t": 0.309,
+      "o": 0.611
+     },
+     "prompt": {
+      "opts": 0.782
+     }
+    }
+   }
+  },
+  {
+   "id": "G8",
+   "phase": "guided",
+   "eis": "symbolic",
+   "type": "HTO_PICK",
+   "prompt_hi": "607 के लिए, सही संख्या वाक्य चुनिए।",
+   "audio": {
+    "prompt": "vo_g8_prompt",
+    "correct": "vo_shabash",
+    "try_again": "vo_look_htu",
+    "wr2": "vo_g8_wr2",
+    "wr3": "vo_g8_wr3"
+   },
+   "data": {
+    "n": 607,
+    "mode": "sentence",
+    "options": [
+     "60 + 7",
+     "6 + 0 + 7",
+     "600 + 0 + 7"
+    ],
+    "answer": "600 + 0 + 7",
+    "cues": {
+     "try_again": {
+      "h": 0.405,
+      "t": 0.617,
+      "o": 0.782
+     },
+     "wr2": {
+      "h": 0.344,
+      "t": 0.515,
+      "o": 0.757
+     },
+     "prompt": {
+      "opts": 0.492,
+      "num": 0.185
+     }
+    }
+   }
+  },
+  {
+   "id": "G9",
+   "phase": "guided",
+   "eis": "symbolic",
+   "type": "HTO_PICK",
+   "prompt_hi": "853 के लिए, सही संख्या वाक्य चुनिए।",
+   "audio": {
+    "prompt": "vo_g9_prompt",
+    "correct": "vo_shabash",
+    "try_again": "vo_look_htu",
+    "wr2": "vo_g9_wr2",
+    "wr3": "vo_g9_wr3"
+   },
+   "data": {
+    "n": 853,
+    "mode": "sentence",
+    "options": [
+     "8 + 5 + 3",
+     "300 + 50 + 8",
+     "800 + 50 + 3"
+    ],
+    "answer": "800 + 50 + 3",
+    "cues": {
+     "try_again": {
+      "h": 0.405,
+      "t": 0.617,
+      "o": 0.782
+     },
+     "wr2": {
+      "h": 0.349,
+      "t": 0.523,
+      "o": 0.754
+     },
+     "prompt": {
+      "opts": 0.492,
+      "num": 0.184
+     }
+    }
+   }
+  },
+  {
+   "id": "GAME",
+   "phase": "practice",
+   "eis": "symbolic",
+   "type": "HTO_TRAYS",
+   "prompt_hi": "जो ट्रे बाकी ट्रे से अलग है, उस पर टैप कीजिए।",
+   "audio": {
+    "intro1": "vo_gm_intro1",
+    "intro2": "vo_gm_intro2",
+    "intro3": "vo_gm_intro3",
+    "ask": "vo_gm_ask",
+    "w1": "vo_gm_w1",
+    "w2": "vo_gm_w2",
+    "w3": "vo_gm_w3",
+    "end": "vo_gm_end",
+    "ok1": "vo_gm_ok1",
+    "ok1_late": "vo_gm_ok1_late",
+    "ok2": "vo_gm_ok2",
+    "ok2_late": "vo_gm_ok2_late",
+    "ok3": "vo_gm_ok3",
+    "ok3_late": "vo_gm_ok3_late",
+    "ok4": "vo_gm_ok4",
+    "ok4_late": "vo_gm_ok4_late"
+   },
+   "data": {
+    "rounds": [
+     {
+      "n": 342,
+      "odd": 324,
+      "trays": [
+       [
+        "blocks",
+        342
+       ],
+       [
+        "num",
+        342
+       ],
+       [
+        "exp",
+        342
+       ],
+       [
+        "num",
+        324
+       ]
+      ]
+     },
+     {
+      "n": 405,
+      "odd": 45,
+      "trays": [
+       [
+        "num",
+        405
+       ],
+       [
+        "num",
+        45
+       ],
+       [
+        "blocks",
+        405
+       ],
+       [
+        "exp",
+        405
+       ]
+      ]
+     },
+     {
+      "n": 260,
+      "odd": 206,
+      "trays": [
+       [
+        "exp",
+        260
+       ],
+       [
+        "blocks",
+        260
+       ],
+       [
+        "num",
+        206
+       ],
+       [
+        "num",
+        260
+       ]
+      ]
+     },
+     {
+      "n": 518,
+      "odd": 581,
+      "trays": [
+       [
+        "blocks",
+        581
+       ],
+       [
+        "exp",
+        518
+       ],
+       [
+        "num",
+        518
+       ],
+       [
+        "blocks",
+        518
+       ]
+      ]
+     }
+    ],
+    "no_head": true,
+    "bg": "treat",
+    "lines": {
+     "intro1": "अरे! मेरी मिठाई की मशीन रुक गई है।",
+     "intro2": "हर ट्रे पर एक ही संख्या होनी चाहिए, पर हर बार एक ट्रे अलग है।",
+     "intro3": "अलग ट्रे पर टैप कीजिए, और मशीन फिर से चलाइए!",
+     "end": "वाह! मशीन फिर से चल पड़ी। आपकी मदद से सारी मिठाइयाँ बन गईं!"
+    }
+   }
+  },
+  {
+   "id": "CEL",
+   "phase": "practice",
+   "eis": "enactive",
+   "type": "CELEBRATION",
+   "prompt_hi": "",
+   "audio": {
+    "prompt": "vo_cel"
+   },
+   "data": {}
+  }
+ ],
+ "end_anim": {
+  "base": "assets/celebration/",
+  "vo": "vo_cel",
+  "meta": {
+   "cols": 6,
+   "frames": 36,
+   "fw": 329,
+   "fh": 440,
+   "shabaash": {
+    "src": "cel_shabaash.webp",
+    "pre": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "word": [
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29
+    ],
+    "post": [
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ]
+   },
+   "talk": {
+    "src": "cel_talk.webp",
+    "open": [
+     0,
+     1,
+     2,
+     4,
+     5,
+     6,
+     8,
+     9,
+     10,
+     11,
+     15,
+     16,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     28,
+     29,
+     30,
+     31,
+     32
+    ]
+   },
+   "idle": {
+    "src": "cel_idle.webp",
+    "loop": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ]
+   }
+  },
+  "track": {
+   "bits": "000000000000000000011110000000000111111110000000000000000000000110000000011100000001111000011000000111111000000000000000000000000",
+   "step_ms": 25,
+   "ms": 3240
+  }
+ }
+}

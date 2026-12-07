@@ -13,7 +13,7 @@ hundreds column and these pages are app.js [pv hto]. Lines are the deck's, with 
 two copy slips (slide 10's "305 = 300 + 0 + 5", slide 13's "तीन सौ आठ") - see CHANGES.md. The game at the end is ours
 (the SME asked for it verbally, after Trouble-In-Treat Town - user 2026-12-07).
 """
-import json, os, re, shutil, subprocess
+import itertools, json, os, re, shutil, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -108,10 +108,13 @@ g1 = {"prompt": vo("vo_g1_prompt", "ब्लॉक्स गिनिए और
       "w1_o": vo("vo_g1_w1_o", "ध्यान से देखिए, कितनी इकाइयाँ हैं।"),
       "w2_h": vo("vo_g1_w2_h", "यहाँ एक सैकड़ा है।"),
       "w2_t": vo("vo_g1_w2_t", "यहाँ पाँच बंडल हैं।"),
-      "w2_o": vo("vo_g1_w2_o", "यहाँ तीन इकाइयाँ हैं।")}
+      "w2_o": vo("vo_g1_w2_o", "यहाँ तीन इकाइयाँ हैं।"),
+      # (user build 4: "first time we introduce the keypad, there I think we need to teach the kid what to do with hand nudge") -
+      # the demo hand: the hundreds blocks -> the keypad -> the box; it presses nothing (the answer is the child's)
+      "teach": vo("vo_g1_teach", "पहले सैकड़े के ब्लॉक गिनिए। फिर कीपैड पर वह अंक दबाइए — वह इस डिब्बे में लिख जाएगा।")}
 g1["correct_late"] = late(g1["correct"])
 slides.append({"id": "G1", "phase": "guided", "eis": "iconic", "type": "HTO_MAT", "prompt_hi": "ब्लॉक्स गिनिए और सही संख्या लिखिए।",
-               "audio": g1, "data": {"n": 153, "mode": "read"}})
+               "audio": g1, "data": {"n": 153, "mode": "read", "teach": True}})
 
 # deck slide 8 - Guided 2: build 356 (+/- for each kind, one kind live at a time, then a check button)
 g2 = {"prompt": vo("vo_g2_prompt", "ब्लॉक्स से तीन सौ छप्पन बनाइए। पहले सैकड़ा रखिए।"),
@@ -153,7 +156,7 @@ def pick_eq(sid, n, options, title, prompt, correct, wr2):
             "audio": au, "data": {"n": n, "mode": "expand", "options": options, "answer": n}}
 
 
-# deck slides 11-13 - Guided 4: 400 + 60 + 2 = _ _ _ -> pick the number
+# deck slides 11-13 - Guided 4: 400 + 60 + 2 = ? -> pick the number
 slides.append(pick_eq("G5", 462, [264, 462, 400602], "400 + 60 + 2 से कौन-सी संख्या बनेगी?",
                       "चार सैकड़े, 6 दहाइयाँ और दो इकाइयाँ — कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
                       "शाबाश! चार सौ बासठ।", "चार सैकड़े, छः दहाइयाँ, और 2 इकाइयाँ।"))
@@ -182,35 +185,39 @@ slides.append(pick_sent("G8", 607, ["60 + 7", "6 + 0 + 7", "600 + 0 + 7"], "607"
 slides.append(pick_sent("G9", 853, ["8 + 5 + 3", "300 + 50 + 8", "800 + 50 + 3"], "आठ सौ तिरपन",
                         "संख्या 853 में, आठ सैकड़े, पाँच दहाइयाँ और तीन इकाइयाँ।"))
 
-# THE GAME (not in the deck: the SME asked for it verbally, after Trouble-In-Treat Town - its candy factory, conveyor, trays,
-# chef, music and SFX; user 2026-12-07 "add game part on our own at last"). Treat Town's own mechanic - "tap the tray that
-# does not match" - on this lesson: four trays on the belt, three show the same number in different forms (the number, its
-# blocks, its number sentence), one shows a different number (digits swapped, a zero dropped). Wrong: 1 a look line, 2 every
-# tray's number on a badge, 3 the odd tray glows and the hand points. Right: the bin rises, the tray goes in, the belt runs
-# and the three trays ride into the machine.
-ROUNDS = [
-    {"n": 342, "odd": 324, "trays": [["blocks", 342], ["num", 342], ["exp", 342], ["num", 324]]},
-    {"n": 405, "odd": 45, "trays": [["num", 405], ["num", 45], ["blocks", 405], ["exp", 405]]},
-    {"n": 260, "odd": 206, "trays": [["exp", 260], ["blocks", 260], ["num", 206], ["num", 260]]},
-    {"n": 518, "odd": 581, "trays": [["blocks", 581], ["exp", 518], ["num", 518], ["blocks", 518]]},
-]
-game_au = {"intro1": vo("vo_gm_intro1", "अरे! मेरी मिठाई की मशीन रुक गई है।"),
-           "intro2": vo("vo_gm_intro2", "हर ट्रे पर एक ही संख्या होनी चाहिए, पर हर बार एक ट्रे अलग है।"),
-           "intro3": vo("vo_gm_intro3", "अलग ट्रे पर टैप कीजिए, और मशीन फिर से चलाइए!"),
-           "ask": vo("vo_gm_ask", "जो ट्रे बाकी ट्रे से अलग है, उस पर टैप कीजिए।"),
-           "w1": vo("vo_gm_w1", "ध्यान से देखिए, हर ट्रे पर कौन-सी संख्या है?"),
-           "w2": vo("vo_gm_w2", "हर ट्रे की संख्या देखिए। कौन-सी संख्या अलग है?"),
-           "w3": vo("vo_gm_w3", "यह ट्रे अलग है। इस पर टैप कीजिए।"),
-           "end": vo("vo_gm_end", "वाह! मशीन फिर से चल पड़ी। आपकी मदद से सारी मिठाइयाँ बन गईं!")}
+# THE GAME (not in the deck: the SME asked for it verbally, after Trouble-In-Treat Town - its candy factory, conveyor, chef,
+# music and SFX; user 2026-12-07 "add game part on our own at last"; user 2026-12-08 chose "candy orders"). Each order is a
+# number - as digits or as its number sentence; the child builds it on the tray with the + box (a block tapped goes back)
+# and packs it. Wrong: 1 a look line, 2 the order's places said one by one (the ticket and the column lit), 3 only the
+# place to put right is live and the hand shows it. Right: the blocks go into the machine and candies come out (build 4).
+HI_D = ["शून्य", "एक", "दो", "तीन", "चार", "पाँच", "छः", "सात", "आठ", "नौ"]
+ROUNDS = [{"n": 342, "show": "num", "word": "तीन सौ बयालीस"},
+          {"n": 405, "show": "exp", "word": "चार सौ पाँच"},
+          {"n": 260, "show": "num", "word": "दो सौ साठ"},
+          {"n": 158, "show": "exp", "word": "एक सौ अट्ठावन"}]
+# (user build 4: Swiftie in the chef's place - the two lines that were the chef's own reworded for him; Edge stand-ins)
+game_au = {"intro1": vo("vo_gm_intro1s", "नमस्ते! आज मिठाई की मशीन पर बहुत सारे ऑर्डर आए हैं।"),
+           "intro2": vo("vo_gm_intro2", "हर ऑर्डर पर एक संख्या लिखी है। ट्रे में उतने सैकड़े, दहाइयाँ और इकाइयाँ रखिए।"),
+           "intro3": vo("vo_gm_intro3", "फिर पैक कीजिए, और मशीन मिठाइयाँ बना देगी!"),
+           "ask": vo("vo_gm_ask", "ऑर्डर देखिए, और ट्रे में उतने ब्लॉक्स रखिए। फिर पैक कीजिए।"),
+           "w1": vo("vo_gm_w1", "ऑर्डर फिर से देखिए। ट्रे में कितने सैकड़े, दहाइयाँ और इकाइयाँ चाहिए?"),
+           "w3": vo("vo_gm_w3", "हाथ जहाँ दिखा रहा है, वहाँ टैप कीजिए।"),
+           "end": vo("vo_gm_end_s", "वाह! सारे ऑर्डर तैयार हो गए। आपकी मदद से मशीन ने खूब मिठाइयाँ बनाईं!")}
+GAME_HINT_WORDS = {}
 for i, r in enumerate(ROUNDS, 1):
-    assert [t[1] for t in r["trays"]].count(r["odd"]) == 1 and sum(1 for t in r["trays"] if t[1] == r["n"]) == 3
-    game_au[f"ok{i}"] = vo(f"vo_gm_ok{i}", f"शाबाश! बाकी सब ट्रे में {r['n']} है, पर इस ट्रे में {r['odd']} है।")
+    d = split3(r["n"])
+    hw = f"{HI_D[d['h']]} {'सैकड़ा' if d['h'] == 1 else 'सैकड़े'}"
+    tw = f"{HI_D[d['t']]} {'दहाई' if d['t'] == 1 else 'दहाइयाँ'}"
+    ow = f"{HI_D[d['o']]} {'इकाई' if d['o'] == 1 else 'इकाइयाँ'}"
+    game_au[f"hint{i}"] = vo(f"vo_gm_hint{i}", f"{r['word']} में, {hw}, {tw} और {ow} हैं।")
+    GAME_HINT_WORDS[f"hint{i}"] = (hw, tw, ow)
+    game_au[f"ok{i}"] = vo(f"vo_gm_ok{i}", f"शाबाश! {r['word']} का ऑर्डर तैयार है!")
     game_au[f"ok{i}_late"] = late(game_au[f"ok{i}"])
-slides.append({"id": "GAME", "phase": "practice", "eis": "symbolic", "type": "HTO_TRAYS", "prompt_hi": "जो ट्रे बाकी ट्रे से अलग है, उस पर टैप कीजिए।",
+slides.append({"id": "GAME", "phase": "practice", "eis": "symbolic", "type": "HTO_ORDERS", "prompt_hi": "ऑर्डर जितने ब्लॉक्स ट्रे में रखिए।",
                "audio": game_au,
                # no_head: the game has Treat Town's own question banner (with the page's speaker in it), no header band /
                # Swiftie; bg "treat": the orange factory floor behind the stage (its bleed bands); lines: the chef's bubbles
-               "data": {"rounds": ROUNDS, "no_head": True, "bg": "treat",
+               "data": {"rounds": [{"n": r["n"], "show": r["show"]} for r in ROUNDS], "no_head": True, "bg": "treat",
                         "lines": {k: VO[game_au[k]] for k in ("intro1", "intro2", "intro3", "end")}}})
 
 slides.append({"id": "CEL", "phase": "practice", "eis": "enactive", "type": "CELEBRATION", "prompt_hi": "", "audio": {"prompt": CEL_VO}, "data": {}})
@@ -251,7 +258,15 @@ def segments(cid, k):
             st = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", err)]; en = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", err)]
             gaps = [(a, b) for a, b in zip(st, en) if a > 0.3 and b < dur - 0.2]
             if len(gaps) >= k - 1:
-                gaps = sorted(sorted(gaps, key=lambda g: g[0] - g[1])[:k - 1])
+                # the k-1 pauses that sit nearest where the text's sentence marks fall (by spoken weight), the longer
+                # pause winning a near tie - a speaker's breath inside a clause (G7: "दो सैकड़े, ...") is not the mark
+                text = VO.get(cid, ""); marks = [m.end() for m in re.finditer(r"[।!?—;:]\s*", text) if m.end() < len(text.rstrip())]
+                if len(marks) == k - 1 and weight(text):
+                    exp = [0.28 + weight(text[:i]) / weight(text) * (dur - 0.64) for i in marks]
+                    cost = lambda c: sum(abs((g[0] + g[1]) / 2 - e) for g, e in zip(c, exp)) - 2.0 * sum(g[1] - g[0] for g in c)
+                    gaps = list(min(itertools.combinations(gaps, k - 1), key=cost))
+                else:
+                    gaps = sorted(sorted(gaps, key=lambda g: g[0] - g[1])[:k - 1])
                 edges = [0.28] + [x for g in gaps for x in g] + [dur - 0.36]
                 out = [(edges[2 * j], edges[2 * j + 1]) for j in range(k)]
         _SEGS[(cid, k)] = out
@@ -303,7 +318,8 @@ CUES = {
     "T4": {f"n{i}": {k: F(A("T4", f"n{i}"), w) for k, w in zip("hto", ws)} for i, ws in
            enumerate([["चार सैकड़े", "शून्य दहाइयाँ", "2 इकाइयाँ"], ["चार सैकड़े", "दो दहाइयाँ", "शून्य इकाइयाँ"],
                       ["शून्य सैकड़े", "चार दहाइयाँ", "दो इकाइयाँ"]])},
-    "G1": {"correct": {"card": F(A("G1", "correct"), "एक सौ")}, "correct_late": {"card": F(A("G1", "correct_late"), "एक सौ")}},
+    "G1": {"correct": {"card": F(A("G1", "correct"), "एक सौ")}, "correct_late": {"card": F(A("G1", "correct_late"), "एक सौ")},
+           "teach": {"count": F(A("G1", "teach"), "सैकड़े"), "pad": F(A("G1", "teach"), "कीपैड"), "box": F(A("G1", "teach"), "इस डिब्बे")}},
     "G2": {r: {"h": F(A("G2", r), "तीन सैकड़े"), "t": F(A("G2", r), "पाँच दहाइयाँ"), "o": F(A("G2", r), "छः इकाइयाँ")}
            for r in ("correct", "correct_late", "wr1")},
 }
@@ -325,8 +341,15 @@ for sid in ("G5", "G6", "G7", "G8", "G9"):
                  "wr2": {"h": F(au["wr2"], [w for w in ws[0] if w][0]), "t": F(au["wr2"], [w for w in ws[1] if w][0], after="सैकड़े"),
                          "o": F(au["wr2"], [w for w in ws[2] if w][0], after="दहाइयाँ")},
                  "prompt": {"opts": F(au["prompt"], "सही")}}
+    if sid in ("G5", "G6", "G7"):
+        pw = re.findall(r"(\S+) सैकड़े|(\S+) दहाइयाँ|(\S+) इकाइयाँ", VO[au["prompt"]])
+        CUES[sid]["prompt"].update({"h": F(au["prompt"], [w for w in pw[0] if w][0]), "t": F(au["prompt"], [w for w in pw[1] if w][0], after="सैकड़े"),
+                                    "o": F(au["prompt"], [w for w in pw[2] if w][0], after="दहाइयाँ")})
     if sid in ("G8", "G9"):
         CUES[sid]["prompt"]["num"] = F(au["prompt"], str(S[sid]["data"]["n"]))
+CUES["GAME"] = {k: {p: F(A("GAME", k), w) for p, w in zip("hto", ws)} for k, ws in GAME_HINT_WORDS.items()}
+for k, (hw, tw, ow) in GAME_HINT_WORDS.items():
+    CUES["GAME"][k]["t"] = F(A("GAME", k), tw, after=hw); CUES["GAME"][k]["o"] = F(A("GAME", k), ow, after=tw)
 for sid, c in CUES.items():
     S[sid]["data"]["cues"] = c
 
@@ -353,13 +376,14 @@ card = {
     "title": {"hi": "संख्या बनाओ, संख्या तोड़ो", "en": "Composes & decomposes 3-digit numbers"},
     # deck slide 2: "show some animation of number and composition of numbers using blocks" - 2 hundreds, 4 tens and 3 ones
     # drop in with the greeting's words, become 243, and 243 breaks into 200 + 40 + 3 on «तोड़ना»
-    "landing_hero": {"kind": "hto_build", "n": 243, "beats": BEATS},
+    # (user build 4: a new cover - the Magic gift box: the blocks fly out of a gift that pops open on «सैकड़ा»)
+    "landing_hero": {"kind": "hto_gift", "n": 243, "beats": BEATS},
     "skill_description_hi": "3-अंकीय संख्याओं की सैकड़ा, दहाई और इकाई में रचना और विघटन करता है (ठोस, सचित्र, संख्यात्मक)।",
     "phase_distribution": phase_n,
     "scaffold_rules": {"nudge_timeout_ms": {"tutorial": 12000, "guided": 12000, "practice": 12000, "independent": 12000},
                        "max_attempts": 3},
     "signals_expected": ["slide_entered", "slide_completed", "hto_demo_done", "hto_built", "mcq_correct",
-                         "numpad_correct", "hto_tray_round", "mastery_score", "lesson_completed"],
+                         "numpad_correct", "hto_order_round", "mastery_score", "lesson_completed"],
     "assets": {"audio_ext": "ogg", "img_ext": "webp",
                "audio": {k: f"assets/voiceover/{k}.ogg" for k in AUDIO_IDS},
                "audio_text": {k: VO[k] for k in sorted(VO)}},

@@ -212,7 +212,7 @@ const XAPI = window.XAPI = (function(){
 })();
 /* signal -> verb, for the three that already have a 1:1 signal */
 const XAPI_MAP = { slide_entered:"screen_viewed", hint_shown:"hint_used", audio_replay:"audio_replayed" };
-const XAPI_ANSWERABLE = ["PV_SUB","MENTAL_SUB","PV_ADD","MENTAL_ADD","ADD_GAME","HTO_MAT","HTO_PICK","HTO_TRAYS"];   /* slide types that send question_started */
+const XAPI_ANSWERABLE = ["PV_SUB","MENTAL_SUB","PV_ADD","MENTAL_ADD","ADD_GAME","HTO_MAT","HTO_PICK","HTO_ORDERS"];   /* slide types that send question_started */
 
 /* [QA 01] The game's internal bus is GameBus (window.GameBus). The global SwiftPAL name belongs to
    the platform bridge (swiftpal-bridge.js, loaded first), which XAPI.send() hands each statement to.
@@ -610,10 +610,14 @@ const IDLE_MS = 12000;
    lately (the speaker's replay, a hint, the page's own line) restarts the count - the reminder comes IDLE_MS after the last
    voice, never on top of one. The handle works with clearTimeout (its valueOf is the live timer). */
 var _voEndAt = 0;   // (var: setPlaying, above, may run before this line)
+/* (user build 4: "the inactive VO keep playing even if we're adding block … it should only play when user are completely
+   inactive for 12 second or more") - every touch / key also restarts the quiet count, on every screen. */
+var _tapAt = 0;
+["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, ()=>{ _tapAt = performance.now(); }, true));
 function pvIdleT(fn, ms){
   const h = { id: 0, valueOf(){ return h.id; } };
   const tick = ()=>{ if(isPlaying){ h.id = setTimeout(tick, 300); return; }
-    const since = performance.now() - _voEndAt;
+    const since = performance.now() - Math.max(_voEndAt, _tapAt);
     if(since < ms - 30){ h.id = setTimeout(tick, Math.max(50, ms - since)); return; }
     fn(); };
   h.id = setTimeout(tick, ms); return h;
@@ -623,7 +627,7 @@ function startNudge(slide, target){
   if(!target) return;
   const ms = (CARD.scaffold_rules.nudge_timeout_ms || {})[slide.phase] || IDLE_MS;
   if(!ms) return;
-  state.nudgeTimer = setTimeout(()=>{
+  state.nudgeTimer = pvIdleT(()=>{
     if(state.locked || state.hintActive) return;
     const el = (typeof target === "string") ? document.querySelector(target) : target;
     if(!el) return;
@@ -1132,15 +1136,19 @@ const PVK = (function(){
   /* move an element (a block, a card, the hand) along a gentle arc or straight; resolves when it is there */
   function glide(e, to, ms, arc){
     return new Promise(res =>{
+      /* (user build 4: "jittery") a glide that is cut short hands over from where the element IS, not from where it set out */
+      if(e._gl){ const old = e._gl, tr = ()=> ((getComputedStyle(e).translate || "") + " 0 0").split(" ").map(v => parseFloat(v) || 0);
+        e._gl = null; const t1 = tr(); old.oncancel = old.onfinish = null; old.cancel(); const t0 = tr();   // (t0: its own resting translate, if any)
+        setXY(e, e._x + t1[0] - t0[0], e._y + t1[1] - t0[1]); e.classList.remove("moving"); if(old._res) old._res(); }
       const from = xy(e), dx = to.x - from.x, dy = to.y - from.y;
-      if(e._gl){ const old = e._gl; e._gl = null; old.cancel(); }
       if(reduce() || ms <= 0 || (Math.abs(dx) < .5 && Math.abs(dy) < .5)){ setXY(e, to.x, to.y); res(); return; }
-      const up = arc ? -Math.min(90, 24 + Math.hypot(dx, dy) * 0.18) : 0;
+      const up = arc ? -Math.min(typeof arc === "number" ? arc : 90, 24 + Math.hypot(dx, dy) * 0.18) : 0;   // (a number: the most it may rise - build 4, kept inside the card)
       e.classList.add("moving");
       const a = e.animate([{ translate: "0px 0px" }, { translate: dx / 2 + "px " + (dy / 2 + up) + "px", offset: .5 }, { translate: dx + "px " + dy + "px" }],
-                          { duration: ms, easing: "cubic-bezier(.45,.05,.35,1)" });
-      e._gl = a;
-      const done = ()=>{ if(e._gl !== a) return res(); e._gl = null; setXY(e, to.x, to.y); e.classList.remove("moving"); res(); };
+                          { duration: ms, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" });
+      e._gl = a; a._res = res;
+      /* fill holds the end until the new place is written - then the two swap in one go, no frame back at the start */
+      const done = ()=>{ a.onfinish = a.oncancel = null; if(e._gl !== a) return res(); e._gl = null; setXY(e, to.x, to.y); a.cancel(); e.classList.remove("moving"); res(); };
       a.onfinish = done; a.oncancel = done;
     });
   }
@@ -1300,7 +1308,8 @@ Object.assign(PVK, (function(){
     T.fade = ()=>{ [...T.all(), ...T.ghosts].forEach(e => e.classList.add("pv-gone")); };
     return T;
   }
-  const showTable = (T, on)=>{ T.el.classList.toggle("pv-hide", on === false); if(on !== false) pop(T.el); };
+  /* (user build 4: "table feels resetting sometimes") a table already up never pops again */
+  const showTable = (T, on)=>{ const was = T.el.classList.contains("pv-hide"); T.el.classList.toggle("pv-hide", on === false); if(on !== false && was) pop(T.el); };
 
   /* a block flies from table A to the next place of its column in table S; a grey copy stays where it was
      (deck: "each tapped block moves to the sum card, leaving a greyed-out image behind") */
@@ -1739,7 +1748,8 @@ Object.assign(PVK, (function(){
         slot.classList.toggle("on", open && !full); if(ok) okState(); };
       render();                                                    // the cursor shows from the start
       const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || busy || over) return;
-        if(SPLIT){ if(stepping){ arm(); return; } if(guide != null) lightSplit(); else if(boxes()[cur]) K.repulse(boxes()[cur]); }   // (the keypad is open by itself: no hand on the box)
+        if(SPLIT){ if(stepping){ arm(); return; } if(!open && ready && cur >= 0) openPad();   // (user build 4, G1: "the keypad does not opens but the inactivity VO keep playing" - a shut keypad opens)
+          if(guide != null) lightSplit(); else if(boxes()[cur]) K.repulse(boxes()[cur]); }   // (the keypad is open by itself: no hand on the box)
         else if(!open){ if(C.slide.type === "MENTAL_ADD") K.repulse(cfg.nudge || ans); else placeNudge(cfg.nudge || ans); }   // (user 2026-11-20, lead review as File6: no hand on the practice pages, the box pulses)
         else if(guide != null) lightKey(); else if(typed.length >= N) K.repulse(ok);   // the answer counter's hand (the decks); cfg.nudge: G4's one box (user 2026-11-02)
         busy = true; const r = P.reask || cfg.reask || "prompt";                // (P.reask: the last help's line - SME 2026-12-01)
@@ -1748,7 +1758,7 @@ Object.assign(PVK, (function(){
         if(SPLIT && guide != null) lightSplit();
         if(cfg.onOpen && !(SPLIT && opened)) cfg.onOpen(P); opened = true; };   // (cfg.onOpen: the page moves things as the keypad comes - P2/P3, the game; split: the 1st time only)
       /* [split] the box to fill: it pulses and the pad comes in beside it by itself */
-      const cuePlace = ()=>{ cur = nextBox(); render(); if(cur < 0 || !C.alive() || over) return;
+      const cuePlace = ()=>{ cur = nextBox(); render(); if(cur < 0 || !C.alive() || over || open) return;
         /* (cfg.padUnder - MT03A01_L01_S05 G1: the keypad comes in under the box to fill) */
         if(cfg.padUnder){ const c = K.centre(boxes()[cur], sc), bh = boxes()[cur].offsetHeight || 60; place(c.x - pad.offsetWidth / 2, c.y + bh / 2 + 14); }
         /* (user 2026-12-01: "hand nudge should show in each page where the keypad need to show, even though user does not have to
@@ -1756,9 +1766,13 @@ Object.assign(PVK, (function(){
            already on it (G4's "अब इस डिब्बे में…") - at once */
         const nh = $("nudgeHand"), had = !!(nh && nh.classList.contains("show")), bx = boxes()[cur];
         if(!had && bx) placeNudge(bx);
-        setTimeout(()=>{ if(C.alive() && ready && !open && !busy && !over && !stepping) openPad(); else if(!had) stopNudge(); }, had ? 260 : 1000); };
+        /* (user build 4) the keypad MUST come: while something holds it (a line, a step) it tries again, never gives up */
+        const tryOpen = ()=>{ if(!C.alive() || over || open) return; if(ready && !busy && !stepping) openPad(); else setTimeout(tryOpen, 300); };
+        setTimeout(tryOpen, had ? 260 : 1000); };
       ans.onclick = ()=>{ if(!C.alive() || busy) return; if(SPLIT){ if(ready && !open && !stepping) openPad(); return; } if(!open) PVSFX.tap(); openPad(); };
       P.open = SPLIT ? ()=>{} : openPad;                                 // (split: it opens when its box's turn comes - P.ready)
+      /* (build 4, cfg.teach) the first box's keypad open at once, for a page that shows how it works before the child's turn */
+      P.openFirst = ()=>{ if(!SPLIT || over) return; ready = true; cur = nextBox(); openPad(); };
       async function check(){
         busy = true; clearTimeout(idleT); stopNudge(); okState();
         const v = SPLIT ? vals.join("") : (rtl ? typed.slice().reverse() : typed).join("");
@@ -1838,8 +1852,9 @@ Object.assign(PVK, (function(){
   function dropBlock(T, kind){ const b = T.list(kind).pop(); if(!b) return; PVSFX.unpop(); b.classList.add("pv-gone"); setTimeout(()=> b.remove(), 450); if(T.relayout) T.relayout(260); }
   /* a beat, no glow (SME review 3: "remove the shining/glow effect - pop up and pulsate in sync with the VO") */
   function beat(list, step){ (list || []).forEach((e, i)=>{ if(!e || !e.isConnected || K.reduce()) return;
-    e.animate([{ scale: "1" }, { scale: "1.16" , offset: .32 }, { scale: ".96", offset: .62 }, { scale: "1.06", offset: .8 }, { scale: "1" }],
-              { duration: 560, delay: i * (step == null ? 70 : step), easing: "ease-out" }); }); }
+    /* (user build 4: zoom in / out "feels jittery") one soft swell, no wobble */
+    e.animate([{ scale: "1" }, { scale: "1.12", offset: .45 }, { scale: "1" }],
+              { duration: 640, delay: i * (step == null ? 70 : step), easing: "ease-in-out" }); }); }
   /* a column of a table beats: its head and the blocks still standing in it */
   /* (user 2026-11-20, lead review as File6: "only the दहाई / इकाई labels should pulsate, not the entire table cell") the head's WORD glows and pops; the strip
      stays as it is. beatHead: the word alone - a line that names the column ("… 2 दहाई और 3 इकाई …") */
@@ -1851,7 +1866,7 @@ Object.assign(PVK, (function(){
   function hlTable(T){ T.el.classList.remove("pv-table-hl"); void T.el.offsetWidth; T.el.classList.add("pv-table-hl");
     setTimeout(()=> T.el.classList.remove("pv-table-hl"), 1600); popTable(T); }
   function popTable(T){ if(K.reduce()) return; const all = [T.el, ...T.rods, ...T.cubes].filter(e => !e.classList.contains("pv-gone"));
-    all.forEach(e => e.animate([{ scale: "1" }, { scale: "1.06", offset: .35 }, { scale: ".985", offset: .7 }, { scale: "1" }], { duration: 520, easing: "ease-out" })); }
+    all.forEach(e => e.animate([{ scale: "1" }, { scale: "1.04", offset: .45 }, { scale: "1" }], { duration: 620, easing: "ease-in-out" })); }
 
   /* the + buttons under a table being built: MTG2A01_L03_S01's source box, exactly (her 4c368fb, user 2026-10-26) - ONE white
      box, two halves [rod +] (दहाई) | [cube +] (इकाई), each half its own button (pulse / off / demo), the same width, a thin
@@ -4825,6 +4840,10 @@ const ASSET_SIZES = {
   "assets/game/bg_top.webp": 13636,
   "assets/game/bin.webp": 45164,
   "assets/game/bubble.webp": 64450,
+  "assets/game/candy_h.webp": 7724,
+  "assets/game/candy_o.webp": 7056,
+  "assets/game/candy_t.webp": 6538,
+  "assets/game/candy_tray.webp": 16604,
   "assets/game/chef.webp": 61444,
   "assets/game/chef_celebrate.webp": 109324,
   "assets/game/chef_confused.webp": 117710,
@@ -4848,6 +4867,8 @@ const ASSET_SIZES = {
   "assets/pv_cube10.webp": 15724,
   "assets/pv_cube4.webp": 9352,
   "assets/pv_flat_b.webp": 186408,
+  "assets/pv_flat_c.webp": 80796,
+  "assets/pv_flat_r.webp": 80984,
   "assets/pv_rod11.webp": 33128,
   "assets/sfx/bgm.ogg": 1443997,
   "assets/sfx/bgm_game.ogg": 899262,
@@ -4885,6 +4906,7 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_g1_correct.ogg": 18296,
   "assets/voiceover/vo_g1_correct_late.ogg": 13839,
   "assets/voiceover/vo_g1_prompt.ogg": 37041,
+  "assets/voiceover/vo_g1_teach.ogg": 29070,
   "assets/voiceover/vo_g1_w1_h.ogg": 12723,
   "assets/voiceover/vo_g1_w1_o.ogg": 12641,
   "assets/voiceover/vo_g1_w1_t.ogg": 12579,
@@ -4925,22 +4947,27 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_g9_prompt.ogg": 18992,
   "assets/voiceover/vo_g9_wr2.ogg": 24163,
   "assets/voiceover/vo_g9_wr3.ogg": 13609,
-  "assets/voiceover/vo_gm_ask.ogg": 17135,
-  "assets/voiceover/vo_gm_end.ogg": 25735,
-  "assets/voiceover/vo_gm_intro1.ogg": 14900,
-  "assets/voiceover/vo_gm_intro2.ogg": 21120,
-  "assets/voiceover/vo_gm_intro3.ogg": 16895,
-  "assets/voiceover/vo_gm_ok1.ogg": 28380,
-  "assets/voiceover/vo_gm_ok1_late.ogg": 24974,
-  "assets/voiceover/vo_gm_ok2.ogg": 24348,
-  "assets/voiceover/vo_gm_ok2_late.ogg": 19900,
-  "assets/voiceover/vo_gm_ok3.ogg": 26807,
-  "assets/voiceover/vo_gm_ok3_late.ogg": 22450,
-  "assets/voiceover/vo_gm_ok4.ogg": 28453,
-  "assets/voiceover/vo_gm_ok4_late.ogg": 24625,
-  "assets/voiceover/vo_gm_w1.ogg": 15363,
-  "assets/voiceover/vo_gm_w2.ogg": 17321,
-  "assets/voiceover/vo_gm_w3.ogg": 13342,
+  "assets/voiceover/vo_gm_ask.ogg": 21874,
+  "assets/voiceover/vo_gm_end.ogg": 25606,
+  "assets/voiceover/vo_gm_end_s.ogg": 28216,
+  "assets/voiceover/vo_gm_hint1.ogg": 22891,
+  "assets/voiceover/vo_gm_hint2.ogg": 23025,
+  "assets/voiceover/vo_gm_hint3.ogg": 23593,
+  "assets/voiceover/vo_gm_hint4.ogg": 23020,
+  "assets/voiceover/vo_gm_intro1.ogg": 22235,
+  "assets/voiceover/vo_gm_intro1s.ogg": 21171,
+  "assets/voiceover/vo_gm_intro2.ogg": 27172,
+  "assets/voiceover/vo_gm_intro3.ogg": 16142,
+  "assets/voiceover/vo_gm_ok1.ogg": 17246,
+  "assets/voiceover/vo_gm_ok1_late.ogg": 12208,
+  "assets/voiceover/vo_gm_ok2.ogg": 16526,
+  "assets/voiceover/vo_gm_ok2_late.ogg": 11535,
+  "assets/voiceover/vo_gm_ok3.ogg": 16890,
+  "assets/voiceover/vo_gm_ok3_late.ogg": 11894,
+  "assets/voiceover/vo_gm_ok4.ogg": 17270,
+  "assets/voiceover/vo_gm_ok4_late.ogg": 12248,
+  "assets/voiceover/vo_gm_w1.ogg": 24161,
+  "assets/voiceover/vo_gm_w3.ogg": 13843,
   "assets/voiceover/vo_landing.ogg": 37450,
   "assets/voiceover/vo_look.ogg": 6720,
   "assets/voiceover/vo_look_htu.ogg": 17205,
@@ -5074,6 +5101,11 @@ const Assets = (function(){
     if(s.type === "ADD_GAME"){ ["green", "gold"].forEach(k => out.push("assets/game-build-unit-" + k + ".svg")); out.push("assets/game_meadow_overhead.svg"); img("game_meadow"); (d.kids || []).forEach(k => [pvChar(k.who), pvChar(k.who, true), pvChar(k.who, "cheer"), pvChar(k.who, "side")].forEach(f => f && out.push(f))); }
     if(s.type === "CELEBRATION"){ img("end_screen"); out.push(art("sw_lg_celebrating_anim.webp")); out.push(vo("sfx_celebrate")); }
     if(s.phase === "tutorial" && s.type !== "CELEBRATION") img("start_mascot");      // the tutorial card's Swiftie
+    if(/^HTO_/.test(s.type)) img("pv_flat_r");                                        // the hundreds (build 4: the softer-edged flat)
+    if(s.type === "HTO_ORDERS"){                                                       // (build 4) the game's own art: Swiftie, his heads, the candies
+      ["bg_front", "machine_front", "bubble", "bg_top", "belt_top", "belt_moving", "machine_top", "candy_h", "candy_t", "candy_o", "candy_tray"].forEach(f => out.push("assets/game/" + f + "." + IMG_EXT));
+      ["sw_head_talking", "sw_head_tryagain", "sw_head_celebrate", "sw_head_hint"].forEach(img);
+      out.push(art("new_landing_swiftee_anim.webp"), art("sw_lg_celebrating_anim.webp")); }
     return out;
   }
   const PEEK = art("peeking_talk_up.webp");
@@ -5082,7 +5114,7 @@ const Assets = (function(){
   function init(){
     if(items.size) return;
     /* CRIT: the landing - what the boot loader waits for */
-    ["startnew_bg_plain.webp", "start_card.webp", "bg_landing_game.webp", "pv_rod11.webp", "pv_cube4.webp", "pv_cube10.webp",
+    ["startnew_bg_plain.webp", "start_card.webp", "bg_landing_game.webp", "pv_rod11.webp", "pv_cube4.webp", "pv_cube10.webp", "pv_flat_r.webp",
      "btn-play-round-waiting.svg", "btn-play-round.svg", "bgdeco_star.svg", "bgdeco_star_o.svg", "bgdeco_spark.svg",
      ...((CARD.landing_hero && CARD.landing_hero.people) || []).map(w => (pvChar(w, true) || pvChar(w)).slice(7)),
      ...PVLanding.files(CARD.landing_hero)].forEach(f => add("assets/" + f, CRIT));
@@ -6603,100 +6635,141 @@ PVLanding.intro();   // [landing pv] the picture comes in with the greeting
 
 /* ============================================================================================
    [pv hto] HUNDREDS, TENS, ONES — MT03A01_L01_S05 "Composes & decomposes 3-digit numbers"
-   SME feedback deck MT03A01_L01_S05_Feedback PPT_V2.pptx (build 2, 2026-12-07). Appended after the Grade 2 engine of
-   MTG2A01_L03_S03 (File8): nothing above is changed for it but the keypad's [split] options (ltr / keepRight / padUnder /
-   noShake) and the answerable types. Every screen reuses the kit - K.scene / K.ctx / K.run, the keypad (K.numpad, its
-   boxes mode), the answer cards (K.mcq), the nudges, moods, scoring and signals - so it behaves like the sibling pages.
-   New here: the THIRD column, सैकड़ा, with a blue flat (assets/pv_flat_b.webp); and the practice game in Trouble-In-Treat
-   Town's candy factory (HTO_TRAYS).
+   SME feedback deck MT03A01_L01_S05_Feedback PPT_V2.pptx (build 2, 2026-12-07) + the user's review of build 2 (build 3,
+   2026-12-08: blocks as big as the room allows - a tablet, a child's finger; every screen centred on both axes, the rest
+   moving aside when something new comes in; nothing takes a tap while a line plays; File8's yellow light on a number
+   said; T1's copies; T4's number above its table; G1's keypad at one fixed place on the right; G2's + box as the
+   Grade 2 files, a new check button; the game: candy orders). Appended after the Grade 2 engine of MTG2A01_L03_S03
+   (File8): nothing above is changed for it but the keypad's [split] options (ltr / keepRight / padUnder / noShake) and
+   the answerable types.
 
-     HTO_MEET      T1   1 इकाई · 10 इकाइयाँ = 1 दहाई · 10 दहाइयाँ = 1 सैकड़ा = 100 (plays itself)
-     HTO_MAT       mode compose (T2: the blocks counted column by column -> 352 -> 352 = 300 + 50 + 2)
-                   mode decompose (T3: 231 -> 200 + 30 + 1 -> the hand builds the hundreds, the child the rest)
-                   mode read (G1: count the blocks, the digits typed box by box, left to right)
-                   mode build (G2: +/− for each kind, one kind at a time, then the check button)
-     HTO_CONTRAST  T4   402, 420, 42 - one table at a time, then all three
-     HTO_PICK      mode blocks (G3, G4) · expand (G5-G7: 400 + 60 + 2 = _ _ _) · sentence (G8, G9: 607 -> 600 + 0 + 7)
-     HTO_TRAYS     the game: the tray that does not match (Treat Town's top view)
+     HTO_MEET      T1   a cube; its copies stack into a rod; the rod's copies join into a hundred
+     HTO_MAT       mode compose (T2) · decompose (T3) · read (G1, the keypad on the right) · build (G2, the + box)
+     HTO_CONTRAST  T4   402, 420, 42 - the number above its table, one at a time, then all three
+     HTO_PICK      mode blocks (G3, G4) · expand (G5-G7) · sentence (G8, G9)
+     HTO_ORDERS    the game: Treat Town's candy orders - build each order on the tray, pack it
    Cue times (card data.cues[role][name], shares of the clip) are measured by tools/lessons.py.
    ============================================================================================ */
 const HTO = (function(){
   const K = PVK, { px, add, setXY, glide, wait, pop } = K;
-  /* the hundred: ten of the engine's rods JOINED into one slab (SME 2026-12-01). JOIN = how far apart the rods stand when
-     they are joined: a rod's front-face width (105 of its 147 px) */
-  const FLAT = { src: "assets/pv_flat_b.webp", ar: 997 / 1103, JOIN: 105 / 147 };   // h / w of the art
+  /* the hundred: ten of the engine's rods JOINED into one slab. JOIN = how far apart the rods stand when joined */
+  const FLAT = { src: "assets/pv_flat_r.webp", ar: 499 / 552, JOIN: 105 / 147 };   // h / w of the art
   const WORD = { h: "सैकड़ा", t: "दहाई", o: "इकाई" };
   const KINDS = ["h", "t", "o"];
   const split3 = n =>({ h: Math.floor(n / 100), t: Math.floor(n / 10) % 10, o: n % 10 });
   const placeVal = { h: 100, t: 10, o: 1 };
   const SRC = k => k === "h" ? FLAT.src : k === "t" ? K.ROD.src : K.CUBE.src;
+  /* the room of a screen (stage px): inside the tutorial card (above its → button), or under the header band */
+  /* tut.sw: Swiftie's corner of the tutorial card (his right edge, the top of his head) - nothing grows into it */
+  /* tut: inside the tutorial card (52 px from every stage edge, 10 px border - style.css .tut-card.tc-pv), 20 px clear of
+     the border; its bottom stays above the → button. sw: Swiftie's corner (his right edge, the top of his head) */
+  const AREA = { tut: { x0: 82, x1: 1251, y0: 80, y1: 590, sw: { x: 214, y: 505 } }, main: { x0: 40, x1: 1293, y0: 146, y1: 735 } };
+  Object.values(AREA).forEach(a =>{ a.w = a.x1 - a.x0; a.h = a.y1 - a.y0; a.cx = (a.x0 + a.x1) / 2; a.cy = (a.y0 + a.y1) / 2; });
 
   function sizes(s){
-    /* a cube is exactly as wide as a rod (File8's table: rW = G) - ten cubes stacked at the cube's pitch ARE the rod, and the
-       flat is ten rods joined; cg: the gap between cubes */
+    /* a cube is exactly as wide as a rod (File8's table) - ten cubes stacked at the cube's pitch ARE the rod, the flat is
+       ten rods joined; cg: the gap between cubes */
     const rodH = Math.round(100 * s), rodW = rodH / K.ROD.ar, flatW = rodH / FLAT.ar, G = rodW;
     return { s, rodH, rodW, flatW, G, cH: G * K.CUBE.ar, cg: Math.max(3, Math.round(5 * s)), gap: Math.round(10 * s), rg: Math.max(4, Math.round(rodW * .6)), pad: Math.round(14 * s) };
   }
-  function blk(sc, kind, x, y, S){
-    const e = add(sc, "img", "pv-blk pvh-blk pvh-" + kind);
+  function blk(par, kind, x, y, S){
+    const e = add(par, "img", "pv-blk pvh-blk pvh-" + kind);
     e.src = SRC(kind); e.alt = ""; e.draggable = false;
     const w = kind === "h" ? S.flatW : kind === "t" ? S.rodW : S.G, h = kind === "o" ? S.cH : S.rodH;
-    e.style.width = px(w); e.style.height = px(h); e._kind = kind; setXY(e, x, y); return e;
+    e.style.width = px(w); e.style.height = px(h); e._kind = kind; e._w = w; e._h = h; setXY(e, x, y); return e;
   }
 
-  /* the सैकड़ा | दहाई | इकाई table. o: { cx, y, s, hRow (flats per row, 3), hMax (flats the column is sized for) }.
-     Blocks stand on the scene at their column's places, centred for however many there are. */
-  function mat(sc, o){
-    const S = sizes(o.s || 1), hRow = o.hRow || 3, hMax = Math.max(1, o.hMax || 3), hRows = Math.ceil(Math.min(hMax, 9) / hRow);
-    const head = Math.round(46 * S.s), pad = S.pad;
-    const hW = hRow * S.flatW + (hRow - 1) * S.gap + 2 * pad, tW = 9 * S.rodW + 8 * S.rg + 2 * pad, oW = 5 * S.G + 4 * S.cg + 2 * pad;
-    const inH = Math.max(hRows * S.rodH + (hRows - 1) * S.gap, S.rodH), H = head + inH + 2 * pad, W = hW + tW + oW;
+  /* ---- the सैकड़ा | दहाई | इकाई table, its columns sized for the blocks it is to hold (o.cap: how many of each - user
+     2026-12-08: the blocks as big as possible), at scale s. hRow: hundreds per row ---- */
+  function geom(o, s){
+    const S = sizes(s), cap = Object.assign({ h: 3, t: 9, o: 9 }, o.cap || {});
+    const hc0 = Math.max(cap.h, 1), hRow = Math.max(1, Math.min(o.hRow || Math.min(hc0, 3), hc0)), hRows = Math.max(1, Math.ceil(cap.h / hRow));
+    const oRow = o.oRow || 5, oRows = Math.max(1, Math.ceil(cap.o / oRow));
+    const head = Math.round(Math.min(64, Math.max(34, 46 * s))), pad = S.pad, minC = Math.max(head * 2.7, 96 * s);
+    const oc = Math.min(Math.max(cap.o, 1), oRow), tc = Math.max(cap.t, 1);
+    const hW = Math.max(minC, hRow * S.flatW + (hRow - 1) * S.gap + 2 * pad);
+    const tW = Math.max(minC, tc * S.rodW + (tc - 1) * S.rg + 2 * pad);
+    const oW = Math.max(minC, oc * S.G + (oc - 1) * S.cg + 2 * pad);
+    const inH = Math.max(hRows * S.rodH + (hRows - 1) * S.gap, oRows * S.cH + (oRows - 1) * S.cg, S.rodH);
+    return { S, cap, hRow, hRows, oRow, head, pad, hW, tW, oW, inH, W: hW + tW + oW, H: head + inH + 2 * pad };
+  }
+  /* the biggest s whose table fits w x h - the best of a few hundreds-per-row */
+  function fit(o, w, h, sMax){
+    const hc = Math.max(1, (o.cap && o.cap.h) || 1);
+    const rows = o.hRow ? [o.hRow] : [...new Set([hc, Math.ceil(hc / 2), Math.min(3, hc)])];
+    let best = { s: .3, hRow: rows[0] };
+    rows.forEach(r =>{ let lo = .2, hi = sMax || 3;
+      for(let i = 0; i < 26; i++){ const m = (lo + hi) / 2, g = geom(Object.assign({}, o, { hRow: r }), m); if(g.W <= w && g.H <= h) lo = m; else hi = m; }
+      if(lo > best.s) best = { s: lo, hRow: r }; });
+    return best;
+  }
+  function mat(par, o){
+    const g = geom(o, o.s || 1), S = g.S, { head, pad, hW, tW, oW, inH, W, H } = g;
     const x = o.cx - W / 2, y = o.y;
     const colX = { h: x, t: x + hW, o: x + hW + tW }, colW = { h: hW, t: tW, o: oW };
-    const el = add(sc, "div", "pv-table pvh-mat", "width:" + px(W) + ";height:" + px(H));
+    const el = add(par, "div", "pv-table pvh-mat", "width:" + px(W) + ";height:" + px(H));
     el.innerHTML = KINDS.map(k => '<div class="pvh-th pvh-th-' + k + '" style="left:' + px(colX[k] - x) + ';width:' + px(colW[k]) +
       ';height:' + px(head) + ';font-size:' + px(Math.round(head * .56)) + '">' + WORD[k] + '</div>').join("") +
       '<i class="pvh-div" style="left:' + px(hW - 1.5) + ';top:0;bottom:0"></i><i class="pvh-div" style="left:' + px(hW + tW - 1.5) + ';top:0;bottom:0"></i>' +
       KINDS.map(k => '<i class="pvh-col pvh-col-' + k + '" style="left:' + px(colX[k] - x) + ';width:' + px(colW[k]) + ';top:' + px(head) + ';bottom:0"></i>').join("");
     setXY(el, x, y);
     const top = y + head + pad;
-    const M = { sc, el, x, y, W, H, S, head, colX, colW, list: { h: [], t: [], o: [] },
+    const M = { par, el, x, y, W, H, S, g, head, colX, colW, list: { h: [], t: [], o: [] },
                 th: k => el.querySelector(".pvh-th-" + k), col: k => el.querySelector(".pvh-col-" + k) };
     M.cx = k => colX[k] + colW[k] / 2;
+    /* a block's place: centred in its column for however many there are; more than the column was sized for close up */
     M.slot = (k, i, n)=>{
-      if(k === "h"){ const rows = Math.ceil(n / hRow), r = Math.floor(i / hRow), c = Math.min(hRow, n - r * hRow), gw = c * S.flatW + (c - 1) * S.gap;
-        const y0 = top + (inH - (rows * S.rodH + (rows - 1) * S.gap)) / 2;
-        return { x: colX.h + (hW - gw) / 2 + (i % hRow) * (S.flatW + S.gap), y: y0 + r * (S.rodH + S.gap) }; }
-      if(k === "t"){ const gw = n * S.rodW + (n - 1) * S.rg; return { x: colX.t + (tW - gw) / 2 + i * (S.rodW + S.rg), y: top + (inH - S.rodH) / 2 }; }
-      const rows = Math.ceil(n / 5), r = Math.floor(i / 5), c = Math.min(5, n - r * 5), gw = c * S.G + (c - 1) * S.cg;
-      const y0 = top + (inH - (rows * S.cH + (rows - 1) * S.cg)) / 2;
-      return { x: colX.o + (oW - gw) / 2 + (i % 5) * (S.G + S.cg), y: y0 + r * (S.cH + S.cg) };
+      if(k === "h"){ const fitRow = Math.max(1, Math.floor((hW - 2 * pad + S.gap) / (S.flatW + S.gap))), per = Math.max(Math.min(g.hRow, fitRow), Math.ceil(n / g.hRows));
+        const rows = Math.ceil(n / per), r = Math.floor(i / per), c = Math.min(per, n - r * per);
+        const step = c > 1 ? Math.min(S.flatW + S.gap, (hW - 2 * pad - S.flatW) / (c - 1)) : 0, gw = (c - 1) * step + S.flatW;
+        const rh = rows > 1 ? Math.min(S.rodH + S.gap, (inH - S.rodH) / (rows - 1)) : 0, gh = (rows - 1) * rh + S.rodH;
+        return { x: colX.h + (hW - gw) / 2 + (i % per) * step, y: top + (inH - gh) / 2 + r * rh }; }
+      if(k === "t"){ const step = n > 1 ? Math.min(S.rodW + S.rg, (tW - 2 * pad - S.rodW) / (n - 1)) : 0, gw = (n - 1) * step + S.rodW;
+        return { x: colX.t + (tW - gw) / 2 + i * step, y: top + (inH - S.rodH) / 2 }; }
+      const fitRow = Math.max(1, Math.floor((oW - 2 * pad + S.cg) / (S.G + S.cg))), per = Math.min(g.oRow, fitRow);
+      const rows = Math.ceil(n / per), r = Math.floor(i / per), c = Math.min(per, n - r * per), gw = c * S.G + (c - 1) * S.cg;
+      const rh = rows > 1 ? Math.min(S.cH + S.cg, (inH - S.cH) / (rows - 1)) : 0, gh = (rows - 1) * rh + S.cH;
+      return { x: colX.o + (oW - gw) / 2 + (i % per) * (S.G + S.cg), y: top + (inH - gh) / 2 + r * rh };
     };
     M.relayout = (k, ms)=>{ const L = M.list[k]; L.forEach((b, i)=>{ const p = M.slot(k, i, L.length); ms ? glide(b, p, ms, false) : setXY(b, p.x, p.y); }); };
     /* a new block: it drops into its column (or flies in from `from`) and the column re-centres */
     M.add = (k, from, quiet)=>{ const L = M.list[k], p = M.slot(k, L.length, L.length + 1);
-      const b = blk(sc, k, from ? from.x : p.x, from ? from.y : p.y - 26 * S.s, S); L.push(b);
-      L.forEach((e, i)=>{ if(e !== b) glide(e, M.slot(k, i, L.length), 220, false); });
-      glide(b, M.slot(k, L.length - 1, L.length), from ? 520 : 240, !!from); pop(b); if(!quiet) K.knock(); return b; };
-    /* the last block of a kind goes (the − button) */
-    M.remove = k =>{ const L = M.list[k], b = L.pop(); if(!b) return; b.classList.add("pv-gone"); setTimeout(()=> b.remove(), 480); M.relayout(k, 220); };
+      const b = blk(par, k, from ? from.x : p.x, from ? from.y : p.y - 10 * S.s, S); L.push(b);   // (build 5: a short settle, inside its column)
+      L.forEach((e, i)=>{ if(e !== b) glide(e, M.slot(k, i, L.length), 340, false); });   // (build 5: slower, smoother)
+      glide(b, M.slot(k, L.length - 1, L.length), from ? 520 : 420, !!from); pop(b); if(M._lit[k]) b.classList.add("pvh-lc"); if(!quiet) K.knock(); if(M.onAdd) M.onAdd(b); return b; };
+    /* a block goes (the last one, or the one tapped) and the column closes up */
+    M.removeAt = b =>{ if(!b) return; const L = M.list[b._kind], i = L.indexOf(b); if(i < 0) return; L.splice(i, 1);
+      b.classList.add("pvh-out"); setTimeout(()=> b.remove(), 420); M.relayout(b._kind, 240); };
+    M.remove = k => M.removeAt(M.list[k][M.list[k].length - 1]);
     M.fill = async (n, step)=>{ const d = split3(n);
       for(const k of KINDS) for(let i = 0; i < d[k]; i++){ M.add(k, null, step === 0); if(step) await wait(step); } };
-    /* all of n's blocks at once, standing in their places (no drop, no sound) - a table that slides in already full */
-    M.put = n =>{ const d = split3(n); KINDS.forEach(k =>{ for(let i = 0; i < d[k]; i++) M.list[k].push(blk(sc, k, 0, 0, S)); M.relayout(k); }); };
+    /* all of n's blocks at once, standing in their places (no drop, no sound) */
+    M.put = n =>{ const d = split3(n); KINDS.forEach(k =>{ for(let i = 0; i < d[k]; i++) M.list[k].push(blk(par, k, 0, 0, S)); M.relayout(k); }); };
     M.fillKind = async (k, c, step)=>{ for(let i = 0; i < c; i++){ M.add(k); if(step) await wait(step); } };
-    M.lightCol = (k, on)=>{ const h = M.th(k), c = M.col(k); if(h) h.classList.toggle("hl", on !== false); if(c) c.classList.toggle("hl", on !== false); };
+    /* (user build 4: "the current highlight of blocks (table column) does not looks good … highlight only the blocks") the column's
+       blocks glow softly (a block that comes while it is lit glows too); the head's word alone glows, no box, no tint */
+    M._lit = {};
+    M.lightCol = (k, on)=>{ on = on !== false; M._lit[k] = on; const h = M.th(k); if(h) h.classList.toggle("hl", on);
+      M.list[k].forEach(b => b.classList.toggle("pvh-lc", on)); };
     M.beatCol = (k, step)=> K.beat ? K.beat(M.list[k], step == null ? 90 : step) : null;
-    M.wiggleCol = k =>{ const c = M.col(k); if(c){ c.classList.remove("pvh-amber"); void c.offsetWidth; c.classList.add("pvh-amber"); setTimeout(()=> c.classList.remove("pvh-amber"), 1000); }
-      M.list[k].forEach(b => K.shake(b, 7)); };
+    M.wiggleCol = k => M.list[k].forEach(b => K.shake(b, 7));   // (build 4: the blocks alone - no amber column)
+    /* an empty column (T4): a dashed box in the column's colour, centred in what shows of the column (the table's 3px border and the
+       3px dividers taken off - user build 4: "remove 0 number from the table column and the card made inside it should be in the center");
+       bump() - it swells once as the line says «कोई … नहीं» */
+    M.zero = k =>{ const c = M.col(k); if(!c || c._z) return c && c._z;
+      const BW = 3, IN = 10, l = colX[k] - x + (k === "h" ? 0 : 1.5), r = k === "o" ? W - 2 * BW : colX[k] - x + colW[k] - 1.5;
+      const z = add(el, "div", "pvh-vbox pvh-vbox-" + k, "left:" + px(l + IN) + ";width:" + px(r - l - 2 * IN) + ";top:" + px(head + IN) + ";height:" + px(H - 2 * BW - head - 2 * IN));
+      c._z = z; return z; };
+    M.bumpZero = k =>{ const z = M.col(k) && M.col(k)._z; if(!z || K.reduce()) return;
+      z.animate([{ scale: "1" }, { scale: "1.05", offset: .45 }, { scale: "1" }], { duration: 700, easing: "ease-in-out" }); z.classList.add("pvh-vlit"); setTimeout(()=> z.classList.remove("pvh-vlit"), 1400); };
     M.all = ()=> [el, ...M.list.h, ...M.list.t, ...M.list.o];
     M.fade = ()=> M.all().forEach(e => e.classList.add("pv-gone"));
     return M;
   }
   /* a digit box under each column (the keypad's boxes mode reads them through D._boxes(), left to right) */
-  function digitRow(sc, M, y, size){
-    const sz = size || Math.round(70 * M.S.s);
-    const D = add(sc, "div", "pvh-digrow", "width:" + px(M.W) + ";height:" + px(sz)); setXY(D, M.x, y);
+  function digitRow(par, M, y, size){
+    const sz = size || 70;
+    const D = add(par, "div", "pvh-digrow", "width:" + px(M.W) + ";height:" + px(sz)); setXY(D, M.x, y);
     D.box = {};
     KINDS.forEach(k =>{ const b = add(D, "div", "pv-d pvh-dbox pvh-d" + k + " pv-qd", "width:" + px(sz * 1.05) + ";height:" + px(sz) +
         ";font-size:" + px(sz * .62) + ";left:" + px(M.cx(k) - M.x - sz * .525)); b.textContent = "?"; D.box[k] = b; });
@@ -6705,17 +6778,16 @@ const HTO = (function(){
     return D;
   }
   /* a number in its column colours (a stand-alone card); n may be a string ("042": T4's 42 with its 0 still shown) */
-  function num3(sc, n, cx, y, h, cls){
-    const e = add(sc, "div", "pv-num pvh-num " + (cls || ""), "height:" + px(h) + ";font-size:" + px(h * .7) + ";border-radius:" + px(h * .26));
+  function num3(par, n, cx, y, h, cls){
+    const e = add(par, "div", "pv-num pvh-num " + (cls || ""), "height:" + px(h) + ";font-size:" + px(h * .7) + ";border-radius:" + px(h * .26));
     const s = String(n), ks = s.length === 3 ? KINDS : s.length === 2 ? ["t", "o"] : ["o"];
     e.innerHTML = s.split("").map((c, i)=> '<span class="pvh-n pvh-n' + ks[i] + '">' + c + '</span>').join("");
     setXY(e, cx, y); e._n = n; e.digit = k => e.querySelector(".pvh-n" + k); return e;
   }
-  const digitsHTML = (s, k)=> String(s).split("").map((c, i)=> '<span class="pvh-dg pvh-dg' + i + '">' + c + '</span>').join("");
-  /* "352 = 300 + 50 + 2": the value cards, one per place, in their column's colour (each digit its own span - WR2 of G5-G7
-     pops the first digit of each). withNum: the number and "=" first */
-  function expansion(sc, n, cx, y, h, withNum){
-    const d = split3(n), row = add(sc, "div", "pvh-exp", "height:" + px(h) + ";--h:" + px(h)), parts = {};
+  const digitsHTML = s => String(s).split("").map((c, i)=> '<span class="pvh-dg pvh-dg' + i + '">' + c + '</span>').join("");
+  /* "352 = 300 + 50 + 2": one card per place in its column's colour (each digit its own span). withNum: the number and "=" first */
+  function expansion(par, n, cx, y, h, withNum){
+    const d = split3(n), row = add(par, "div", "pvh-exp", "height:" + px(h) + ";--h:" + px(h)), parts = {};
     const card = (txt, cls)=>{ const e = add(row, "div", "pv-num pvh-vc " + cls, "height:" + px(h) + ";font-size:" + px(h * .62) + ";border-radius:" + px(h * .26)); e.innerHTML = txt; return e; };
     const sym = t =>{ const e = add(row, "span", "pv-op pvh-sym", "font-size:" + px(h * .72)); e.textContent = t; return e; };
     if(withNum){ const s = String(n), ks = s.length === 3 ? KINDS : s.length === 2 ? ["t", "o"] : ["o"];
@@ -6727,72 +6799,154 @@ const HTO = (function(){
     Object.values(parts).forEach(e => e.classList.add("pv-hide"));
     row.parts = parts; return row;
   }
+  /* ---- a screen's content in one layer that moves as a whole: centred on both axes, it moves aside (glides) when a
+     new row comes in (user 2026-12-08). Its children are placed in its own px; local() turns stage px into them ---- */
+  function group(par){ const G = add(par, "div", "pvh-grp"); setXY(G, 0, 0);
+    G.local = p =>({ x: p.x - G._x, y: p.y - G._y });
+    G.moveTo = (y, ms)=> glide(G, { x: G._x, y }, ms == null ? 520 : ms, false);
+    /* centre the span top..bottom (its own px) on the area's middle */
+    G.centre = (A, top, bot, ms)=>{ const y = A.cy - (top + bot) / 2; if(!ms) { setXY(G, G._x, y); return Promise.resolve(); } PVSFX.move(); return G.moveTo(y, ms); };
+    return G; }
+  /* the tutorial card's scene stands off by the card's border / margin (its layout offsets miss them): put it right */
+  function scene(host){ const sc = K.scene(host);
+    if(host.closest(".tut-card")){ const fix = ()=>{ if(!sc.isConnected) return; const st = $("stage").getBoundingClientRect(), r = sc.getBoundingClientRect(), k = st.width / 1333 || 1;
+        const dx = (r.left - st.left) / k, dy = (r.top - st.top) / k;
+        if(Math.abs(dx) > .5 || Math.abs(dy) > .5){ sc.style.left = px(parseFloat(sc.style.left || 0) - dx); sc.style.top = px(parseFloat(sc.style.top || 0) - dy); } };
+      requestAnimationFrame(fix); [120, 450, 900].forEach(ms => setTimeout(fix, ms)); }
+    return sc; }
   /* push the speaker's "the page is waiting for the child" state while an interaction runs (QA BUG_09) */
   const waiting = (C, live, busy)=> (C.waits = C.waits || []).push({ live, busy });
-  /* a role's clip with its words' cues: fns[name] runs when the clip reaches data.cues[role][name] (the late twin's own
-     times after a wrong answer); fb[name] when the card has no time for it */
+  /* a role's clip with its words' cues: fns[name] runs when the clip reaches data.cues[role][name] */
   const cu = (C, role, fns, fb)=>{ const all = C.slide.data.cues || {}, T = all[C.right(role)] || all[role] || {};
     return C.cue(role, Object.keys(fns).map(k => [T[k] != null ? T[k] : (fb && fb[k] != null ? fb[k] : .5), fns[k]])); };
   /* the amber wiggle of a wrong box / card (QA checklist: wrong answers are never red) */
   const amber = el =>{ if(!el) return; el.classList.remove("pvh-amber"); void el.offsetWidth; el.classList.add("pvh-amber"); K.shake(el, 9);
     setTimeout(()=> el.classList.remove("pvh-amber"), 1000); };
-  const pulse = el =>{ if(!el) return; el.classList.remove("pvh-beat"); void el.offsetWidth; el.classList.add("pvh-beat"); setTimeout(()=> el.classList.remove("pvh-beat"), 1300); };
-  return { FLAT, WORD, KINDS, SRC, split3, placeVal, sizes, blk, mat, digitRow, num3, expansion, waiting, cu, amber, pulse };
+  /* File8's light on a number being said (user 2026-12-08: "the same as file8 - yellow"): lit (on / off) or flash (on, off
+     after ms); a beat with it. Cards, boxes, labels and the digits inside a card all take it */
+  const lit = (el, on)=>{ if(!el) return; clearTimeout(el._litT); el.classList.toggle("pvh-lit", on !== false); if(on !== false && K.beat) K.beat([el], 0); };
+  const flash = (el, ms)=>{ if(!el) return; lit(el); el._litT = setTimeout(()=> el.classList.remove("pvh-lit"), ms || 1200); };
+  const pulse = el => flash(el, 1300);
+  /* sounds: a rising note per copy, and the "it became one" sparkle */
+  const note = i =>{ try{ const f = 523.25 * Math.pow(2, i / 6); _tone([f, f * 1.5], "triangle", .16, .07); }catch(e){} };
+  const fuseSfx = big =>{ try{ playSfxFile("sfx_whoosh", .45); PVSFX.magic(); setTimeout(()=> _tone(big ? [784, 988, 1175, 1568] : [784, 1047, 1319], "sine", big ? .6 : .45, .08), 140); }catch(e){} };
+  /* the flash where blocks become one: a soft light and ten little stars flying out */
+  function burst(par, cx, cy, r){ const b = add(par, "div", "pvh-burst", "left:" + px(cx) + ";top:" + px(cy) + ";--r:" + px(r));
+    for(let i = 0; i < 10; i++){ const s = add(b, "i", ""); s.style.setProperty("--a", (i * 36 + 8) + "deg"); s.style.setProperty("--d", px(r * (.95 + (i % 3) * .22))); }
+    setTimeout(()=> b.remove(), 1100); }
+  /* the + box of the Grade 2 files (File6 / 7 / 8 / 10: ONE white box, halves [block +] with a thin line between, each half
+     its own button) - here a half for each kind asked; h: its height */
+  function sources(par, kinds, h){
+    const bar = add(par, "div", "pv-src-bar pvh-srcbar pv-hide", "height:" + px(h)), S = {};
+    kinds.forEach((k, i)=>{ if(i) add(bar, "i", "pv-src-div");
+      const b = add(bar, "button", "pv-src pvh-src-" + k); b.type = "button"; b._kind = k;
+      const ih = k === "o" ? h * .36 : h * .7, iw = k === "h" ? ih / FLAT.ar : k === "t" ? ih / K.ROD.ar : ih / K.CUBE.ar;
+      b.innerHTML = '<span class="pv-src-blk" style="width:' + px(Math.max(iw, 26)) + '"><img alt="" src="' + SRC(k) + '" style="width:' + px(iw) + ';height:' + px(ih) + '"></span><span class="pv-plus">+</span>';
+      b.setAttribute("aria-label", WORD[k]); b.dot = b.querySelector(".pv-plus"); S[k] = b; });
+    S.bar = bar; S.place = (cx, y)=> setXY(bar, cx - bar.offsetWidth / 2, y); return S;
+  }
+  /* the check button (user 2026-12-08: a new design) - the lesson's gold pill (as the → button) with a tick and its word */
+  function checkBtn(par, label){ const b = add(par, "button", "pvh-check off"); b.type = "button"; b.setAttribute("aria-label", label);
+    /* (user build 4: "remove the circle and text inside the check button, keep only the check icon and the design of button should be same as next button") */
+    b.innerHTML = '<svg class="pvh-chk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.8l4.8 4.7L19.5 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return b; }
+  /* nothing takes a tap while a line plays (user 2026-12-08) - the styles stop the pointer (body.vo-busy); this the rest */
+  const quiet = ()=> !isPlaying;
+  /* the group (its own span 0..hC, W wide) grows into the room left when the + box goes (user 2026-12-08), centred on the
+     area - by up to 1.32; on the tutorial card never into Swiftie's corner (smaller, or moved right just enough) */
+  function grow(G, A, hC, W, ms, lc, kMax){ ms = ms || 620; lc = lc == null ? A.cx : lc;     // lc: the content's middle in the group's own px
+    let k = Math.max(1, Math.min(kMax || 1.32, (A.h - 24) / hC, (A.w - 24) / W)), cx = A.cx;
+    if(A.sw && A.cy + k * hC / 2 > A.sw.y){ k = Math.max(1, Math.min(k, (A.x1 - 24 - A.sw.x) / W)); if(cx - k * W / 2 < A.sw.x) cx = A.sw.x + k * W / 2; }
+    G.style.transformOrigin = px(lc) + " " + px(hC / 2);
+    G.animate([{ scale: "1" }, { scale: String(k) }], { duration: ms, easing: "cubic-bezier(.45,.05,.35,1)" }); G.style.scale = String(k);   // (build 4: the move's own ease - no overshoot)
+    PVSFX.move(); return glide(G, { x: cx - lc, y: A.cy - hC / 2 }, ms, false).catch(()=>{}); }
+
+  return { FLAT, WORD, KINDS, SRC, AREA, split3, placeVal, sizes, blk, geom, fit, mat, digitRow, num3, expansion, group, scene, waiting, cu,
+           amber, lit, flash, pulse, note, fuseSfx, burst, sources, checkBtn, quiet, grow };
 })();
 const HTO_JOIN = HTO.FLAT.JOIN;
 
-/* the room of one HTO screen: inside the tutorial card (no heading on these - deck), or under the header band. (The
-   tutorial card's scene stands 68px higher on the screen than its coordinates - as File8's PV_LAY.tut, whose rows are
-   placed the same way: tut.top 150 is the card's first row on the screen, ~82px.) */
-const HTO_LAY = {
-  tut:  { top: 150, bottom: 780 },
-  main: { top: 150, bottom: 720 }
-};
-
 
 PVModules.HTO_MEET = {
-  /* deck slide 3: "पहले ब्लॉक्स को पहचानते हैं।" - one cube pops in on the left ("1 इकाई"); ten cubes stack one by one (a soft
-     knock each) and turn into one green rod with a glow ("10 इकाइयाँ = 1 दहाई"); ten rods side by side slide together and
-     JOIN into one blue hundred ("10 दहाइयाँ = 1 सैकड़ा = 100"); the recap pops each with its label. आगे then. */
+  /* deck slide 3 + user 2026-12-08: "first the ones block appears, then its copies move and make the tens block, the tens
+     block's copies move and make 100, with a cool animation and sfx, in sync with the VO; while the ones line plays only the
+     ones is lit, and so on". One cube pops in in the middle; it moves aside and ten copies of it fly up into a stack (a
+     rising note each) that becomes one rod in a burst of light; the two move aside and ten copies of the rod fly in side by
+     side, close up and become the hundred. The recap lights each in turn - only the one being said */
   mount(host, slide){
-    const K = PVK, sc = K.scene(host), C = K.ctx(slide, sc), S = HTO.sizes(1.7);
+    const K = PVK, sc = HTO.scene(host), C = K.ctx(slide, sc), A = HTO.AREA.tut, cu = (r, f, fb)=> HTO.cu(C, r, f, fb);
     state.ownsAudio = true; setNavActive(false); setSwMood("teach"); pvReplay(C);
-    const X = { o: 300, t: 580, h: 930 }, base = 500;                    // the three stations, standing on one line
-    const label = (cx, html, cls)=>{ const e = K.add(sc, "div", "pvh-label " + cls); e.innerHTML = html; K.setXY(e, cx, base + 26); e.classList.add("pv-hide"); return e; };
-    const L1 = label(X.o, '<b class="pvh-n pvh-no">1</b> इकाई', "pvh-label-o");
-    const L2 = label(X.t, '<b class="pvh-n pvh-nt">10</b> इकाइयाँ = <b class="pvh-n pvh-nt">1</b> दहाई', "pvh-label-t");
-    const L3 = label(X.h, '<b class="pvh-n pvh-nh">10</b> दहाइयाँ = <b class="pvh-n pvh-nh">1</b> सैकड़ा = <b class="pvh-n pvh-nh">100</b>', "pvh-label-h");
-    let cube = null, rod = null, flat = null, cubes = [], rods = [];
-    async function stackTen(){
-      const step = S.cH * (K.CUBE.pitch ? K.CUBE.pitch * S.G / S.cH : .92);
-      for(let i = 0; i < 10; i++){ const c = HTO.blk(sc, "o", X.t - S.G / 2, base - S.cH - i * step * .98, S); cubes.push(c); K.pop(c); PVSFX.land(); await C.wait(120); }
-    }
-    function becomeRod(){ if(rod) return;
-      rod = HTO.blk(sc, "t", X.t - S.rodW / 2, base - S.rodH, S); rod.classList.add("pv-hide");
-      cubes.forEach(c => c.classList.add("pv-gone")); K.show(rod); rod.classList.add("pvh-glow"); try{ PVSFX.magic(); }catch(e){} }
-    async function tenRods(){
-      const x0 = X.h - (10 * S.rodW + 9 * 10) / 2;
-      for(let j = 0; j < 10; j++){ const r = HTO.blk(sc, "t", x0 + j * (S.rodW + 10), base - S.rodH, S); rods.push(r); K.pop(r); PVSFX.land(); await C.wait(90); }
-    }
-    async function joinTen(){ if(flat) return;
-      /* they close up until each covers its neighbour's side face - exactly how the flat is built - then become it */
-      PVSFX.move();
-      await Promise.all(rods.map((r, j)=> K.glide(r, { x: X.h - S.flatW / 2 + j * S.rodW * HTO_JOIN, y: base - S.rodH }, 620, false)));
-      flat = HTO.blk(sc, "h", X.h - S.flatW / 2, base - S.rodH, S); flat.classList.add("pv-hide");
-      rods.forEach(r => r.classList.add("pv-gone")); K.show(flat); flat.classList.add("pvh-glow"); try{ PVSFX.magic(); }catch(e){}
-    }
+    const mk = (html, cls)=>{ const e = K.add(sc, "div", "pvh-label " + cls); e.innerHTML = html; e.classList.add("pv-hide"); return e; };
+    const L = [mk('<b class="pvh-n pvh-no">1</b> इकाई', "pvh-label-o"),
+               mk('<b class="pvh-n pvh-nt">10</b> इकाइयाँ = <b class="pvh-n pvh-nt">1</b> दहाई', "pvh-label-t"),
+               mk('<b class="pvh-n pvh-nh">10</b> दहाइयाँ = <b class="pvh-n pvh-nh">1</b> सैकड़ा = <b class="pvh-n pvh-nh">100</b>', "pvh-label-h")];
+    const lw = L.map(e => e.offsetWidth || 200), lh = L[0].offsetHeight || 62, GAP = 54, gapS = 6, LG = 24;
+    const rodH = Math.max(180, Math.min(330, Math.floor((A.w - lw[0] - lw[1] - 2 * GAP - 9 * gapS) * K.ROD.ar / 10), A.h - LG - lh - 20));
+    const S = HTO.sizes(rodH / 100);
+    /* the ten rods' row never runs off the area (under Swiftie): as wide as the room left beside the cube and the rod, at most
+       a gap apart, at least the hundred's own width (then they touch, as the flat is built) */
+    const SW = A.sw.x;                                  // Swiftie's right edge (stage px) - nothing slides under him
+    const room = A.x1 - SW - Math.max(S.G, lw[0]) - Math.max(S.rodW, lw[1]) - 2 * GAP;
+    const spreadW = Math.max(S.flatW, Math.min(10 * S.rodW + 9 * gapS, room)), stepR = (spreadW - S.rodW) / 9;
+    const base = A.y0 + (A.h - (rodH + LG + lh)) / 2 + rodH;
+    const wOf = (i, wide)=> i === 0 ? Math.max(S.G, lw[0]) : i === 1 ? Math.max(S.rodW, lw[1]) : Math.max(wide ? spreadW : S.flatW, lw[2]);
+    const centres = (n, wide)=>{ const ws = Array.from({ length: n }, (_, i)=> wOf(i, wide)), tw = ws.reduce((a, b)=> a + b, 0) + (n - 1) * GAP;
+      let x = A.cx - tw / 2; if(x < SW) x = Math.min(SW, A.x1 - tw);   /* centred; nudged right only as far as clears Swiftie */
+      return ws.map(w =>{ const c = x + w / 2; x += w + GAP; return c; }); };
+    let cube = null, rod = null, flat = null, X = centres(1).concat([A.cx, A.cx]);
+    const ROOF = A.y0 - 8;   // (build 4) a flight's arc never rises past this - the card's inner top edge is ~18px above it
+    const item = i => [[cube, L[0]], [rod, L[1]], [flat, L[2]]][i];
+    const bw = i => i === 0 ? S.G : i === 1 ? S.rodW : S.flatW;
+    const placeLabel = (i, ms)=> ms ? K.glide(L[i], { x: X[i], y: base + LG }, ms, false) : (K.setXY(L[i], X[i], base + LG), Promise.resolve());
+    /* the stations move apart, centred as a whole, to make room for the next */
+    async function layout(n, wide, ms){ X = centres(n, wide).concat(X.slice(n)); const mv = [];
+      for(let i = 0; i < n; i++){ const [b, l] = item(i); if(b) mv.push(K.glide(b, { x: X[i] - bw(i) / 2, y: b._y }, ms, false));
+        if(!l.classList.contains("pv-hide")) mv.push(placeLabel(i, ms)); }
+      if(mv.length){ PVSFX.move(); await Promise.all(mv); } }
+    /* only the one being said is lit (its label yellow, the block glowing) */
+    const focus = i =>{ for(let j = 0; j < 3; j++){ const [b, l] = item(j); if(b) b.classList.toggle("pvh-glow", j === i); HTO.lit(l, false); }
+      if(i == null) return; const [b, l] = item(i); if(!l.classList.contains("pv-hide")) HTO.lit(l); if(b && K.beat) K.beat([b], 0); };
+    const showLabel = i =>{ placeLabel(i); K.show(L[i]); focus(i); };
     K.run(C, async ()=>{
       await C.wait(250);
       await C.say("intro");
-      await HTO.cu(C, "one", { cube: ()=>{ cube = HTO.blk(sc, "o", X.o - S.G / 2, base - S.cH, S); K.pop(cube); PVSFX.land(); }, label: ()=> K.show(L1) }, { cube: .1, label: .6 });
-      let stacking = null, rodAt = false;
-      await HTO.cu(C, "ten", { go: ()=>{ stacking = stackTen(); }, rod: ()=>{ rodAt = true; if(stacking) stacking.then(becomeRod, ()=>{}); }, label: ()=> K.show(L2) }, { go: .02, rod: .55, label: .8 });
-      if(stacking) await stacking; C.guard(); becomeRod(); K.show(L2);
-      let laying = null, joining = null;
-      await HTO.cu(C, "hundred", { go: ()=>{ laying = tenRods(); }, join: ()=>{ joining = (laying || Promise.resolve()).then(joinTen); }, label: ()=> K.show(L3) }, { go: .02, join: .5, label: .85 });
-      if(laying) await laying; if(joining) await joining; else await joinTen(); C.guard(); K.show(L3);
-      await HTO.cu(C, "recap", { o: ()=>{ HTO.pulse(cube); HTO.pulse(L1); }, t: ()=>{ HTO.pulse(rod); HTO.pulse(L2); }, h: ()=>{ HTO.pulse(flat); HTO.pulse(L3); } },
-                   { o: .05, t: .38, h: .7 });
+      /* «यह एक इकाई है» - one cube, in the middle */
+      const putCube = ()=>{ if(cube) return; cube = HTO.blk(sc, "o", X[0] - S.G / 2, base - S.cH, S); K.pop(cube); HTO.burst(sc, X[0], base - S.cH / 2, 70); PVSFX.appear(); PVSFX.land(); focus(0); };
+      await cu("one", { cube: putCube, label: ()=> showLabel(0) }, { cube: .1, label: .6 });
+      putCube(); showLabel(0);
+      /* «दस इकाइयाँ एक के ऊपर एक रखें» - the cube moves aside, ten copies of it fly up into a stack; «तो बन गई एक दहाई» - a rod */
+      focus(null); await layout(2, false, 520); C.guard();
+      const step = K.CUBE.pitch * S.G, cubes = [];
+      const stackTen = async ()=>{ for(let i = 0; i < 10; i++){ const c = HTO.blk(sc, "o", cube._x, cube._y, S); c.classList.add("pvh-copy"); cubes.push(c);
+          const ty = base - S.cH - i * step;
+          HTO.note(i); K.glide(c, { x: X[1] - S.G / 2, y: ty }, 440, Math.max(.01, Math.min(cube._y, ty) - ROOF)).then(()=> PVSFX.land()); await C.wait(165); }
+        await C.wait(460); };
+      let stacking = null, fused = false;
+      const toRod = ()=>{ if(fused || !C.alive()) return; fused = true; rod = HTO.blk(sc, "t", X[1] - S.rodW / 2, base - S.rodH, S);
+        cubes.forEach(c => c.remove()); K.pop(rod); HTO.burst(sc, X[1], base - S.rodH / 2, S.rodH * .5); HTO.fuseSfx(false); focus(1); };
+      await cu("ten", { go: ()=>{ stacking = stackTen(); focus(null); }, rod: ()=>{ (stacking || Promise.resolve()).then(toRod, ()=>{}); }, label: ()=>{ (stacking || Promise.resolve()).then(()=>{ toRod(); showLabel(1); }, ()=>{}); } },
+               { go: .02, rod: .55, label: .8 });
+      if(stacking) await stacking; C.guard(); toRod(); showLabel(1);
+      /* «अब दस दहाइयों को एक साथ रखें» - the two move aside, ten copies of the rod fly in side by side; «तो बन गया एक सैकड़ा» - they
+         close up (each over its neighbour's side face, exactly how the flat is built) and become the hundred */
+      focus(null); await layout(3, true, 520); C.guard();
+      const rods = [], x0 = X[2] - spreadW / 2;
+      const layTen = async ()=>{ for(let j = 0; j < 10; j++){ const r = HTO.blk(sc, "t", rod._x, rod._y, S); r.classList.add("pvh-copy"); rods.push(r);
+          HTO.note(j); K.glide(r, { x: x0 + j * stepR, y: base - S.rodH }, 470, Math.max(.01, base - S.rodH - ROOF)).then(()=> PVSFX.land()); await C.wait(150); }
+        await C.wait(480); };
+      let laying = null, joined = null;
+      const join = ()=> joined || (joined = (async ()=>{ if(laying) await laying; if(!C.alive()) return; PVSFX.move();
+        await Promise.all(rods.map((r, j)=> K.glide(r, { x: X[2] - S.flatW / 2 + j * S.rodW * HTO_JOIN, y: base - S.rodH }, 560, false)));
+        if(!C.alive()) return;
+        flat = HTO.blk(sc, "h", X[2] - S.flatW / 2, base - S.rodH, S); rods.forEach(r => r.remove()); K.pop(flat);
+        HTO.burst(sc, X[2], base - S.rodH / 2, S.rodH * .75); HTO.fuseSfx(true); focus(2); })());
+      await cu("hundred", { go: ()=>{ laying = layTen(); focus(null); }, join: ()=>{ join(); }, label: ()=>{ join().then(()=> showLabel(2), ()=>{}); } }, { go: .02, join: .5, label: .85 });
+      await join(); C.guard(); showLabel(2);
+      await layout(3, false, 520); C.guard();
+      /* the recap: each lit as it is said, the others not */
+      focus(null);
+      await cu("recap", { o: ()=> focus(0), t: ()=> focus(1), h: ()=> focus(2) }, { o: .05, t: .38, h: .7 });
+      focus(null);
       GameBus.emit("hto_demo_done", { slide_id: slide.id });
       setNavActive(true);
     });
@@ -6801,101 +6955,123 @@ PVModules.HTO_MEET = {
 
 PVModules.HTO_MAT = {
   mount(host, slide){
-    const d = slide.data, K = PVK, sc = K.scene(host), C = K.ctx(slide, sc), n = d.n, D3 = HTO.split3(n), cu = (r, f, fb)=> HTO.cu(C, r, f, fb);
-    const tut = !!host.closest(".tut-card"), LY = tut ? HTO_LAY.tut : HTO_LAY.main, mode = d.mode;
+    const d = slide.data, K = PVK, sc = HTO.scene(host), C = K.ctx(slide, sc), n = d.n, D3 = HTO.split3(n), cu = (r, f, fb)=> HTO.cu(C, r, f, fb);
+    const tut = !!host.closest(".tut-card"), A = tut ? HTO.AREA.tut : HTO.AREA.main, mode = d.mode, G = HTO.group(sc);
     state.ownsAudio = true; state.locked = false; setNavActive(false); pvReplay(C);
     if(tut) setSwMood("teach"); else { $("navBtn").style.display = "none"; setSwMood("point"); }
+    const toLocal = el => G.local(K.centre(el, sc));
 
-    /* ---- deck slide 4: compose 352 ---- */
+    /* ---- deck slide 4: compose 352 - the table alone in the middle; its digit boxes come under it (all of it moving up to
+       stay centred), then the number, then "352 = 300 + 50 + 2" ---- */
     if(mode === "compose"){
-      const s = 1.1, M = HTO.mat(sc, { cx: 666, y: LY.top + 8, s, hMax: 3 }), dz = 66;
-      const D = HTO.digitRow(sc, M, M.y + M.H + 16, dz);
-      const cardY = M.y + M.H + 16 + dz + 34, cardH = 72;
-      const card = HTO.num3(sc, n, 666, cardY, cardH, "pvh-answer");
-      const E = HTO.expansion(sc, n, 666, cardY, cardH, true);
+      const dz = 76, gD = 18, cardH = 86, gC = 28;
+      const F = HTO.fit({ cap: D3 }, A.w, A.h - (gD + dz + gC + cardH), 2.6);
+      const M = HTO.mat(G, { cx: A.cx, y: 0, s: F.s, hRow: F.hRow, cap: D3 });
+      const D = HTO.digitRow(G, M, M.H + gD, dz), yCard = M.H + gD + dz + gC;
+      const card = HTO.num3(G, n, A.cx, yCard, cardH, "pvh-answer");
+      const E = HTO.expansion(G, n, A.cx, yCard, cardH, true);
       [M.el, D, card].forEach(e => e.classList.add("pv-hide"));
-      /* the three digits fly out of their boxes and join into the number under them */
+      G.centre(A, 0, M.H);
       const join = async ()=>{
-        const fl = HTO.KINDS.map(k =>{ const a = K.centre(D.box[k], sc), b = K.centre(card.digit(k), sc);
-          const f = K.add(sc, "div", "pvh-flyd pvh-n pvh-n" + k); f.textContent = String(D3[k]); K.setXY(f, a.x, a.y);
+        const fl = HTO.KINDS.map(k =>{ const a = toLocal(D.box[k]), b = toLocal(card.digit(k));
+          const f = K.add(G, "div", "pvh-flyd pvh-n pvh-n" + k, "font-size:" + K.px(cardH * .7)); f.textContent = String(D3[k]); K.setXY(f, a.x, a.y);
           return K.glide(f, b, 620, true).then(()=> f.remove()); });
         PVSFX.move(); await Promise.all(fl); K.show(card); PVSFX.appear(); };
       K.run(C, async ()=>{
         await C.wait(250);
-        await cu("intro", { table: ()=>{ K.showTable({ el: M.el }); K.show(D); } }, { table: .1 });
+        await cu("intro", { table: ()=> K.showTable({ el: M.el }) }, { table: .1 });
+        K.showTable({ el: M.el });
         await cu("count", { h: ()=> M.fillKind("h", D3.h, 140), t: ()=> M.fillKind("t", D3.t, 110), o: ()=> M.fillKind("o", D3.o, 120) }, { h: .2, t: .45, o: .7 });
+        await G.centre(A, 0, M.H + gD + dz, 520); K.show(D);
         for(const k of HTO.KINDS){
           M.lightCol(k);
-          await cu(k, { beat: ()=> M.beatCol(k, k === "o" ? 80 : 100), digit: ()=> D.set(k, D3[k]) }, { beat: .3, digit: .75 });
+          await cu(k, { beat: ()=> M.beatCol(k, k === "o" ? 80 : 100), digit: ()=>{ D.set(k, D3[k]); HTO.flash(D.box[k], 1100); } }, { beat: .3, digit: .75 });
           if(D.box[k].classList.contains("pv-qd")) D.set(k, D3[k]);
           M.lightCol(k, false);
         }
         let joining = null;
-        await cu("num", { h: ()=> HTO.pulse(D.box.h), t: ()=> HTO.pulse(D.box.t), o: ()=> HTO.pulse(D.box.o), card: ()=>{ joining = join(); } }, { h: .1, t: .2, o: .3, card: .45 });
-        if(joining) await joining; C.guard(); K.show(card);
-        /* the card moves left to its place in "352 = 300 + 50 + 2", which builds card by card, each column lighting */
-        const P = E.parts, at = K.centre(P.n, sc), cc = K.centre(card, sc);
+        await G.centre(A, 0, yCard + cardH, 520);
+        await cu("num", { h: ()=> HTO.flash(D.box.h, 900), t: ()=> HTO.flash(D.box.t, 900), o: ()=> HTO.flash(D.box.o, 900), card: ()=>{ joining = join(); } }, { h: .1, t: .2, o: .3, card: .45 });
+        if(joining) await joining; C.guard(); K.show(card); HTO.flash(card, 1200);
+        /* the card moves left to its place in "352 = 300 + 50 + 2", which builds card by card, each lit as it is said */
+        const P = E.parts, at = toLocal(P.n), cc = toLocal(card);
         PVSFX.move(); await K.glide(card, { x: card._x + (at.x - cc.x), y: card._y }, 520, false); C.guard();
         K.show(P.n); P.n.classList.remove("pv-pop"); card.remove();
-        await cu("expand", { h: ()=>{ K.show(P.eq); K.show(P.h); M.lightCol("h"); },
-                             t: ()=>{ K.show(P.p1); K.show(P.t); M.lightCol("h", false); M.lightCol("t"); },
-                             o: ()=>{ K.show(P.p2); K.show(P.o); M.lightCol("t", false); M.lightCol("o"); } }, { h: .35, t: .6, o: .82 });
-        HTO.KINDS.forEach(k => M.lightCol(k, false)); HTO.KINDS.forEach(k => K.show(P[k]));
+        const say = k =>{ HTO.KINDS.forEach(x =>{ M.lightCol(x, x === k); HTO.lit(P[x], x === k); }); };
+        await cu("expand", { h: ()=>{ K.show(P.eq); K.show(P.h); say("h"); }, t: ()=>{ K.show(P.p1); K.show(P.t); say("t"); }, o: ()=>{ K.show(P.p2); K.show(P.o); say("o"); } },
+                 { h: .35, t: .6, o: .82 });
+        HTO.KINDS.forEach(k =>{ M.lightCol(k, false); HTO.lit(P[k], false); K.show(P[k]); }); [P.eq, P.p1, P.p2].forEach(e => K.show(e));
         GameBus.emit("hto_demo_done", { slide_id: slide.id, n });
         setNavActive(true);
       });
       return;
     }
 
-    /* ---- deck slide 5: decompose 231 - the number, its number sentence, an empty table with the + buttons; the hand
-       builds the hundreds, the child the tens and the ones (only that button live), then the number and its parts pulse ---- */
+    /* ---- deck slide 5: decompose 231 - the number alone in the middle; it moves to the left of "231 = 200 + 30 + 1"; the
+       table and the + box come in under it (all of it centred again); the hand builds the hundreds, the child the tens and
+       the ones (only that half of the box live); the box goes, the rest centres; the number and its parts lit as said ---- */
     if(mode === "decompose"){
-      const y0 = LY.top, top = HTO.num3(sc, n, 666, y0, 70, "pvh-top");
-      const E = HTO.expansion(sc, n, 666, y0 + 88, 56, false), P = E.parts;
-      const M = HTO.mat(sc, { cx: 666, y: y0 + 166, s: .95, hMax: 3 });
-      const bar = K.add(sc, "div", "pvh-srcs"); K.setXY(bar, 666, M.y + M.H + 16);
-      const btn = {};
-      HTO.KINDS.forEach(k =>{ const b = K.add(bar, "button", "pvh-src pvh-src-" + k + " off"); b.type = "button"; b._k = k;
-        b.innerHTML = '<img alt="" src="' + HTO.SRC(k) + '"><span class="pv-plus">+</span>'; b.setAttribute("aria-label", HTO.WORD[k]); btn[k] = b; });
-      [top, M.el, bar].forEach(e => e.classList.add("pv-hide"));
+      const rowH = 82, gT = 22, gB = 20, barH = 104;
+      const F = HTO.fit({ cap: D3 }, A.w, A.h - (rowH + gT + gB + barH), 2.6);
+      const E = HTO.expansion(G, n, A.cx, 0, rowH, true), P = E.parts;
+      const top = HTO.num3(G, n, A.cx, 0, rowH, "pvh-top");
+      const M = HTO.mat(G, { cx: A.cx, y: rowH + gT, s: F.s, hRow: F.hRow, cap: D3 });
+      const yBar = M.y + M.H + gB;
+      const B = HTO.sources(G, HTO.KINDS, barH); B.place(A.cx, yBar);
+      const btn = B; HTO.KINDS.forEach(k => btn[k].classList.add("off"));
+      [top, M.el].forEach(e => e.classList.add("pv-hide"));
+      G.centre(A, 0, rowH);
       const S = M.S, cnt = k => M.list[k].length;
-      const fromBtn = k =>{ const c = K.centre(btn[k], sc); return { x: c.x - (k === "h" ? S.flatW / 2 : k === "t" ? S.rodW / 2 : S.G / 2), y: c.y - 30 }; };
+      const fromBtn = k =>{ const c = toLocal(btn[k].dot); return { x: c.x - (k === "h" ? S.flatW / 2 : k === "t" ? S.rodW / 2 : S.G / 2), y: c.y - (k === "o" ? S.cH : S.rodH) / 2 }; };
       let live = null, fin = false, busy = true;
       HTO.waiting(C, ()=> !fin && !!live, ()=> busy);
       const sync = ()=> HTO.KINDS.forEach(k =>{ btn[k].classList.toggle("off", k !== live); btn[k].classList.toggle("pulse", k === live); });
-      /* one step for the child: k's button live, the hand on it as the line says «इस बटन पर टैप»; done at D3[k] blocks */
       const childStep = k => new Promise(res =>{
         let idleT = 0, said = null, hand = false;
-        const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || live !== k) return; placeNudge(btn[k]); busy = true;
+        const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || live !== k) return; placeNudge(btn[k].dot); busy = true;
           said = C.say(k).then(()=>{ busy = false; arm(); }, ()=>{}); }, IDLE_MS); };
-        btn[k].onclick = ()=>{ if(!C.alive() || live !== k || !hand) return;
+        btn[k].onclick = ()=>{ if(!C.alive() || live !== k || !hand || !HTO.quiet()) return;
           stopNudge(); PVSFX.plus(); M.add(k, fromBtn(k));
           if(cnt(k) >= D3[k]){ clearTimeout(idleT); live = null; sync(); M.lightCol(k, false);
             Promise.resolve(said).then(()=> C.wait(500)).then(res, ()=>{}); }
           else arm(); };
         live = k; sync(); M.lightCol(k);
-        said = HTO.cu(C, k, { hand: ()=>{ hand = true; busy = false; placeNudge(btn[k]); } }, { hand: .05 })
+        said = HTO.cu(C, k, { hand: ()=>{ hand = true; placeNudge(btn[k].dot); } }, { hand: .05 })
           .then(()=>{ said = null; busy = false; if(live === k) arm(); }, ()=>{});
       });
       K.run(C, async ()=>{
         await C.wait(250);
         await C.say("intro");
-        await cu("num", { card: ()=> K.show(top) }, { card: .1 });
-        await cu("sent", { h: ()=> K.show(P.h), t: ()=>{ K.show(P.p1); K.show(P.t); }, o: ()=>{ K.show(P.p2); K.show(P.o); } }, { h: .4, t: .62, o: .85 });
-        HTO.KINDS.forEach(k => K.show(P[k]));
-        await cu("table", { t: ()=>{ K.showTable({ el: M.el }); K.show(bar); } }, { t: .1 });
-        /* the hundreds by the hand (the deck: "auto tapping using hand nudge"); the other two buttons stay off */
+        await cu("num", { card: ()=>{ K.show(top); HTO.flash(top, 1200); } }, { card: .1 });
+        K.show(top);
+        /* the number moves to its place in the sentence */
+        const at = toLocal(P.n), cc = toLocal(top);
+        PVSFX.move(); await K.glide(top, { x: top._x + (at.x - cc.x), y: top._y }, 520, false); C.guard();
+        K.show(P.n); P.n.classList.remove("pv-pop"); top.classList.add("pv-hide"); K.show(P.eq);
+        const sayP = k => HTO.KINDS.forEach(x => HTO.lit(P[x], x === k));
+        await cu("sent", { h: ()=>{ K.show(P.h); sayP("h"); }, t: ()=>{ K.show(P.p1); K.show(P.t); sayP("t"); }, o: ()=>{ K.show(P.p2); K.show(P.o); sayP("o"); } }, { h: .4, t: .62, o: .85 });
+        HTO.KINDS.forEach(k =>{ K.show(P[k]); HTO.lit(P[k], false); }); K.show(P.p1); K.show(P.p2);
+        /* (user build 5: "the plus button should appear when we have to make blocks, so first numbers will appear then table
+           then buttons") the table comes in as the sentence moves up to make room; the + box only when the blocks are to be made */
+        let moving = null;
+        const comeIn = ()=>{ if(moving) return; moving = G.centre(A, 0, M.y + M.H, 700); K.showTable({ el: M.el }); };
+        await cu("table", { t: comeIn }, { t: .05 });
+        comeIn(); await moving; C.guard();
+        await C.wait(300); K.show(B.bar); await G.centre(A, 0, yBar + barH, 700); C.guard();
+        /* the hundreds by the hand (the deck: "auto tapping using hand nudge"); the other two halves stay off */
         const H = K.hand(sc); let tapping = null;
         btn.h.classList.remove("off"); M.lightCol("h");
-        await cu("h", { tap: ()=>{ tapping = (async ()=>{ for(let i = 0; i < D3.h; i++){ await H.tap(K.centre(btn.h, sc)); PVSFX.plus(); M.add("h", fromBtn("h")); await K.wait(420); } H.off(); })(); } }, { tap: .45 });
+        await cu("h", { tap: ()=>{ tapping = (async ()=>{ for(let i = 0; i < D3.h; i++){ await H.tap(K.centre(btn.h.dot, sc)); PVSFX.plus(); M.add("h", fromBtn("h")); await K.wait(420); } H.off(); })(); } }, { tap: .45 });
         if(tapping) await tapping; C.guard(); H.off(); btn.h.classList.add("off"); M.lightCol("h", false);
         await C.say("you");
         busy = false;
         await childStep("t"); C.guard();
         await childStep("o"); C.guard();
-        fin = true; busy = true; stopNudge(); bar.classList.add("pv-gone");
-        await cu("done", { num: ()=>{ HTO.pulse(top); setSwMood("happy"); },
-                           h: ()=>{ HTO.pulse(P.h); M.beatCol("h", 120); }, t: ()=>{ HTO.pulse(P.t); M.beatCol("t", 90); }, o: ()=>{ HTO.pulse(P.o); M.beatCol("o", 80); } },
+        fin = true; busy = true; stopNudge(); B.bar.classList.add("pv-gone");
+        /* the box goes; the sentence and the table grow into the room it leaves (as G2), centred */
+        await HTO.grow(G, A, M.y + M.H, M.W); C.guard();
+        await cu("done", { num: ()=>{ HTO.flash(P.n, 1100); setSwMood("happy"); },
+                           h: ()=>{ HTO.flash(P.h, 900); M.beatCol("h", 120); }, t: ()=>{ HTO.flash(P.t, 900); M.beatCol("t", 90); }, o: ()=>{ HTO.flash(P.o, 900); M.beatCol("o", 80); } },
                  { num: .15, h: .32, t: .45, o: .56 });
         GameBus.emit("hto_demo_done", { slide_id: slide.id, n });
         setSwMood("teach"); setNavActive(true);
@@ -6903,98 +7079,128 @@ PVModules.HTO_MAT = {
       return;
     }
 
-    /* ---- deck slide 7: count the blocks of 153, type the digits - the keypad (digits only) opens under the box to fill,
-       सैकड़ा -> दहाई -> इकाई. A wrong box wiggles with its own line (WR1 «कितने सैकड़े हैं», WR2 «यहाँ एक सैकड़ा है»,
-       WR3 the same + only the right keys); the right digits stay ---- */
+    /* ---- deck slide 7: count the blocks of 153, type the digits. The keypad stands at ONE place on the right (user
+       2026-12-08: the table bigger on the left, the digits under it as before); the boxes fill सैकड़ा -> दहाई -> इकाई; a
+       wrong box wiggles with its own line (WR1 / WR2 / WR3 + only the right keys); the right digits stay ---- */
     if(mode === "read"){
-      const M = HTO.mat(sc, { cx: 666, y: LY.top + 22, s: .9, hMax: 3 }), dz = 64;
-      const D = HTO.digitRow(sc, M, M.y + M.H + 14, dz);
-      const card = HTO.num3(sc, n, 666, M.y + M.H + 14 + dz + 22, 66, "pvh-answer"); card.classList.add("pv-hide");
+      const PADW = 316, PADH = 356, padX = A.x1 - PADW, L = { x0: A.x0, x1: padX - 36 }, cx = (L.x0 + L.x1) / 2;
+      const dz = 80, gD = 18, cardH = 76, gC = 22;
+      const F = HTO.fit({ cap: D3 }, L.x1 - L.x0, A.h - (gD + dz + gC + cardH), 2.8);
+      const M = HTO.mat(G, { cx, y: 0, s: F.s, hRow: F.hRow, cap: D3 });
+      const D = HTO.digitRow(G, M, M.H + gD, dz), yCard = M.H + gD + dz + gC;
+      const card = HTO.num3(G, n, cx, yCard, cardH, "pvh-answer"); card.classList.add("pv-hide");
       M.el.classList.add("pv-hide"); D.classList.add("pv-hide");
+      G.centre(A, 0, M.H + gD + dz);
       const wrongOf = v => HTO.KINDS.filter((k, j)=> String(v || "")[j] !== String(D3[k]));
-      const say = async (ks, lvl, P)=>{ for(const k of ks){ HTO.amber(D.box[k]); if(lvl >= 2){ M.lightCol(k); M.beatCol(k, 90); }
+      /* (user build 4: «ध्यान से देखिए कितने … हैं» - "highlight the blocks as well so that kid got attention and count it") every level */
+      const say = async (ks, lvl)=>{ for(const k of ks){ HTO.amber(D.box[k]); M.lightCol(k); M.beatCol(k, 90);
           await C.say((lvl >= 2 ? "w2_" : "w1_") + k); M.lightCol(k, false); } };
+      /* (user build 4: "first time we introduce the keypad … teach the kid what to do with hand nudge") the keypad opens for
+         the first box and a hand shows the way as the line says it: the hundreds blocks (count them) -> the keypad -> the box.
+         It presses nothing - the number is the child's */
+      const teach = async P =>{ P.openFirst(); stopNudge(); await C.wait(450); C.guard();
+        const H = K.hand(sc), at = e => K.centre(e, sc), blk = M.list.h[0] || M.col("h");
+        const key = i => P.pad.querySelectorAll(".pv-key")[i], below = (e, dy)=>{ const c = at(e); return { x: c.x, y: c.y + dy }; };
+        try{
+          await cu("teach", {
+            count: ()=>{ H.on(at(blk)); M.lightCol("h"); M.beatCol("h", 0); },
+            /* along the keypad's top row, 1 -> 3: "these keys" - no key pressed, none singled out, never resting on one */
+            pad: ()=>{ M.lightCol("h", false); H.to(below(key(0), 16), 600).then(()=> C.alive() && H.to(below(key(2), 16), 1500)); },   // (still moving when the line reaches «इस डिब्बे»)
+            box: ()=>{ H.to(at(D.box.h), 700).then(()=>{ if(C.alive()) HTO.flash(D.box.h, 1100); }); } },
+            { count: .08, pad: .43, box: .75 });
+        } finally { M.lightCol("h", false); H.off(); setTimeout(()=> H.el.remove(), 400); } };
       K.run(C, async ()=>{
         await C.wait(200);
-        await K.numpad(C, { answer: n, target: D, split: true, ltr: true, keepRight: true, padUnder: true, noShake: true, reask: "prompt",
-          onReady: P =>{ cu("prompt", { show: ()=>{ K.showTable({ el: M.el }); M.fill(n, 120); }, boxes: ()=> K.show(D) }, { show: .04, boxes: .5 })
-                           .then(()=> P.ready(), ()=>{}); },
+        await K.numpad(C, { answer: n, target: D, split: true, ltr: true, keepRight: true, noShake: true, reask: "prompt",
+          padAt: { x: padX, y: A.cy - PADH / 2 },
+          onReady: P =>{ P.place(padX, A.cy - (P.pad.offsetHeight || PADH) / 2);
+            cu("prompt", { show: ()=>{ K.showTable({ el: M.el }); M.fill(n, 120); }, boxes: ()=> K.show(D) }, { show: .04, boxes: .5 })
+              .then(()=>{ K.showTable({ el: M.el }); K.show(D); return d.teach && C.has("teach") ? teach(P) : null; })
+              .then(()=>{ if(C.alive()) P.ready(); }, ()=>{}); },
           onRight: async ()=>{ D.classList.add("ok"); },
-          sayCorrect: ()=> cu("correct", { card: ()=> K.show(card) }, { card: .45 }),
+          /* the keypad gone: the table, its digits and the number card centred in the whole area, grown into the room */
+          sayCorrect: ()=> HTO.grow(G, A, yCard + cardH, M.W, 560, cx, 1.25).then(()=> cu("correct", { card: ()=>{ K.show(card); HTO.flash(card, 1400); } }, { card: .45 })),
           ladder: async (w, P)=>{
             const ks = wrongOf(P.last);
             if(w >= 3) P.guideKeys();
-            await say(ks, w, P);
-            P.reask = ()=> say(wrongOf(P.last), w, P); } });
+            await say(ks, w);
+            P.reask = ()=> say(wrongOf(P.last), w); } });
       });
       return;
     }
 
-    /* ---- deck slide 8: build 356 - +/− for the hundreds, the rods, the cubes; only the hundreds live at first, the tens
-       once a hundred is in, the ones once a ten is in, then the check button. Wrong: WR1 the line, the wrong columns
-       wiggling as it names them; WR2 only the place being put right is live, one place at a time ---- */
-    const top = HTO.num3(sc, n, 666, LY.top - 2, 62, "pvh-target");
-    const M = HTO.mat(sc, { cx: 666, y: LY.top + 74, s: .8, hMax: 3 }), dz = 54;
-    const D = HTO.digitRow(sc, M, M.y + M.H + 10, dz);
-    const bar = K.add(sc, "div", "pvh-ctls"); K.setXY(bar, 666, M.y + M.H + 10 + dz + 18);
-    const S = M.S, ctl = {};
-    HTO.KINDS.forEach(k =>{ const c = K.add(bar, "div", "pvh-ctl pvh-ctl-" + k + " off");
-      c.innerHTML = '<button type="button" class="pvh-pm pvh-minus" aria-label="−">−</button><img alt="" src="' + HTO.SRC(k) + '"><button type="button" class="pvh-pm pvh-plus" aria-label="' + HTO.WORD[k] + ' +">+</button>';
-      ctl[k] = { el: c, minus: c.querySelector(".pvh-minus"), plus: c.querySelector(".pvh-plus") }; });
-    const chk = K.add(bar, "button", "pvh-check off"); chk.type = "button"; chk.setAttribute("aria-label", "जाँचें");
-    chk.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    [top, M.el, D, bar].forEach(e => e.classList.add("pv-hide"));
-    const cnt = k => M.list[k].length, fromCtl = k =>{ const c = K.centre(ctl[k].plus, sc); return { x: c.x - (k === "h" ? S.flatW / 2 : k === "t" ? S.rodW / 2 : S.G / 2), y: c.y - 40 }; };
-    /* busy: a check / its help is running (taps wait); talking: a line plays (the child may still build and check - a tap
-       never goes unanswered while the page speaks); tk: the line's token (a line cut short by the next never strands it) */
-    let live = new Set(), guided = null, wrong = 0, fin = false, busy = true, talking = false, tk = 0, idleT = 0, last = "prompt", checkOn = false;
-    HTO.waiting(C, ()=> !fin, ()=> busy || talking);
+    /* ---- deck slide 8: build 356 with the Grade 2 + box (user 2026-12-08: "the same as file 6, 7, 8 and 10") - only the
+       hundreds half live at first, the tens once a hundred is in, the ones once a ten is in, then the check button; a block
+       tapped in the table goes back (the way to take one away). Wrong: WR1 the line, the wrong columns wiggling as it
+       names them; WR2 only the place being put right is live. Right: the box and the button go and the table grows into
+       the room they leave (user 2026-12-08) ---- */
+    const tH = 78, gT = 18, gB = 22, barH = 104, dz = 76, gD = 16;
+    const cap = { h: Math.max(D3.h + 1, 2), t: Math.max(D3.t + 1, 2), o: Math.max(D3.o + 1, 2) };
+    const F = HTO.fit({ cap }, A.w, A.h - (tH + gT + gB + barH), 2.4);
+    const top = HTO.num3(G, n, A.cx, 0, tH, "pvh-target");
+    const M = HTO.mat(G, { cx: A.cx, y: tH + gT, s: F.s, hRow: F.hRow, cap });
+    const yBar = M.y + M.H + gB;
+    const B = HTO.sources(G, HTO.KINDS, barH), chk = HTO.checkBtn(G, "जाँचें");
+    const D = HTO.digitRow(G, M, M.y + M.H + gD, dz); D.classList.add("pv-hide");
+    /* the + box and the button, side by side, centred */
+    { const bw = B.bar.offsetWidth, cw = chk.offsetWidth || 170, gap = 28, x = A.cx - (bw + gap + cw) / 2;
+      K.setXY(B.bar, x, yBar); K.setXY(chk, x + bw + gap, yBar + (barH - (chk.offsetHeight || 62)) / 2); }
+    [top, M.el, chk].forEach(e => e.classList.add("pv-hide")); HTO.KINDS.forEach(k => B[k].classList.add("off"));
+    G.centre(A, 0, yBar + barH);
+    const S = M.S, cnt = k => M.list[k].length;
+    const fromBtn = k =>{ const c = toLocal(B[k].dot); return { x: c.x - (k === "h" ? S.flatW / 2 : k === "t" ? S.rodW / 2 : S.G / 2), y: c.y - (k === "o" ? S.cH : S.rodH) / 2 }; };
+    let live = new Set(), guided = null, wrong = 0, fin = false, busy = true, idleT = 0, last = "prompt", checkOn = false;
+    HTO.waiting(C, ()=> !fin, ()=> busy || isPlaying);
     const right = k => cnt(k) === D3[k];
+    const isOn = k => guided ? guided === k : live.has(k);
     const sync = ()=>{
-      HTO.KINDS.forEach(k =>{ const on = guided ? guided === k : live.has(k), c = ctl[k];
-        c.el.classList.toggle("off", !on); c.minus.disabled = !on || cnt(k) === 0; c.plus.disabled = !on || cnt(k) >= 9;
-        c.el.classList.toggle("pulse", on && (guided ? !right(k) : (k === [...live].pop() && cnt(k) === 0))); M.lightCol(k, on && (guided ? true : k === [...live].pop())); });
+      HTO.KINDS.forEach(k =>{ const on = isOn(k), b = B[k];
+        /* (user 2026-12-08: nothing tappable while a line plays) - the halves look off while one does */
+        b.classList.toggle("off", !on || cnt(k) >= 9 || busy); b.classList.toggle("pulse", !busy && on && (guided ? cnt(k) < D3[k] : (k === [...live].pop() && cnt(k) === 0)));
+        M.lightCol(k, on && (guided ? true : k === [...live].pop()));
+        M.list[k].forEach(x => x.classList.toggle("pvh-tap", on && !fin)); });
       const can = checkOn && !guided && !busy;
       chk.classList.toggle("off", !can); chk.disabled = !can; chk.classList.toggle("pulse", can && HTO.KINDS.every(right)); };
+    M.onAdd = b => b.addEventListener("click", ()=> tapBlock(b));
     /* the idle reminder: the last line again, the hand on what to press now */
-    const target = ()=>{ if(guided) return cnt(guided) < D3[guided] ? ctl[guided].plus : ctl[guided].minus;
-      const k = [...live].pop(); if(k && cnt(k) === 0) return ctl[k].plus;
-      if(checkOn) return chk; return ctl[k || "h"].plus; };
-    const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || fin || busy || talking) return;
-        placeNudge(target()); const my = ++tk; talking = true;
-        (last === "wr1" ? wr1() : C.say(last)).then(()=>{ if(my !== tk) return; talking = false; arm(); }, ()=>{}); }, IDLE_MS); };
+    const target = ()=>{ if(guided) return cnt(guided) < D3[guided] ? B[guided].dot : M.list[guided][M.list[guided].length - 1];
+      const k = [...live].pop(); if(k && cnt(k) === 0) return B[k].dot; if(checkOn) return chk; return B[k || "h"].dot; };
+    const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || fin || busy) return;
+        placeNudge(target()); busy = true; sync();
+        (last === "wr1" ? wr1() : C.say(last)).then(()=>{ busy = false; sync(); arm(); }, ()=>{}); }, IDLE_MS); };
     const wr1 = ()=> HTO.cu(C, "wr1", Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.KINDS.forEach(x => M.lightCol(x, x === k)); if(!right(k)) M.wiggleCol(k); }])),
                             { h: .25, t: .5, o: .75 }).then(()=> HTO.KINDS.forEach(x => M.lightCol(x, false)));
-    const speak = role =>{ const my = ++tk; talking = true; last = role; return C.say(role).then(()=>{ if(my !== tk) return; talking = false; sync(); arm(); }, ()=>{}); };
-    const hush = ()=>{ tk++; talking = false; };
-    const tap = (k, dir)=>{
-      if(!C.alive() || fin) return;                                     // (building goes on while a line or its help plays - only the check waits)
-      const on = guided ? guided === k : live.has(k); if(!on) return;
-      stopNudge();
-      if(dir > 0){ if(cnt(k) >= 9) return; PVSFX.plus(); M.add(k, fromCtl(k)); }
-      else { if(!cnt(k)) return; PVSFX.unpop(); M.remove(k); }
-      /* the next kind comes alive with its line («फिर दहाइयाँ रखिए।» / «और फिर इकाइयाँ रखिए।»); the check after the ones */
+    /* a line: nothing takes a tap until it ends (user 2026-12-08) */
+    const speak = async role =>{ busy = true; sync(); last = role; await C.say(role); busy = false; sync(); arm(); };
+    const changed = (k, dir)=>{
       if(!guided && dir > 0){
-        if(k === "h" && !live.has("t")){ live.add("t"); sync(); speak("go_t"); return; }
-        if(k === "t" && !live.has("o")){ live.add("o"); sync(); speak("go_o"); return; }
-        if(k === "o" && !checkOn){ checkOn = true; }
+        if(k === "h" && !live.has("t")){ live.add("t"); speak("go_t").catch(()=>{}); return; }
+        if(k === "t" && !live.has("o")){ live.add("o"); speak("go_o").catch(()=>{}); return; }
+        if(k === "o" && !checkOn) checkOn = true;
       }
       if(guided && right(guided)){ const q = HTO.KINDS.filter(x => !right(x)); guided = q[0] || null; if(!guided) checkOn = true; }
       sync(); arm(); };
-    HTO.KINDS.forEach(k =>{ ctl[k].plus.addEventListener("click", ()=> tap(k, 1)); ctl[k].minus.addEventListener("click", ()=> tap(k, -1)); });
+    const tapBlock = b =>{ if(!C.alive() || fin || busy || !HTO.quiet() || !isOn(b._kind)) return;
+      stopNudge(); PVSFX.unpop(); M.removeAt(b); changed(b._kind, -1); };
+    HTO.KINDS.forEach(k => B[k].addEventListener("click", ()=>{
+      if(!C.alive() || fin || busy || !HTO.quiet() || !isOn(k) || cnt(k) >= 9) return;
+      stopNudge(); PVSFX.plus(); M.add(k, fromBtn(k)); changed(k, 1); }));
     chk.addEventListener("click", async ()=>{
-      if(!C.alive() || fin || busy || chk.disabled) return;
-      stopNudge(); clearTimeout(idleT); PVSFX.tap(); hush();
+      if(!C.alive() || fin || busy || chk.disabled || !HTO.quiet()) return;
+      stopNudge(); clearTimeout(idleT); PVSFX.tap();
       if(HTO.KINDS.every(right)){
-        fin = true; busy = true; bar.classList.add("pv-gone"); HTO.KINDS.forEach(k => M.lightCol(k, false));
+        fin = true; busy = true; sync(); HTO.KINDS.forEach(k => M.lightCol(k, false));
         recordResult(slide, wrong === 0);
         try{ XAPI.send("question_answered", { slide_id: slide.id, type: slide.type, phase: slide.phase }, { is_correct: true, attempt: wrong + 1, score: wrong === 0 ? 1 : 0, response: String(n) }); }catch(e){}
         GameBus.emit("hto_built", { slide_id: slide.id, phase: slide.phase, value: wrong === 0, first_try: wrong === 0, attempts: wrong + 1, latency_ms: Date.now() - state.slideStart });
         sfxCorrect(); try{ confettiCannon(); }catch(e){} setSwMood("happy"); C.late = wrong > 0;
-        await HTO.cu(C, "correct", { h: ()=>{ D.set("h", D3.h); M.lightCol("h"); M.beatCol("h", 110); }, t: ()=>{ D.set("t", D3.t); M.lightCol("h", false); M.lightCol("t"); M.beatCol("t", 90); },
-                                     o: ()=>{ D.set("o", D3.o); M.lightCol("t", false); M.lightCol("o"); M.beatCol("o", 80); }, n: ()=>{ M.lightCol("o", false); HTO.pulse(top); } },
+        /* the box and the button go; the table grows into the room they leave */
+        B.bar.classList.add("pv-gone"); chk.classList.add("pv-gone"); K.show(D);
+        await HTO.grow(G, A, D._y + dz, M.W);
+        const say = (x, on)=>{ HTO.KINDS.forEach(j => M.lightCol(j, j === x)); D.set(x, D3[x]); HTO.flash(D.box[x], 1000); HTO.flash(top.digit(x), 1000); M.beatCol(x, 90); };
+        await HTO.cu(C, "correct", { h: ()=> say("h"), t: ()=> say("t"), o: ()=> say("o"), n: ()=>{ M.lightCol("o", false); HTO.flash(top, 1400); } },
                      { h: .2, t: .4, o: .6, n: .8 }).catch(()=>{});
-        HTO.KINDS.forEach(k =>{ if(D.box[k].classList.contains("pv-qd")) D.set(k, D3[k]); });
+        HTO.KINDS.forEach(k =>{ M.lightCol(k, false); if(D.box[k].classList.contains("pv-qd")) D.set(k, D3[k]); });
         await C.wait(500); completeSlide(wrong === 0); return;
       }
       wrong++; busy = true; sync();
@@ -7007,60 +7213,70 @@ PVModules.HTO_MAT = {
       last = "wr1"; await wr1().catch(()=>{});
       if(!C.alive()) return;
       busy = false; setSwMood("point"); sync(); arm();
+      if(guided) placeNudge(target());
     });
     K.run(C, async ()=>{
-      K.show(top); K.showTable({ el: M.el }); K.show(D); K.show(bar); await C.wait(250);
+      K.show(top); K.showTable({ el: M.el }); K.show(B.bar); K.show(chk); await C.wait(250);
       live.add("h"); sync();
-      busy = false;                                                        // (the child may begin while the line plays)
-      speak("prompt");
+      await speak("prompt");
     });
   }
 };
 
 PVModules.HTO_CONTRAST = {
-  /* deck slide 6: 402, 420, 42 - one table and its number card at a time; each digit comes in as the line names its place,
-     a 0 column is hatched («यानी कुछ नहीं»); on «शून्य बताता है» the 0 is ringed (42: and then taken out of the card); the
-     table moves out to the left, the next comes in from the right; at the end all three come in together. आगे 5s later */
+  /* deck slide 6 + user 2026-12-08: the number ABOVE its table (not beside it), the blocks bigger, a new look for the empty
+     column. 402, 420, 42 one at a time: each digit comes in as the line names its place; an empty column gets a big soft
+     0 (no hatching); on «शून्य बताता है» the 0 in the number lights and the column's 0 hops (42: the 0 then drops out of
+     the number); the pair moves out to the left, the next comes in from the right; at the end all three side by side. आगे 5s later */
   mount(host, slide){
-    const d = slide.data, K = PVK, sc = K.scene(host), C = K.ctx(slide, sc), LY = HTO_LAY.tut, cu = (r, f, fb)=> HTO.cu(C, r, f, fb);
+    const d = slide.data, K = PVK, sc = HTO.scene(host), C = K.ctx(slide, sc), cu = (r, f, fb)=> HTO.cu(C, r, f, fb);
+    /* the tables are full width, so they stay above Swiftie's head (centred in the card's room above it) */
+    const T = HTO.AREA.tut, A = { x0: T.x0, x1: T.x1, y0: T.y0 - 8, y1: T.sw.y }; A.w = A.x1 - A.x0; A.h = A.y1 - A.y0; A.cx = (A.x0 + A.x1) / 2; A.cy = (A.y0 + A.y1) / 2;
     state.ownsAudio = true; setNavActive(false); setSwMood("teach"); pvReplay(C);
-    const nums = d.nums || [402, 420, 42], OFF = 1400;
-    const shiftAll = (els, dx, ms)=> Promise.all(els.map(e => K.shift(e, dx, 0, ms)));
-    const zeroOf = n =>{ const D3 = HTO.split3(n); return HTO.KINDS.find(k => D3[k] === 0 && !(k === "h" && n < 100)) || (n < 100 ? "h" : null); };
-    /* one big table with its card, entering from the right (or in place, the first) */
+    const nums = d.nums || [402, 420, 42], OFF = 1400, cap = { h: 4, t: 4, o: 2 };
+    const cardH = 92, gC = 20;
+    const F = HTO.fit({ cap }, A.w, A.h - cardH - gC, 2.4);
+    const zeroOf = n =>{ const D3 = HTO.split3(n); return n < 100 ? "h" : HTO.KINDS.find(k => D3[k] === 0); };
     async function one(i, n){
-      const M = HTO.mat(sc, { cx: 545, y: LY.top + 150, s: .95, hRow: 4, hMax: 4 }), D3 = HTO.split3(n);
-      const s3 = n < 100 ? "0" + n : String(n);
-      const card = HTO.num3(sc, s3, M.x + M.W + 150, M.y + M.H / 2 - 44, 88, "pvh-side");
+      const G = HTO.group(sc), D3 = HTO.split3(n), s3 = n < 100 ? "0" + n : String(n);
+      const card = HTO.num3(G, s3, A.cx, 0, cardH, "pvh-side");
+      const M = HTO.mat(G, { cx: A.cx, y: cardH + gC, s: F.s, hRow: F.hRow, cap });
       card.querySelectorAll(".pvh-n").forEach(e => e.classList.add("pvh-ghost"));
-      const els = ()=> [...M.all(), card];
-      if(i > 0){ els().forEach(e => K.setXY(e, e._x + OFF, e._y)); PVSFX.move(); await shiftAll(els(), -OFF, 700); C.guard(); }
+      G.centre(A, 0, M.y + M.H);
+      /* in from the right / out to the left, fading - never drawn over the card's border */
+      /* (user build 5: "too fast make it little slow and smooth") 1.1 s in and out, the fade spread over the move */
+      if(i > 0){ K.setXY(G, OFF * .45, G._y); PVSFX.move(); G.animate([{ opacity: 0 }, { opacity: 0, offset: .15 }, { opacity: 1, offset: .75 }, { opacity: 1 }], { duration: 1100, easing: "ease-in-out" }); await K.glide(G, { x: 0, y: G._y }, 1100, false); C.guard(); }
       else { K.showTable({ el: M.el }); K.show(card); }
-      const put = k =>{ const dg = card.digit(k); dg.classList.remove("pvh-ghost"); K.pop(dg);
-        if(D3[k] > 0) M.fillKind(k, D3[k], 70); else M.col(k).classList.add("pvh-empty"); };
+      const put = k =>{ const dg = card.digit(k); dg.classList.remove("pvh-ghost"); HTO.flash(dg, 1000);
+        if(D3[k] > 0) M.fillKind(k, D3[k], 300); else { M.zero(k); try{ sfxPop(); }catch(e){} } };   // (build 5: one by one, slower)
       await cu("n" + i, { h: ()=> put("h"), t: ()=> put("t"), o: ()=> put("o") }, { h: .15, t: .4, o: .7 });
-      card.querySelectorAll(".pvh-ghost").forEach(e => e.classList.remove("pvh-ghost"));
+      HTO.KINDS.forEach(k =>{ const dg = card.digit(k); if(dg && dg.classList.contains("pvh-ghost")) put(k); });
       const z = zeroOf(n);
-      await cu("z" + i, { zero: ()=>{ const dg = card.digit(z); if(dg){ dg.classList.add("pvh-zero"); K.pop(dg); } if(M.col(z)) HTO.amber(M.col(z)); } }, { zero: .35 });
-      if(n < 100){ const dg = card.digit("h"); dg.classList.add("pvh-drop"); PVSFX.unpop(); await C.wait(700); dg.remove(); await C.wait(300); }
-      else await C.wait(500);
-      PVSFX.move(); await shiftAll(els(), -OFF, 650); C.guard();
-      els().forEach(e => e.remove());
+      await cu("z" + i, { zero: ()=>{ const dg = card.digit(z); HTO.lit(dg); M.bumpZero(z); try{ _tone([660, 990], "sine", .3, .08); }catch(e){} } }, { zero: .35 });
+      if(n < 100){ const dg = card.digit("h"); HTO.lit(dg, false); dg.classList.add("pvh-drop"); PVSFX.unpop(); await C.wait(700); dg.remove(); await C.wait(300); }
+      else { await C.wait(500); HTO.lit(card.digit(z), false); }
+      PVSFX.move(); G.animate([{ opacity: 1 }, { opacity: 1, offset: .2 }, { opacity: 0, offset: .8 }, { opacity: 0 }], { duration: 1100, easing: "ease-in-out", fill: "forwards" }); await K.glide(G, { x: -OFF * .45, y: G._y }, 1100, false); C.guard();
+      G.remove();
     }
     K.run(C, async ()=>{
       await C.wait(250);
       await C.say("intro");
       for(let i = 0; i < nums.length; i++) await one(i, nums[i]);
-      /* all three, one under the other, in from the right */
-      let y = LY.top + 40; const all = [];
-      nums.forEach(n =>{
-        const M = HTO.mat(sc, { cx: 600, y, s: .8, hRow: 4, hMax: 4 }), D3 = HTO.split3(n);
+      /* all three side by side, each number above its table, in from the right */
+      const gap = 28, w = (A.w - 2 * gap) / 3, ch = 70, g2 = 14;
+      const F3 = HTO.fit({ cap, hRow: 2 }, w, A.h - ch - g2, 1.6);
+      const G = HTO.group(sc);
+      let bottom = 0;
+      nums.forEach((n, j)=>{
+        const cx = A.x0 + w / 2 + j * (w + gap), D3 = HTO.split3(n);
+        const card = HTO.num3(G, n, cx, 0, ch, "pvh-side");
+        card.querySelectorAll(".pvh-n").forEach(s =>{ if(s.textContent === "0") s.classList.add("pvh-lit"); });
+        const M = HTO.mat(G, { cx, y: ch + g2, s: F3.s, hRow: 2, cap });
         M.put(n);
-        HTO.KINDS.forEach(k =>{ if(D3[k] === 0 && !(k === "h" && n < 100)) M.col(k).classList.add("pvh-empty"); });
-        const card = HTO.num3(sc, n, M.x + M.W + 120, y + M.H / 2 - 34, 68, "pvh-side");
-        card.querySelectorAll(".pvh-n").forEach(s =>{ if(s.textContent === "0") s.classList.add("pvh-zero"); });
-        all.push(...M.all(), card); y += M.H + 14; });
-      all.forEach(e => K.setXY(e, e._x + OFF, e._y)); PVSFX.move(); await shiftAll(all, -OFF, 800); C.guard();
+        HTO.KINDS.forEach(k =>{ if(D3[k] === 0 && !(k === "h" && n < 100)) M.zero(k); });
+        bottom = Math.max(bottom, M.y + M.H); });
+      G.centre(A, 0, bottom); K.setXY(G, OFF * .45, G._y);
+      PVSFX.move(); G.animate([{ opacity: 0 }, { opacity: 0, offset: .15 }, { opacity: 1, offset: .75 }, { opacity: 1 }], { duration: 1100, easing: "ease-in-out" }); await K.glide(G, { x: 0, y: G._y }, 1100, false); C.guard();
       GameBus.emit("hto_demo_done", { slide_id: slide.id });
       await C.wait(d.next_after_ms || 5000);
       setNavActive(true);
@@ -7070,37 +7286,42 @@ PVModules.HTO_CONTRAST = {
 
 PVModules.HTO_PICK = {
   /* the answer cards (K.mcq: a wrong card wiggles amber, the right one goes green, confetti), three layers of help:
-     blocks   (deck slides 9, 10) - an empty table, then the hundreds, tens, ones as the line goes, then the cards.
-              WR1 «ध्यान से देखिए।» · WR2 the columns glow as the line names them · WR3 «कुल 305 ब्लॉक्स हैं।» only the right card.
-              Right: "305 = 300 + 0 + 5" builds where the cards were, in step with the line.
-     expand   (deck slides 11-13) - "400 + 60 + 2 = _ _ _"; WR1 «ध्यान से देखिए — सैकड़ा, दहाई, इकाई।» 400, 60, 2 pop with
-              their place; WR2 only the first digit of each pops; WR3 «सही संख्या यह है।». Right: the answer fills the blank.
-     sentence (deck slides 14, 15) - the number pulses; the number sentences one under the other; WR1 / WR2 its digits
-              light as the line names them; WR3 «607 का संख्या वाक्य यह है।». */
+     blocks   (deck slides 9, 10) - the table in the middle, its blocks as the line goes, then the cards come in under it
+              (the table moving up). WR1 «ध्यान से देखिए।» · WR2 the columns glow as the line names them · WR3 only the
+              right card. Right: "305 = 300 + 0 + 5" builds where the cards were, each part lit as it is said.
+     expand   (deck slides 11-13) - "400 + 60 + 2 = _ _ _": each part lit as the line says its place (user 2026-12-08);
+              WR1 the parts lit with their place; WR2 only the first digit of each; WR3 «सही संख्या यह है।»
+     sentence (deck slides 14, 15) - the number; its number sentences one under the other; its digits lit as said. */
   mount(host, slide){
-    const d = slide.data, K = PVK, sc = K.scene(host), C = K.ctx(slide, sc), LY = HTO_LAY.main, cu = (r, f, fb)=> HTO.cu(C, r, f, fb), n = d.n, D3 = HTO.split3(n);
+    const d = slide.data, K = PVK, sc = HTO.scene(host), C = K.ctx(slide, sc), A = HTO.AREA.main, cu = (r, f, fb)=> HTO.cu(C, r, f, fb), n = d.n, D3 = HTO.split3(n);
     state.ownsAudio = true; state.locked = false; setNavActive(false); $("navBtn").style.display = "none"; setSwMood("point"); pvReplay(C);
-    let optY = 470, shown = null, lights = null, onRight = null, sayRight = null, box = null;
+    const G = HTO.group(sc), OPT = 104, toLocal = el => G.local(K.centre(el, sc));
+    /* the cards' row joins the group (it moves with it) */
+    const adopt = (Q, y)=>{ G.appendChild(Q.box); Q.box.style.top = K.px(y); };
 
     if(d.mode === "blocks"){
-      const M = HTO.mat(sc, { cx: 666, y: LY.top, s: .86, hMax: Math.max(3, D3.h) });
+      const gO = 40;
+      const F = HTO.fit({ cap: D3 }, A.w, A.h - gO - OPT, 2.6);
+      const M = HTO.mat(G, { cx: A.cx, y: 0, s: F.s, hRow: F.hRow, cap: D3 });
+      const optY = M.H + gO, eH = 84;
+      const E = HTO.expansion(G, n, A.cx, optY + (OPT - eH) / 2, eH, true), P = E.parts;
       M.el.classList.add("pv-hide");
-      optY = M.y + M.H + 46;
-      const E = HTO.expansion(sc, n, 666, optY + 10, 70, true), P = E.parts;
-      shown = M;
-      lights = role => cu(role, Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.KINDS.forEach(x => M.lightCol(x, x === k)); M.beatCol(k, 80); }])), { h: .2, t: .45, o: .7 })
+      G.centre(A, 0, M.H);
+      const lights = role => cu(role, Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.KINDS.forEach(x => M.lightCol(x, x === k)); M.beatCol(k, 80); }])), { h: .2, t: .45, o: .7 })
                          .then(()=> HTO.KINDS.forEach(x => M.lightCol(x, false)));
-      sayRight = ()=> cu("correct", { n: ()=>{ K.show(P.n); K.show(P.eq); },
-                                     h: ()=>{ K.show(P.h); M.lightCol("h"); }, t: ()=>{ K.show(P.p1); K.show(P.t); HTO.KINDS.forEach(x => M.lightCol(x, x === "t")); },
-                                     o: ()=>{ K.show(P.p2); K.show(P.o); HTO.KINDS.forEach(x => M.lightCol(x, x === "o")); } }, { n: .15, h: .35, t: .7, o: .55 })
-                        .then(()=>{ HTO.KINDS.forEach(x => M.lightCol(x, false)); Object.values(P).forEach(e => K.show(e)); });
+      const sayP = k =>{ HTO.KINDS.forEach(x =>{ M.lightCol(x, x === k); HTO.lit(P[x], x === k); }); };
+      const sayRight = ()=> cu("correct", { n: ()=>{ K.show(P.n); K.show(P.eq); HTO.flash(P.n, 1000); },
+                                            h: ()=>{ K.show(P.h); sayP("h"); }, t: ()=>{ K.show(P.p1); K.show(P.t); sayP("t"); }, o: ()=>{ K.show(P.p2); K.show(P.o); sayP("o"); } },
+                                    { n: .15, h: .35, t: .7, o: .55 })
+                         .then(()=>{ HTO.KINDS.forEach(x =>{ M.lightCol(x, false); HTO.lit(P[x], false); }); Object.values(P).forEach(e => K.show(e)); });
       K.run(C, async ()=>{
         await C.wait(250);
         K.showTable({ el: M.el }); await C.wait(350);
-        let MQ = null;
         await K.mcq(C, { options: d.options, answer: d.answer, y: optY, reask: "prompt",
-          onReady: Q =>{ MQ = Q; cu("prompt", { h: ()=> M.fillKind("h", D3.h, 140), t: ()=> M.fillKind("t", D3.t, 110), o: ()=> M.fillKind("o", D3.o, 110), opts: ()=> Q.open() },
-                                                { h: .08, t: .25, o: .4, opts: .72 }).then(()=>{ Q.open(); Q.ready(); }, ()=>{}); },
+          onReady: Q =>{ adopt(Q, optY);
+            const open = ()=>{ if(Q._open) return; Q._open = true; G.centre(A, 0, optY + OPT, 480).then(()=> Q.open()); };
+            cu("prompt", { h: ()=> M.fillKind("h", D3.h, 140), t: ()=> M.fillKind("t", D3.t, 110), o: ()=> M.fillKind("o", D3.o, 110), opts: open },
+               { h: .08, t: .25, o: .4, opts: .72 }).then(()=>{ open(); setTimeout(()=>{ if(C.alive()) Q.ready(); }, 500); }, ()=>{}); },
           sayCorrect: sayRight,
           ladder: async (w, Q)=>{
             if(w === 1){ await C.say("try_again"); Q.reask = "try_again"; return; }
@@ -7111,25 +7332,33 @@ PVModules.HTO_PICK = {
     }
 
     if(d.mode === "expand"){
-      /* "400 + 60 + 2 = _ _ _" */
-      const E = HTO.expansion(sc, n, 600, LY.top + 70, 84, false), P = E.parts;
-      const eq = K.add(E, "span", "pv-op pvh-sym", "font-size:" + K.px(84 * .72)); eq.textContent = "=";
-      const blank = K.add(E, "div", "pv-num pvh-blank", "height:84px;font-size:58px;border-radius:22px"); blank.innerHTML = "_ _ _";
+      /* "400 + 60 + 2 = ?" */
+      const eH = 100, gO = 70;
+      const E = HTO.expansion(G, n, A.cx, 0, eH, false), P = E.parts;
+      const eq = K.add(E, "span", "pv-op pvh-sym", "font-size:" + K.px(eH * .72)); eq.textContent = "=";
+      const blank = K.add(E, "div", "pv-num pvh-blank", "height:" + K.px(eH) + ";font-size:" + K.px(eH * .66) + ";border-radius:24px"); blank.innerHTML = "?";   // (user build 4: "instead of \"____\" use \"?\"")
       Object.values(P).forEach(e => e.classList.remove("pv-hide"));
       E.classList.add("pv-hide");
-      const firsts = role => cu(role, { h: ()=> HTO.pulse(P.h.querySelector(".pvh-dg0")), t: ()=> HTO.pulse(P.t.querySelector(".pvh-dg0")), o: ()=> HTO.pulse(P.o.querySelector(".pvh-dg0")) }, { h: .15, t: .45, o: .75 });
-      const places = role => cu(role, { h: ()=> HTO.pulse(P.h), t: ()=> HTO.pulse(P.t), o: ()=> HTO.pulse(P.o) }, { h: .4, t: .6, o: .8 });
+      const optY = eH + gO;
+      G.centre(A, 0, eH);
+      const parts = role => cu(role, { h: ()=> HTO.flash(P.h, 950), t: ()=> HTO.flash(P.t, 950), o: ()=> HTO.flash(P.o, 950) }, { h: .4, t: .6, o: .8 });
+      const firsts = role => cu(role, { h: ()=> HTO.flash(P.h.querySelector(".pvh-dg0"), 950), t: ()=> HTO.flash(P.t.querySelector(".pvh-dg0"), 950), o: ()=> HTO.flash(P.o.querySelector(".pvh-dg0"), 950) }, { h: .15, t: .45, o: .75 });
       K.run(C, async ()=>{
         await C.wait(250);
         K.show(E); await C.wait(300);
-        await K.mcq(C, { options: d.options, answer: d.answer, y: LY.top + 250, reask: "prompt",
-          onReady: Q =>{ Q.box.classList.add("pvh-wide"); cu("prompt", { opts: ()=> Q.open() }, { opts: .7 }).then(()=>{ Q.open(); Q.ready(); }, ()=>{}); },
-          onRight: async o =>{ const a = K.centre(o, sc), b = K.centre(blank, sc);
-            const f = K.add(sc, "div", "pv-num pv-fly pvh-num", "height:84px;font-size:58px;border-radius:22px"); f.innerHTML = o.textContent; K.setXY(f, a.x, a.y - 42);
-            o.style.visibility = "hidden"; await K.glide(f, { x: b.x, y: b.y - 42 }, 620, true); f.remove();
-            blank.innerHTML = String(n).split("").map((c, i)=> '<span class="pvh-n pvh-n' + HTO.KINDS[i] + '">' + c + '</span>').join(""); blank.classList.add("pvh-filled"); K.pop(blank); },
+        await K.mcq(C, { options: d.options, answer: d.answer, y: optY, reask: "prompt",
+          onReady: Q =>{ Q.box.classList.add("pvh-wide"); adopt(Q, optY);
+            const open = ()=>{ if(Q._open) return; Q._open = true; G.centre(A, 0, optY + OPT, 480).then(()=> Q.open()); };
+            /* (user 2026-12-08) «चार सैकड़े, 6 दहाइयाँ और दो इकाइयाँ» - 400, 60, 2 lit as each is said */
+            cu("prompt", { h: ()=> HTO.flash(P.h, 1000), t: ()=> HTO.flash(P.t, 1000), o: ()=> HTO.flash(P.o, 1000), opts: open }, { h: .05, t: .2, o: .35, opts: .7 })
+              .then(()=>{ open(); setTimeout(()=>{ if(C.alive()) Q.ready(); }, 500); }, ()=>{}); },
+          onRight: async o =>{ const a = toLocal(o), b = toLocal(blank);
+            const f = K.add(G, "div", "pv-num pv-fly pvh-num", "height:" + K.px(eH) + ";font-size:" + K.px(eH * .66) + ";border-radius:24px"); f.innerHTML = o.textContent; K.setXY(f, a.x, a.y - eH / 2);
+            o.style.visibility = "hidden"; await K.glide(f, { x: b.x, y: b.y - eH / 2 }, 620, true); f.remove();
+            blank.innerHTML = String(n).split("").map((c, i)=> '<span class="pvh-n pvh-n' + HTO.KINDS[i] + '">' + c + '</span>').join(""); blank.classList.add("pvh-filled"); K.pop(blank);
+            G.centre(A, 0, eH, 480); },
           ladder: async (w, Q)=>{
-            if(w === 1){ await places("try_again"); Q.reask = ()=> places("try_again"); return; }
+            if(w === 1){ await parts("try_again"); Q.reask = ()=> parts("try_again"); return; }
             if(w === 2){ await firsts("wr2"); Q.reask = ()=> firsts("wr2"); return; }
             Q.lock(); await C.say("wr3"); Q.reask = "wr3"; } });
       });
@@ -7137,16 +7366,24 @@ PVModules.HTO_PICK = {
     }
 
     /* sentence: the number, then its number sentences one under the other */
-    const big = HTO.num3(sc, n, 666, LY.top + 6, 96, "pvh-big"); big.classList.add("pv-hide");
-    const digits = role => cu(role, Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ big.querySelectorAll(".pvh-n").forEach(s => s.classList.remove("pvh-lit"));
-        const s = big.digit(k); s.classList.add("pvh-lit"); K.pop(s); }])), { h: .3, t: .55, o: .8 })
-      .then(()=> big.querySelectorAll(".pvh-n").forEach(s => s.classList.remove("pvh-lit")));
+    const bH = 110, gO = 44, optH = 3 * 92 + 2 * 18;
+    const big = HTO.num3(G, n, A.cx, 0, bH, "pvh-big"); big.classList.add("pv-hide");
+    const optY = bH + gO;
+    G.centre(A, 0, bH);
+    const digits = role => cu(role, Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.KINDS.forEach(x => HTO.lit(big.digit(x), x === k)); }])), { h: .3, t: .55, o: .8 })
+      .then(()=> HTO.KINDS.forEach(x => HTO.lit(big.digit(x), false)));
     K.run(C, async ()=>{
       await C.wait(250);
       K.show(big); await C.wait(200);
-      await K.mcq(C, { options: d.options, answer: d.answer, y: LY.top + 140, reask: "prompt",
-        onReady: Q =>{ Q.box.classList.add("pvh-vert"); cu("prompt", { num: ()=>{ HTO.pulse(big); try{ sfxPop(); }catch(e){} }, opts: ()=> Q.open() }, { num: .2, opts: .55 }).then(()=>{ Q.open(); Q.ready(); }, ()=>{}); },
-        onRight: async o =>{ o.classList.add("pvh-keep"); },
+      await K.mcq(C, { options: d.options, answer: d.answer, y: optY, reask: "prompt",
+        onReady: Q =>{ Q.box.classList.add("pvh-vert"); adopt(Q, optY);
+          const open = ()=>{ if(Q._open) return; Q._open = true; G.centre(A, 0, optY + optH, 480).then(()=> Q.open()); };
+          cu("prompt", { num: ()=>{ HTO.flash(big, 1200); try{ sfxPop(); }catch(e){} }, opts: open }, { num: .2, opts: .55 }).then(()=>{ open(); setTimeout(()=>{ if(C.alive()) Q.ready(); }, 500); }, ()=>{}); },
+        /* the right sentence stays: it moves up under the number, and the two stand centred (the other cards go) */
+        onRight: async o =>{ const r = o.getBoundingClientRect(), k = (r.width / (o.offsetWidth || r.width)) || 1, w = r.width / k, h = r.height / k, a = toLocal(o);
+          const f = o.cloneNode(true); f.classList.remove("pv-gone", "hint-on"); f.classList.add("pvh-keep"); f.style.cssText = "margin:0;opacity:1;scale:1;transition:none;animation:none;width:" + K.px(w) + ";height:" + K.px(h);   // (out of the cards' box: its open state pinned)
+          G.appendChild(f); K.setXY(f, a.x - w / 2, a.y - h / 2); o.style.visibility = "hidden";
+          const y = bH + 26; await Promise.all([K.glide(f, { x: A.cx - w / 2, y }, 560, false), G.centre(A, 0, y + h, 560)]); },
         ladder: async (w, Q)=>{
           if(w === 1){ await digits("try_again"); Q.reask = ()=> digits("try_again"); return; }
           if(w === 2){ await digits("wr2"); Q.reask = ()=> digits("wr2"); return; }
@@ -7155,190 +7392,280 @@ PVModules.HTO_PICK = {
   }
 };
 
-PVModules.HTO_TRAYS = {
-  /* the practice game (ours - the SME described it in person, it is not in the deck; for the SME's review): Trouble-In-Treat
-     Town's candy factory. The chef's machine has stopped (front view); on the belt (top view) four trays, each showing a
-     number - as blocks, as digits, or as its number sentence - one of them a DIFFERENT number. Tap the tray that does not
-     match: the dustbin rises, the odd tray flies into it, the belt runs and the trays ride into the machine; the next
-     batch arrives. Four batches, then the machine is happy again (front view).
-     Help: WR1 «ध्यान से देखिए…» · WR2 each tray's number on a badge above it · WR3 only the odd tray live, glowing, the hand on it.
+PVModules.HTO_ORDERS = {
+  /* the practice game (ours - the SME described it in person; user 2026-12-08 chose "candy orders"): Trouble-In-Treat
+     Town's sweet shop. (User build 4: Swiftie in the chef's place, the factory dimmed while the child builds, and on a right
+     pack the blocks go into the machine and candies come out - one per block, in its colour - see feed / candies.)
+     Swiftie has many orders (front view). On the belt (top view) an order ticket and an empty tray;
+     the child builds the order's number on the tray with the + box (a block tapped on the tray goes back) and packs it;
+     right: the tray rides into the machine, the next order and tray come in. Four orders - two as numbers, two as number
+     sentences. Help: WR1 «ऑर्डर फिर से देखिए…» the wrong columns wiggle · WR2 the order's places said one by one, the
+     ticket's digit and the column lit together · WR3 only the place to put right is live, the hand on it.
      Treat Town's art, music and sounds (assets/game/, assets/sfx/tt_*.ogg, bgm_game.ogg - tools/make_game_assets.py).
-     The world is Treat Town's own 1920 x 1080 stage, scaled into ours, so every position below is that game's. */
+     The world is Treat Town's own 1920 x 1080 stage, scaled into ours: every position below is that game's. */
   mount(host, slide){
-    const d = slide.data, K = PVK, sc = K.scene(host), C = K.ctx(slide, sc), A = "assets/game/", rounds = d.rounds || [];
+    const d = slide.data, K = PVK, sc = K.scene(host), C = K.ctx(slide, sc), A = "assets/game/", rounds = d.rounds || [], WK = .69427;
     state.ownsAudio = true; state.locked = false; setNavActive(false); $("navBtn").style.display = "none"; pvReplay(C);
     const W = K.add(sc, "div", "tt-world");
     const im = (p, src, cls, css)=>{ const e = K.add(p, "img", cls, css); e.src = A + src; e.alt = ""; e.draggable = false; return e; };
-    const sfx = (n, v)=> playSfxFile("tt_" + n, v == null ? .7 : v);
-    const say = role => C.say(role);
+    const sfx = (nm, v)=>{ try{ playSfxFile("tt_" + nm, v == null ? .7 : v); }catch(e){} };
+    const toW = el =>{ const c = K.centre(el, sc); return { x: c.x / WK, y: c.y / WK }; };
 
-    /* ---- the front view: the chef by his stopped machine ---- */
-    const F = K.add(W, "div", "tt-view tt-front");
-    im(F, "bg_front.webp", "tt-bg");
-    const MF = im(F, "machine_front.webp", "tt-mfront tt-sputter");
-    const face = K.add(F, "div", "tt-face pv-hide");
+    /* ---- the front view: Swiftie and the machine (user build 4: "the character is overlapping the main machine … instead of
+       that use swifty") - the machine and its belt smaller on the right, Swiftie on the left clear of them ---- */
+    const Fv = K.add(W, "div", "tt-view tt-front");
+    im(Fv, "bg_front.webp", "tt-bg");
+    const MF = K.add(Fv, "div", "tt-mf");
+    im(MF, "machine_front.webp", "tt-mfront");
+    const face = K.add(MF, "div", "tt-face pv-hide");
     face.innerHTML = '<svg viewBox="0 0 209.5 117" fill="none"><path d="M38 54 Q60 28 82 54" stroke="#35E4EF" stroke-width="8" stroke-linecap="round"/>' +
       '<path d="M127 54 Q149 28 171 54" stroke="#35E4EF" stroke-width="8" stroke-linecap="round"/><path d="M68 74 Q104.75 104 141 74" stroke="#35E4EF" stroke-width="8" stroke-linecap="round"/></svg>';
-    const chef = im(F, "chef.webp", "tt-chef");
-    const bub = K.add(F, "div", "tt-bubble pv-hide"); im(bub, "bubble.webp", "");
+    const sw = K.add(Fv, "img", "tt-sw"); sw.src = "assets/gif/new_landing_swiftee_anim.webp"; sw.alt = ""; sw.draggable = false;
+    const bub = K.add(Fv, "div", "tt-bubble pv-hide"); im(bub, "bubble.webp", "");
     const bubP = K.add(bub, "p", "");
     const lines = d.lines || {};
-    const speak = async role =>{ bubP.textContent = lines[role] || ""; K.show(bub); K.pop(bub); try{ sfx("bubble_pop", .5); }catch(e){} await say(role); };
+    const tell = async role =>{ bubP.textContent = lines[role] || ""; K.show(bub); K.pop(bub); sfx("bubble_pop", .5); await C.say(role); };
 
-    /* ---- the top view: the belt, the machine, the dustbin, the question banner ---- */
+    /* ---- the top view: the belt, the machine, the order ticket, the tray, the + box, the question banner ---- */
     const T = K.add(W, "div", "tt-view tt-top pv-hide");
     im(T, "bg_top.webp", "tt-bg");
-    const belt = im(T, "belt_top.webp", "tt-belt");
-    const shade = K.add(T, "div", "tt-shade");
-    const TR = K.add(T, "div", "tt-trays");
+    const belt = im(T, "belt_top.webp", "tt-belt tt-belt-big");
+    const LAY = K.add(T, "div", "tt-layer");                     // the tray and its blocks (it rides along the belt)
     const MW = K.add(T, "div", "tt-mwrap"); im(MW, "machine_top.webp", "tt-mtop");
-    const BIN = K.add(T, "div", "tt-bin"); im(BIN, "bin.webp", "tt-bin-img"); const MOUTH = K.add(BIN, "div", "tt-mouth");
+    /* (user build 4: "when we're making block the background should get blurred or dark") - over the factory, under the tray,
+       the ticket and the buttons */
+    const VEIL = K.add(T, "div", "tt-veil"), focus = on => VEIL.classList.toggle("on", !!on);
+    const CT = K.add(T, "div", "tt-candies");                    // the candies the machine makes, on their tray
+    const TK = K.add(T, "div", "tt-ticket pv-hide");
+    const UI = K.add(T, "div", "tt-ui");                         // the + box and the pack button
     const QB = K.add(T, "div", "tt-qb");
     im(QB, "banner.svg", "tt-qb-bar");
-    const QC = K.add(QB, "div", "tt-qb-char"); const head = im(QC, "chef_idle.webp", ""); head.dataset.mood = "idle";
+    /* the banner's head: Swiftie's (build 4) - his own moods */
+    const HEAD = { idle: "sw_head_talking", talking: "sw_head_talking", confused: "sw_head_tryagain", celebrate: "sw_head_celebrate", hint: "sw_head_hint" };
+    const QC = K.add(QB, "div", "tt-qb-char"); const head = K.add(QC, "img", ""); head.src = "assets/sw_head_talking.webp"; head.alt = ""; head.dataset.mood = "idle";
     const QT = K.add(QB, "div", "tt-qb-text"); QT.textContent = slide.prompt_hi || "";
-    /* the page's speaker in the banner (its look and its "talking / waiting" state are the lesson's - pvChipPaint) */
     const chip = K.add(QB, "span", "tut-audio tt-chip"); chip.setAttribute("role", "button"); chip.setAttribute("aria-label", "फिर से सुनो");
     chip.innerHTML = ($("audioChip") || {}).innerHTML || "";
     chip.onclick = ()=>{ if(!replayTap(slide, "game_chip")) return; if(state.replayAudio) state.replayAudio(); };
-    const mood = m =>{ if(head.dataset.mood === m) return; head.dataset.mood = m; QC.dataset.mood = m; head.src = A + "chef_" + m + ".webp"; };
+    const mood = m =>{ if(head.dataset.mood === m) return; head.dataset.mood = m; QC.dataset.mood = m; head.src = "assets/" + (HEAD[m] || HEAD.idle) + ".webp"; };
 
-    /* ---- a tray and what is on it ---- */
-    const TX = [170, 520, 870, 1220], TY = 372, TW = 340, TH = 270, FL = { x: 34, y: 46, w: 272, h: 182 };   // FL: the plate on the tray's floor
-    const colour = s => String(s).split("").map((c, i, a)=> '<span class="pvh-n pvh-n' + HTO.KINDS[3 - a.length + i] + '">' + c + '</span>').join("");
-    function blocksOn(p, n){
-      const D3 = HTO.split3(n), g = 6, fpr = D3.h <= 4 ? Math.max(D3.h, 1) : 3, hRows = Math.ceil(D3.h / fpr), low = D3.t + D3.o > 0;
-      const rows = hRows + (low ? 1 : 0), FW = 1 / HTO.FLAT.ar, iw = FL.w - 16, ih = FL.h - 12;
-      let h = Math.min(84, D3.h ? (iw - (fpr - 1) * g) / (fpr * FW) : 84, (ih - (rows - 1) * g) / rows);
-      const lowW = h =>{ const S = HTO.sizes(h / 100), c = Math.min(D3.o, 5);
-        return D3.t * S.rodW + Math.max(0, D3.t - 1) * S.rg + (D3.t && D3.o ? 16 : 0) + c * S.G + Math.max(0, c - 1) * 4; };
-      while(h > 20 && lowW(h) > iw) h -= 2;
-      const S = HTO.sizes(h / 100), totH = rows * S.rodH + (rows - 1) * g;
-      let y = FL.y + (FL.h - totH) / 2;
-      for(let r = 0; r < hRows; r++){ const c = Math.min(fpr, D3.h - r * fpr), w = c * S.flatW + (c - 1) * g; let x = FL.x + (FL.w - w) / 2;
-        for(let i = 0; i < c; i++){ HTO.blk(p, "h", x, y, S); x += S.flatW + g; } y += S.rodH + g; }
-      if(low){ let x = FL.x + (FL.w - lowW(h)) / 2;
-        for(let i = 0; i < D3.t; i++){ HTO.blk(p, "t", x, y, S); x += S.rodW + S.rg; }
-        if(D3.t) x += 16 - S.rg;
-        const cr = Math.ceil(D3.o / 5), ch = cr * S.cH + (cr - 1) * 4;
-        for(let i = 0; i < D3.o; i++) HTO.blk(p, "o", x + (i % 5) * (S.G + 4), y + (S.rodH - ch) / 2 + Math.floor(i / 5) * (S.cH + 4), S); }
-    }
-    function tray(kind, n, i){
-      const t = K.add(TR, "div", "tt-tray", "left:" + TX[i] + "px;top:" + TY + "px;width:" + TW + "px;height:" + TH + "px");
-      im(t, "tray.webp", "tt-tray-img"); t._n = n; t._x = TX[i];
-      K.add(t, "div", "tt-plate", "left:" + FL.x + "px;top:" + FL.y + "px;width:" + FL.w + "px;height:" + FL.h + "px");   // (a light plate: the orange cubes and digits read on it, not on the orange tray)
-      t.setAttribute("role", "button");
-      if(kind === "blocks"){ blocksOn(t, n); t.setAttribute("aria-label", String(n)); }
-      else { const e = K.add(t, "div", kind === "num" ? "tt-num" : "tt-exp");
-        if(kind === "num") e.innerHTML = colour(n);
-        else { const D3 = HTO.split3(n), ps = [D3.h * 100, D3.t * 10, D3.o].map((v, j)=> '<span class="pvh-n pvh-n' + HTO.KINDS[j] + '">' + v + '</span>');
-          e.innerHTML = ps.join('<i>+</i>');
-          const wide = ()=> [...e.children].reduce((w, c)=> w + c.offsetWidth, 0) + 6 * (e.children.length - 1);
-          let fs = 58; while(wide() > e.clientWidth - 20 && fs > 30){ fs -= 2; e.style.fontSize = fs + "px"; } } }   // (the sentence fits its plate)
-      return t;
-    }
-    let trays = [], odd = null, live = false, busy = true, fin = false, wr = 0, wrongAll = 0, last = "ask", idleT = 0, done = null, badges = [];
-    HTO.waiting(C, ()=> live && !fin, ()=> busy);
+    /* the room on the belt for the tray (world px) and the + box under it */
+    const R = { x0: 450, x1: 1545, y0: 228, y1: 842 }, barH = 150, barY = 878;
+    const B = HTO.sources(UI, HTO.KINDS, barH), pack = HTO.checkBtn(UI, "पैक करें");
+    /* the + box and the button side by side, centred under the tray - measured once the top view is showing */
+    const placeBar = ()=>{ const bw = B.bar.offsetWidth, cw = pack.offsetWidth || 245, gap = 36, x = (R.x0 + R.x1) / 2 - (bw + gap + cw) / 2;
+      K.setXY(B.bar, x, barY); K.setXY(pack, x + bw + gap, barY + (barH - (pack.offsetHeight || 89)) / 2); };
+    K.show(B.bar); pack.classList.remove("pv-hide"); HTO.KINDS.forEach(k => B[k].classList.add("off")); pack.classList.add("off");
+
+    let M = null, D3 = null, live = false, busy = true, fin = false, wr = 0, wrongAll = 0, guided = null, idleT = 0, last = "ask", done = null, ri = 0;
+    HTO.waiting(C, ()=> live && !fin, ()=> busy || isPlaying);
+    const cnt = k => M.list[k].length, right = k => cnt(k) === D3[k];
+    const isOn = k => live && !busy && (!guided || guided === k);
+    const sync = ()=>{
+      HTO.KINDS.forEach(k =>{ const on = live && !busy && (!guided || guided === k);   // (off while a line plays - user 2026-12-08)
+        B[k].classList.toggle("off", !on || (M && cnt(k) >= 9)); B[k].classList.toggle("pulse", on && !!guided && cnt(k) < D3[k]);
+        if(M){ M.lightCol(k, !!guided && guided === k); M.list[k].forEach(x => x.classList.toggle("pvh-tap", on)); } });
+      const can = live && !busy && !guided && M && HTO.KINDS.some(k => cnt(k) > 0);
+      pack.classList.toggle("off", !can); pack.disabled = !can; pack.classList.toggle("pulse", !!can && HTO.KINDS.every(right)); };
+    const target = ()=>{ if(guided) return cnt(guided) < D3[guided] ? B[guided].dot : M.list[guided][M.list[guided].length - 1];
+      if(HTO.KINDS.every(right)) return pack; const k = HTO.KINDS.find(x => cnt(x) < D3[x]); return k ? B[k].dot : pack; };
     const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || !live || busy || fin) return;
-        TR.classList.add("tt-idle"); setTimeout(()=> TR.classList.remove("tt-idle"), 3300);
-        if(last === "w3") placeNudge(odd);
-        busy = true; mood("talking"); say(last).then(()=>{ mood("idle"); busy = false; arm(); }, ()=>{}); }, IDLE_MS); };
-    const showBadges = ()=>{ if(badges.length) return; trays.forEach(t =>{ const b = K.add(TR, "div", "tt-badge"); b.innerHTML = colour(t._n);
-        b.style.left = (t._x + TW / 2) + "px"; b.style.top = (TY - 84) + "px"; K.pop(b); badges.push(b); }); try{ sfx("bubble_pop", .5); }catch(e){} };
-    async function onTap(t, i){
-      if(!live || busy || fin || !C.alive() || t.classList.contains("tt-off")) return;
-      stopNudge(); clearTimeout(idleT);
-      const right = t === odd, R = rounds[i];
-      try{ XAPI.send("question_answered", { slide_id: slide.id, type: slide.type, phase: slide.phase, round: i + 1 },
-                     { is_correct: right, attempt: wr + 1, score: right && !wr ? 1 : 0, response: String(t._n) }); }catch(e){}
-      if(right){ live = false; busy = true; done && done(t); return; }
-      busy = true; wr++; wrongAll++;
-      GameBus.emit("answer_wrong", { slide_id: slide.id, phase: slide.phase, attempts: wr, round: i + 1 });
-      sfx("wrong_tap"); t.classList.remove("tt-shake"); void t.offsetWidth; t.classList.add("tt-shake");
-      MW.classList.remove("tt-sad"); void MW.offsetWidth; MW.classList.add("tt-sad"); sfx("machine_sad", .5); mood("confused");
+        placeNudge(target()); busy = true; sync(); mood("talking");
+        (last === "hint" ? hint() : C.say(last)).then(()=>{ mood("idle"); busy = false; sync(); arm(); }, ()=>{}); }, IDLE_MS); };
+    /* the order ticket: its number (in the columns' colours) or its number sentence */
+    const colour = (s, k)=> '<span class="pvh-n pvh-n' + k + '">' + s + '</span>';
+    function ticket(Rd){ const n = Rd.n, dd = HTO.split3(n);
+      TK.innerHTML = '<div class="tt-tk-head">ऑर्डर</div><div class="tt-tk-body ' + (Rd.show === "exp" ? "tt-tk-exp" : "tt-tk-num") + '">' +
+        (Rd.show === "exp" ? colour(dd.h * 100, "h") + '<i>+</i>' + colour(dd.t * 10, "t") + '<i>+</i>' + colour(dd.o, "o")
+                           : String(n).split("").map((c, i)=> colour(c, HTO.KINDS[i])).join("")) + '</div><div class="tt-tk-stamp">✓</div>';
+      TK.piece = k => TK.querySelector(".pvh-n" + k); }   /* (not TK.part - Element.part is the DOM's own: a function set on it is lost) */
+    /* WR2: the order's places said one by one - the ticket's part and its column lit together */
+    const hint = ()=> HTO.cu(C, "hint" + (ri + 1), Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.KINDS.forEach(x =>{ M.lightCol(x, x === k); HTO.lit(TK.piece(x), x === k); }); }])),
+                             { h: .3, t: .55, o: .8 }).then(()=> HTO.KINDS.forEach(x =>{ M.lightCol(x, false); HTO.lit(TK.piece(x), false); }));
+    const fromBtn = k =>{ const c = toW(B[k].dot), S = M.S; return { x: c.x - (k === "h" ? S.flatW / 2 : k === "t" ? S.rodW / 2 : S.G / 2), y: c.y - (k === "o" ? S.cH : S.rodH) / 2 }; };
+    const changed = ()=>{ if(guided && right(guided)){ const q = HTO.KINDS.filter(x => !right(x)); guided = q[0] || null; } sync(); arm(); };
+    HTO.KINDS.forEach(k => B[k].addEventListener("click", ()=>{
+      if(!C.alive() || !M || !isOn(k) || !HTO.quiet() || cnt(k) >= 9) return;
+      stopNudge(); PVSFX.plus(); M.add(k, fromBtn(k)); changed(); }));
+    const tapBlock = b =>{ if(!C.alive() || !isOn(b._kind) || !HTO.quiet()) return; stopNudge(); PVSFX.unpop(); M.removeAt(b); changed(); };
+    pack.addEventListener("click", async ()=>{
+      if(!C.alive() || !live || busy || pack.disabled || !HTO.quiet()) return;
+      stopNudge(); clearTimeout(idleT); sfx("panel_open", .5);
+      const ok = HTO.KINDS.every(right), Rd = rounds[ri];
+      try{ XAPI.send("question_answered", { slide_id: slide.id, type: slide.type, phase: slide.phase, round: ri + 1 },
+                     { is_correct: ok, attempt: wr + 1, score: ok && !wr ? 1 : 0, response: String(cnt("h") * 100 + cnt("t") * 10 + cnt("o")) }); }catch(e){}
+      if(ok){ live = false; busy = true; sync(); done && done(); return; }
+      busy = true; wr++; wrongAll++; sync();
+      GameBus.emit("answer_wrong", { slide_id: slide.id, phase: slide.phase, attempts: wr, round: ri + 1 });
+      sfx("wrong_tap"); K.shake(pack, 8); MW.classList.remove("tt-sad"); void MW.offsetWidth; MW.classList.add("tt-sad"); sfx("machine_sad", .45); mood("confused");
       try{
-        await C.wait(550);
-        if(wr === 1){ last = "w1"; await say("w1"); }
-        else if(wr === 2){ showBadges(); last = "w2"; await say("w2"); }
-        else { showBadges(); trays.forEach(x =>{ if(x !== odd) x.classList.add("tt-off"); }); odd.classList.add("tt-glow"); placeNudge(odd); last = "w3"; await say("w3"); }
-      }catch(e){ return; }
-      mood("idle"); busy = false; arm();
-    }
-    const view = async top =>{ sfx("camera_move", .6); (top ? F : T).classList.add("tt-fade"); await C.wait(450);
-      (top ? F : T).classList.add("pv-hide"); (top ? F : T).classList.remove("tt-fade"); const v = top ? T : F; v.classList.remove("pv-hide"); v.classList.add("tt-in");
+        await C.wait(450);
+        HTO.KINDS.forEach(k =>{ if(!right(k)) M.wiggleCol(k); });
+        if(wr === 1){ last = "w1"; mood("talking"); await C.say("w1"); }
+        else if(wr === 2){ last = "hint"; mood("hint"); await hint(); }
+        else { guided = HTO.KINDS.find(k => !right(k)) || null; sync(); last = "w3"; mood("talking"); placeNudge(target()); await C.say("w3"); }
+      }catch(e){ if(!C.alive()) return; }   // (a line cut short must never leave the tray locked)
+      mood("idle"); busy = false; sync(); arm();
+      if(guided) placeNudge(target());
+    });
+    const view = async top =>{ sfx("camera_move", .6); (top ? Fv : T).classList.add("tt-fade"); await C.wait(450);
+      (top ? Fv : T).classList.add("pv-hide"); (top ? Fv : T).classList.remove("tt-fade"); const v = top ? T : Fv; v.classList.remove("pv-hide"); v.classList.add("tt-in");
       await C.wait(500); v.classList.remove("tt-in"); };
-    const run = on =>{ T.classList.toggle("tt-ride", on); belt.src = A + (on ? "belt_moving.webp" : "belt_top.webp"); };
+    const run = on =>{ belt.src = A + (on ? "belt_moving.webp" : "belt_top.webp"); };
+    /* (build 4) where the belt goes into the machine (world px, the top view) */
+    const MOUTH = { x: 1650, y: 545 };
+    const reduce = ()=> K.reduce();
+    /* the blocks, one after another, up off the tray and into the machine; then the empty tray goes */
+    const feed = async ()=>{ const all = HTO.KINDS.flatMap(k => M.list[k]);
+      run(true); MW.classList.add("tt-chug"); sfx("machine_happy", .6); PVSFX.move();
+      const last = all.map((b, i)=>{ b.classList.remove("pvh-tap", "pvh-lc"); if(reduce()){ b.style.opacity = "0"; return Promise.resolve(); }
+        const cx = b._x + b.offsetWidth / 2, cy = b._y + b.offsetHeight / 2, dx = MOUTH.x - cx, dy = MOUTH.y - cy, up = -Math.min(170, 60 + Math.abs(dx) * .12);
+        const a = b.animate([{ translate: "0px 0px", scale: "1", opacity: 1 },
+                             { translate: dx * .5 + "px " + (dy * .5 + up) + "px", scale: ".75", opacity: 1, offset: .5 },
+                             { translate: dx + "px " + dy + "px", scale: ".25", opacity: 0 }],
+                            { duration: 700, delay: i * 75, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" });
+        return new Promise(r =>{ a.onfinish = r; a.oncancel = r; }); });
+      M.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: Math.max(0, all.length * 75 - 100), easing: "ease-out", fill: "forwards" });
+      await Promise.all(last); await C.wait(350); };
+    /* the candies: out of the machine one by one, in an arc, onto the tray - a row for each place (big blue, green, small orange) */
+    const candies = async d3 =>{ CT.innerHTML = ""; const TC = { x: 997, y: 560 }, TW = 640;
+      const tray = im(CT, "candy_tray.webp", "tt-ctray"); K.setXY(tray, TC.x - 380, TC.y - 220);
+      const rows = HTO.KINDS.filter(k => d3[k] > 0), SZ = { h: 118, t: 98, o: 82 }, RH = 104, y0 = TC.y - 8 - (rows.length - 1) * RH / 2;
+      const out = [];
+      rows.forEach((k, r)=>{ const n = d3[k], sz = Math.min(SZ[k], (TW / n) * .94), step = Math.min(sz * 1.06, TW / n), x0 = TC.x - (n - 1) * step / 2;
+        for(let i = 0; i < n; i++) out.push({ k, x: x0 + i * step, y: y0 + r * RH, sz }); });
+      await C.wait(200);
+      const done = out.map((c, i)=>{ const e = im(CT, "candy_" + c.k + ".webp", "tt-candy", "width:" + K.px(c.sz) + ";height:" + K.px(c.sz)); K.setXY(e, c.x - c.sz / 2, c.y - c.sz / 2);
+        if(reduce()) return Promise.resolve();
+        const dx = MOUTH.x - c.x, dy = MOUTH.y - 40 - c.y;
+        const a = e.animate([{ translate: dx + "px " + dy + "px", scale: ".3", rotate: "0deg", opacity: 0 },
+                             { translate: dx * .55 + "px " + (dy * .55 - 210) + "px", scale: ".9", rotate: "-160deg", opacity: 1, offset: .5 },
+                             { translate: "0px 0px", scale: "1", rotate: "-320deg", opacity: 1 }],
+                            { duration: 760, delay: i * 120, easing: "cubic-bezier(.4,0,.3,1)", fill: "backwards" });
+        return new Promise(r =>{ a.onfinish = ()=>{ try{ PVSFX.land(); }catch(err){} r(); }; a.oncancel = r; }); });
+      await Promise.all(done); };
+    /* the order done: the candies and their tray go off to the left; the ticket with them */
+    const clearOrder = async ()=>{ const ms = reduce() ? 0 : 700; PVSFX.move();
+      [CT, TK].forEach(e => e.animate([{ translate: "0px 0px", opacity: 1 }, { translate: "-700px 0px", opacity: 0 }], { duration: ms, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" }));
+      await C.wait(ms + 50); TK.classList.add("pv-hide"); CT.innerHTML = ""; CT.getAnimations().forEach(a => a.cancel()); TK.getAnimations().forEach(a => a.cancel()); };
+    const ride = (dx, ms)=> new Promise(r =>{ const a = LAY.animate([{ translate: "0 0" }, { translate: dx + "px 0" }], { duration: ms, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" }); a.onfinish = r; a.oncancel = r; });
 
     K.run(C, async ()=>{
-      /* the chef asks for help */
-      sfx("machine_sad", .55); await C.wait(500);
-      for(const r of ["intro1", "intro2", "intro3"]) await speak(r);
-      bub.classList.add("pv-hide"); MF.classList.remove("tt-sputter");
-      await view(true);
-      for(let i = 0; i < rounds.length; i++){
-        const R = rounds[i]; wr = 0; last = "ask"; badges = []; odd = null;
-        TR.innerHTML = ""; TR.className = "tt-trays"; MOUTH.innerHTML = "";
-        trays = R.trays.map(([k, n], j)=>{ const t = tray(k, n, j); if(n === R.odd && !odd) odd = t; return t; });
-        trays.forEach((t, j)=> t.addEventListener("click", ()=> onTap(t, i)));
-        /* the batch comes in: the first on its own, the next ones on the running belt */
-        if(i === 0){ TR.classList.add("tt-arrive"); await C.wait(750); }
-        else { run(true); TR.classList.add("tt-conveyor"); sfx("belt_strain", .45); await C.wait(2300); run(false); }
-        TR.className = "tt-trays tt-live";
-        QB.classList.add("tt-open"); try{ sfx("panel_open", .45); }catch(e){}
-        mood("talking"); await say("ask"); mood("idle");
-        const t = await new Promise(res =>{ done = res; live = true; busy = false; arm(); });
+      /* Swiftie: many orders today */
+      await C.wait(400);
+      for(const r of ["intro1", "intro2", "intro3"]) await tell(r);
+      bub.classList.add("pv-hide");
+      await view(true); placeBar();
+      for(ri = 0; ri < rounds.length; ri++){
+        const Rd = rounds[ri]; D3 = HTO.split3(Rd.n); wr = 0; guided = null; last = "ask";
+        /* a new tray, its columns sized for the order (a block more of each, room to get it wrong) */
+        LAY.getAnimations().forEach(a => a.cancel()); LAY.innerHTML = "";
+        const cap = { h: Math.max(D3.h + 1, 2), t: Math.max(D3.t + 1, 2), o: Math.max(D3.o + 1, 2) };
+        const Fz = HTO.fit({ cap }, R.x1 - R.x0, R.y1 - R.y0, 2.6);
+        const g = HTO.geom({ cap, hRow: Fz.hRow }, Fz.s);
+        M = HTO.mat(LAY, { cx: (R.x0 + R.x1) / 2, y: R.y0 + (R.y1 - R.y0 - g.H) / 2, s: Fz.s, hRow: Fz.hRow, cap });
+        M.el.classList.add("tt-traymat");
+        M.onAdd = b => b.addEventListener("click", ()=> tapBlock(b));
+        ticket(Rd); TK.classList.remove("tt-done");
+        /* the ticket drops in; the tray rides in on the belt */
+        K.show(TK); sfx("bubble_pop", .5);
+        run(true); sfx("belt_strain", .4); LAY.style.translate = "-1500px 0"; await ride(1500, 1500); LAY.getAnimations().forEach(a => a.cancel()); LAY.style.translate = ""; run(false);
+        C.guard();
+        focus(true); QB.classList.add("tt-open"); sfx("panel_open", .45);
+        mood("talking"); await C.say("ask"); mood("idle");
+        await new Promise(res =>{ done = res; live = true; busy = false; sync(); arm(); });
         clearTimeout(idleT); stopNudge(); done = null;
-        GameBus.emit("hto_tray_round", { slide_id: slide.id, phase: slide.phase, round: i + 1, n: R.n, odd: R.odd, first_try: wr === 0, attempts: wr + 1 });
-        /* right: the others shine, the bin comes up and the odd tray goes in */
-        sfx("correct_tap"); mood("celebrate"); badges.forEach(b => b.classList.add("pv-gone"));
-        trays.forEach(x =>{ x.classList.remove("tt-off", "tt-glow"); if(x !== t) x.classList.add("tt-success"); });
-        const line = say((wr ? "ok" + (i + 1) + "_late" : "ok" + (i + 1)));
-        BIN.classList.add("tt-up"); sfx("bin_rise"); await C.wait(380);
-        t.style.setProperty("--tx", (1347 - (t._x + TW / 2)) + "px"); t.style.setProperty("--ty", (828 - (TY + TH / 2)) + "px");
-        t.classList.add("tt-fly"); sfx("tray_fly"); await C.wait(750);
-        t.classList.remove("tt-fly", "tt-success"); t.classList.add("tt-inbin"); t.style.left = (1347 - 1155 - TW / 2) + "px"; t.style.top = (845 - 733 - TH / 2) + "px"; MOUTH.appendChild(t);
-        await line;
-        BIN.classList.remove("tt-up"); sfx("bin_sink", .6); await C.wait(500);
-        /* the belt runs: the trays ride into the machine, which chugs happily */
-        QB.classList.remove("tt-open"); run(true); MW.classList.add("tt-chug"); sfx("machine_happy", .6); sfx("success_chime", .5);
-        TR.classList.add("tt-riding"); await C.wait(3600);
+        GameBus.emit("hto_order_round", { slide_id: slide.id, phase: slide.phase, round: ri + 1, n: Rd.n, first_try: wr === 0, attempts: wr + 1 });
+        /* right (user build 4: "instead of that blocks table getting inside the machine we need to think of other relevant
+           item getting inside the machine"): the veil lifts, the blocks fly into the machine, it chugs, and out come the
+           candies - one for each block, in its colour - onto a tray; the ticket is stamped */
+        sfx("correct_tap"); mood("celebrate"); HTO.KINDS.forEach(k =>{ M.lightCol(k, false); M.beatCol(k, 60); });
+        await C.wait(500); C.guard();
+        QB.classList.remove("tt-open"); focus(false); await feed(); C.guard();
+        const line = C.say(wr ? "ok" + (ri + 1) + "_late" : "ok" + (ri + 1));
+        await candies(D3); C.guard();
+        TK.classList.add("tt-done"); sfx("success_chime", .5);
+        await line; C.guard(); await C.wait(400);
         MW.classList.remove("tt-chug"); run(false); mood("idle");
+        await clearOrder(); C.guard(); TK.classList.add("pv-hide");
       }
-      /* the machine works again: the chef thanks the child */
-      fin = true; TR.innerHTML = "";
+      /* every order packed: Swiftie cheers */
+      fin = true; LAY.innerHTML = "";
       await view(false);
-      K.show(face); chef.classList.add("tt-hop"); sfx("celebrate", .6); try{ confettiCannon(); }catch(e){}
-      await speak("end"); await C.wait(700);
+      K.show(face); sw.src = "assets/gif/sw_lg_celebrating_anim.webp"; sw.classList.add("tt-sw-cel"); sfx("celebrate", .6); try{ confettiCannon(); }catch(e){}
+      await tell("end"); await C.wait(700);
       recordResult(slide, wrongAll === 0);
       completeSlide(wrongAll === 0);
     });
   }
 };
 
-/* ---- the landing (deck slide 1: "संख्या बनाओ, संख्या तोड़ो"): the greeting builds a number - its hundreds drop in on
-   «सैकड़ा», the rods on «दहाई», the cubes on «इकाई»; on «बनाना» they make 243, on «तोड़ना» it breaks into 200 + 40 + 3,
-   on «सीखेंगे» they cheer. Beats (s) from tools/lessons.py: card landing_hero.beats ---- */
+/* ---- the cover (user build 4: "I'm not liking the current cover page" - the Magic gift box, chosen 2026-12-07): on the sunburst
+   a wrapped gift bobs; it shakes as the greeting comes to the numbers; on «सैकड़ा» its lid pops off in sparkles and two hundreds
+   fly out of it in arcs to their places, on «दहाई» four rods, on «इकाई» three cubes; on «बनाना» 243 comes over them; on «तोड़ना»
+   it splits into 200 + 40 + 3, each part over its blocks; on «सीखेंगे» the blocks hop, Swiftie cheers, the box sparkles again.
+   Existing art only (the blocks, the background, Swiftie) - the box is drawn here. Beats (s): card landing_hero.beats ---- */
 (function(){
-  const hero = CARD.landing_hero, el = $("sgHero"); if(!hero || hero.kind !== "hto_build" || !el) return;
-  const n = hero.n || 243, D3 = HTO.split3(n), B = hero.beats || {};
-  const imgs = (k, c)=> Array.from({ length: c }, (_, i)=> '<img class="hl-b hl-' + k + '" style="--i:' + i + '" src="' + HTO.SRC(k) + '" alt="" draggable="false">').join("");
-  const col = (s, k)=> '<span class="pvh-n pvh-n' + k + '">' + s + '</span>';
-  el.innerHTML = '<div class="hto-land">' +
-    '<div class="hl-row">' + HTO.KINDS.map(k => '<div class="hl-g hl-g' + k + '">' + imgs(k, D3[k]) + '</div>').join("") + '</div>' +
-    '<div class="hl-eq"><span class="hl-num">' + String(n).split("").map((c, i)=> col(c, HTO.KINDS[i])).join("") + '</span>' +
-    '<span class="hl-exp"><i>=</i>' + col(D3.h * 100, "h") + '<i>+</i>' + col(D3.t * 10, "t") + '<i>+</i>' + col(D3.o, "o") + '</span></div></div>';
-  el.classList.add("show"); $("sgTitle").classList.add("compact");
-  const ct = el.closest(".sg-content"); if(ct) ct.classList.add("has-hero");
-  const root = el.querySelector(".hto-land");
-  const steps = ["h", "t", "o", "make", "break", "cheer"].map(k => [k, B[k] != null ? +B[k] : null]);
+  const hero = CARD.landing_hero, gate = $("startGate"); if(!hero || hero.kind !== "hto_gift" || !gate) return;
+  const card = gate.querySelector(".sg-card"); if(!card) return;
+  gate.classList.add("sg-tt");
+  const n = hero.n || 243, D3 = HTO.split3(n), B = hero.beats || {}, S = HTO.sizes(1.55), BASE = 455, GAP = 56;
+  const MOUTH = { x: 1010, y: 318 };                          // the gift's open top (the card's inner px)
+  const dim = k => k === "h" ? { w: S.flatW, h: S.rodH, g: 14 } : k === "t" ? { w: S.rodW, h: S.rodH, g: 14 } : { w: S.G, h: S.cH, g: 10 };
+  const grpW = k =>{ const d = dim(k); return D3[k] * d.w + (D3[k] - 1) * d.g; };
+  const rowW = HTO.KINDS.reduce((a, k)=> a + grpW(k), 0) + 2 * GAP, CX = 552;   // (the row clear of Swiftie on the left and the gift on the right)
+  const X = {}; { let x = CX - rowW / 2; HTO.KINDS.forEach(k =>{ X[k] = x + grpW(k) / 2; x += grpW(k) + GAP; }); }
+  const blocks = k =>{ const d = dim(k), x0 = X[k] - grpW(k) / 2;
+    return Array.from({ length: D3[k] }, (_, i)=> '<img class="hgb-b hgb-' + k + '" data-k="' + k + '" style="--i:' + i + ';left:' + (x0 + i * (d.w + d.g)).toFixed(1) + 'px;top:' + (BASE - d.h).toFixed(1) +
+      'px;width:' + d.w.toFixed(1) + 'px;height:' + d.h.toFixed(1) + 'px" src="' + HTO.SRC(k) + '" alt="" draggable="false">').join(""); };
+  const col = (t, k)=> '<span class="pvh-n pvh-n' + k + '">' + t + '</span>';
+  const sparks = (cls, m)=> Array.from({ length: m }, (_, i)=>{ const a = (i / m) * Math.PI * 2 - Math.PI / 2 + (i % 2 ? .18 : 0), d = 120 + (i % 3) * 46;
+    return '<i class="hgb-sp ' + cls + '" style="--dx:' + (Math.cos(a) * d).toFixed(0) + 'px;--dy:' + (Math.sin(a) * d * .8).toFixed(0) + 'px;--j:' + i + '"></i>'; }).join("");
+  const lay = document.createElement("div"); lay.className = "hgb"; lay.setAttribute("aria-hidden", "true");
+  lay.innerHTML = '<img class="hgb-bg" src="assets/startnew_bg_plain.webp" alt="">' +
+    '<div class="hgb-gift"><i class="hgb-rays"></i><i class="hgb-shadow"></i>' +
+      '<div class="hgb-box"><div class="hgb-body"><i class="hgb-hole"></i><i class="hgb-rib"></i></div>' +
+      '<div class="hgb-lid"><i class="hgb-rib"></i><i class="hgb-bow hgb-bow-l"></i><i class="hgb-bow hgb-bow-r"></i><i class="hgb-knot"></i></div></div>' +
+      sparks("hgb-sp1", 12) + sparks("hgb-sp2", 10) + '</div>' +
+    HTO.KINDS.map(k => blocks(k)).join("") +
+    '<div class="hgb-num" style="left:' + CX + 'px">' + String(n).split("").map((c, i)=> col(c, HTO.KINDS[i])).join("") + '</div>' +
+    HTO.KINDS.map(k => '<div class="hgb-part hgb-p' + k + '" style="left:' + X[k].toFixed(1) + 'px;--sx:' + (CX - X[k]).toFixed(1) + 'px">' + col(k === "h" ? D3.h * 100 : k === "t" ? D3.t * 10 : D3.o, k) + '</div>').join("") +
+    '<i class="hgb-plus"></i><i class="hgb-plus"></i>';
+  card.insertBefore(lay, card.firstChild);
+  /* each + half-way between the chips it joins (measured - the chips differ in width) */
+  requestAnimationFrame(()=>{ const P = [...lay.querySelectorAll(".hgb-part")], pl = lay.querySelectorAll(".hgb-plus");
+    pl.forEach((e, i)=>{ const a = P[i], b = P[i + 1]; if(a && b && a.offsetWidth) e.style.left = ((X[HTO.KINDS[i]] + a.offsetWidth / 2 + X[HTO.KINDS[i + 1]] - b.offsetWidth / 2) / 2) + "px"; }); });
+  const reduce = ()=> window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* a block out of the gift: from its open top, small, up in an arc, down to its place - transform and opacity only */
+  const fly = (b, delay)=>{ const x = parseFloat(b.style.left) + b.offsetWidth / 2, y = parseFloat(b.style.top) + b.offsetHeight / 2;
+    const dx = MOUTH.x - x, dy = MOUTH.y - y, lift = -Math.min(150, 70 + Math.abs(dx) * .22);
+    b.style.opacity = "1"; if(reduce()) return;
+    const a = b.animate([{ translate: dx + "px " + dy + "px", scale: ".25", opacity: 0 },
+                         { translate: dx * .72 + "px " + (dy * .72 + lift * .7) + "px", scale: ".6", opacity: 1, offset: .22 },
+                         { translate: dx * .4 + "px " + (dy * .4 + lift) + "px", scale: ".85", offset: .5 },
+                         { translate: "0px 0px", scale: "1", opacity: 1 }],
+                        { duration: 950, delay, easing: "cubic-bezier(.4,0,.3,1)", fill: "backwards" });
+    a.onfinish = ()=>{ try{ PVSFX.land(); }catch(e){} }; };
+  const group = k => [...lay.querySelectorAll(".hgb-" + k)].forEach((b, i)=> fly(b, i * 170));
+  const sfx = k =>{ try{
+    if(k === "shake") _tone([392, 440], "triangle", .25, .05);
+    else if(k === "h"){ PVSFX.appear(); _tone([660, 990, 1320], "sine", .5, .07); }
+    else if(k === "t" || k === "o") PVSFX.move();
+    else if(k === "make" || k === "break") PVSFX.magic();
+    else if(k === "cheer") _tone([784, 988, 1175, 1568], "sine", .6, .07); }catch(e){} };
+  const act = k =>{ lay.classList.add("s-" + k); sfx(k);
+    if(k === "h" || k === "t" || k === "o") group(k);
+    if(k === "o") lay.classList.add("s-empty");
+    if(k === "cheer"){ const m = card.querySelector(".sg-mascot"); if(m) m.classList.add("hgb-cheer");
+      lay.querySelectorAll(".hgb-sp2").forEach(e => e.classList.add("go")); } };
+  const shakeAt = B.h != null ? Math.max(0, +B.h - 1.3) : null;
+  const steps = [["shake", shakeAt]].concat(["h", "t", "o", "make", "break", "cheer"].map(k => [k, B[k] != null ? +B[k] : null]));
   let started = false;
   const go = clock =>{ if(started) return; started = true; let i = 0;
-    const tick = ()=>{ const t = clock(); while(i < steps.length && (steps[i][1] == null || t >= steps[i][1])){ root.classList.add("s-" + steps[i][0]);
-        if(steps[i][0] === "make" || steps[i][0] === "break"){ try{ PVSFX.magic(); }catch(e){} } i++; }
+    const tick = ()=>{ const t = clock(); while(i < steps.length && (steps[i][1] == null || t >= steps[i][1])){ act(steps[i][0]); i++; }
       if(i < steps.length) requestAnimationFrame(tick); };
     tick(); };
-  /* the greeting's own clock: anchored when its clip is really playing (a slow start never puts a beat early); 4s
-     without the clip - on its own clock; no greeting at all - all of it at once */
+  /* the greeting's own clock: anchored when its clip is really playing; 4s without it - its own clock; none - all at once */
   document.addEventListener("sg-greeting-start", ()=>{ const t0 = Date.now(); let T0 = 0;
     const wait = ()=>{ if(started) return; const a = typeof currentAudio !== "undefined" ? currentAudio : null;
       if(a && !a.paused && a.currentTime > 0){ T0 = Date.now() - a.currentTime * 1000; go(()=> (Date.now() - T0) / 1000); return; }

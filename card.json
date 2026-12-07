@@ -12,15 +12,15 @@
   "en": "Composes & decomposes 3-digit numbers"
  },
  "landing_hero": {
-  "kind": "hto_build",
+  "kind": "hto_gift",
   "n": 243,
   "beats": {
-   "h": 5.99,
-   "t": 6.46,
-   "o": 6.89,
-   "make": 7.8,
-   "break": 8.27,
-   "cheer": 8.64,
+   "h": 3.78,
+   "t": 4.59,
+   "o": 5.32,
+   "make": 6.86,
+   "break": 7.67,
+   "cheer": 8.31,
    "end": 9.13
   }
  },
@@ -46,7 +46,7 @@
   "hto_built",
   "mcq_correct",
   "numpad_correct",
-  "hto_tray_round",
+  "hto_order_round",
   "mastery_score",
   "lesson_completed"
  ],
@@ -59,6 +59,7 @@
    "vo_g1_correct": "assets/voiceover/vo_g1_correct.ogg",
    "vo_g1_correct_late": "assets/voiceover/vo_g1_correct_late.ogg",
    "vo_g1_prompt": "assets/voiceover/vo_g1_prompt.ogg",
+   "vo_g1_teach": "assets/voiceover/vo_g1_teach.ogg",
    "vo_g1_w1_h": "assets/voiceover/vo_g1_w1_h.ogg",
    "vo_g1_w1_o": "assets/voiceover/vo_g1_w1_o.ogg",
    "vo_g1_w1_t": "assets/voiceover/vo_g1_w1_t.ogg",
@@ -100,8 +101,12 @@
    "vo_g9_wr2": "assets/voiceover/vo_g9_wr2.ogg",
    "vo_g9_wr3": "assets/voiceover/vo_g9_wr3.ogg",
    "vo_gm_ask": "assets/voiceover/vo_gm_ask.ogg",
-   "vo_gm_end": "assets/voiceover/vo_gm_end.ogg",
-   "vo_gm_intro1": "assets/voiceover/vo_gm_intro1.ogg",
+   "vo_gm_end_s": "assets/voiceover/vo_gm_end_s.ogg",
+   "vo_gm_hint1": "assets/voiceover/vo_gm_hint1.ogg",
+   "vo_gm_hint2": "assets/voiceover/vo_gm_hint2.ogg",
+   "vo_gm_hint3": "assets/voiceover/vo_gm_hint3.ogg",
+   "vo_gm_hint4": "assets/voiceover/vo_gm_hint4.ogg",
+   "vo_gm_intro1s": "assets/voiceover/vo_gm_intro1s.ogg",
    "vo_gm_intro2": "assets/voiceover/vo_gm_intro2.ogg",
    "vo_gm_intro3": "assets/voiceover/vo_gm_intro3.ogg",
    "vo_gm_ok1": "assets/voiceover/vo_gm_ok1.ogg",
@@ -113,7 +118,6 @@
    "vo_gm_ok4": "assets/voiceover/vo_gm_ok4.ogg",
    "vo_gm_ok4_late": "assets/voiceover/vo_gm_ok4_late.ogg",
    "vo_gm_w1": "assets/voiceover/vo_gm_w1.ogg",
-   "vo_gm_w2": "assets/voiceover/vo_gm_w2.ogg",
    "vo_gm_w3": "assets/voiceover/vo_gm_w3.ogg",
    "vo_landing": "assets/voiceover/vo_landing.ogg",
    "vo_look": "assets/voiceover/vo_look.ogg",
@@ -157,6 +161,7 @@
    "vo_g1_correct": "शाबाश! ब्लॉक्स की कुल संख्या, एक सौ तिरपन।",
    "vo_g1_correct_late": "ब्लॉक्स की कुल संख्या, एक सौ तिरपन।",
    "vo_g1_prompt": "ब्लॉक्स गिनिए और उसके नीचे खाली डिब्बे में उसका सही अंक लिखिए — पहले सैकड़ा, फिर दहाई, फिर इकाई।",
+   "vo_g1_teach": "पहले सैकड़े के ब्लॉक गिनिए। फिर कीपैड पर वह अंक दबाइए — वह इस डिब्बे में लिख जाएगा।",
    "vo_g1_w1_h": "ध्यान से देखिए, कितने सैकड़े हैं।",
    "vo_g1_w1_o": "ध्यान से देखिए, कितनी इकाइयाँ हैं।",
    "vo_g1_w1_t": "ध्यान से देखिए, कितनी दहाइयाँ हैं।",
@@ -197,22 +202,25 @@
    "vo_g9_prompt": "संख्या 853 के लिए, सही संख्या वाक्य चुनिए।",
    "vo_g9_wr2": "संख्या 853 में, आठ सैकड़े, पाँच दहाइयाँ और तीन इकाइयाँ।",
    "vo_g9_wr3": "आठ सौ तिरपन का संख्या वाक्य यह है।",
-   "vo_gm_ask": "जो ट्रे बाकी ट्रे से अलग है, उस पर टैप कीजिए।",
-   "vo_gm_end": "वाह! मशीन फिर से चल पड़ी। आपकी मदद से सारी मिठाइयाँ बन गईं!",
-   "vo_gm_intro1": "अरे! मेरी मिठाई की मशीन रुक गई है।",
-   "vo_gm_intro2": "हर ट्रे पर एक ही संख्या होनी चाहिए, पर हर बार एक ट्रे अलग है।",
-   "vo_gm_intro3": "अलग ट्रे पर टैप कीजिए, और मशीन फिर से चलाइए!",
-   "vo_gm_ok1": "शाबाश! बाकी सब ट्रे में 342 है, पर इस ट्रे में 324 है।",
-   "vo_gm_ok1_late": "बाकी सब ट्रे में 342 है, पर इस ट्रे में 324 है।",
-   "vo_gm_ok2": "शाबाश! बाकी सब ट्रे में 405 है, पर इस ट्रे में 45 है।",
-   "vo_gm_ok2_late": "बाकी सब ट्रे में 405 है, पर इस ट्रे में 45 है।",
-   "vo_gm_ok3": "शाबाश! बाकी सब ट्रे में 260 है, पर इस ट्रे में 206 है।",
-   "vo_gm_ok3_late": "बाकी सब ट्रे में 260 है, पर इस ट्रे में 206 है।",
-   "vo_gm_ok4": "शाबाश! बाकी सब ट्रे में 518 है, पर इस ट्रे में 581 है।",
-   "vo_gm_ok4_late": "बाकी सब ट्रे में 518 है, पर इस ट्रे में 581 है।",
-   "vo_gm_w1": "ध्यान से देखिए, हर ट्रे पर कौन-सी संख्या है?",
-   "vo_gm_w2": "हर ट्रे की संख्या देखिए। कौन-सी संख्या अलग है?",
-   "vo_gm_w3": "यह ट्रे अलग है। इस पर टैप कीजिए।",
+   "vo_gm_ask": "ऑर्डर देखिए, और ट्रे में उतने ब्लॉक्स रखिए। फिर पैक कीजिए।",
+   "vo_gm_end_s": "वाह! सारे ऑर्डर तैयार हो गए। आपकी मदद से मशीन ने खूब मिठाइयाँ बनाईं!",
+   "vo_gm_hint1": "तीन सौ बयालीस में, तीन सैकड़े, चार दहाइयाँ और दो इकाइयाँ हैं।",
+   "vo_gm_hint2": "चार सौ पाँच में, चार सैकड़े, शून्य दहाइयाँ और पाँच इकाइयाँ हैं।",
+   "vo_gm_hint3": "दो सौ साठ में, दो सैकड़े, छः दहाइयाँ और शून्य इकाइयाँ हैं।",
+   "vo_gm_hint4": "एक सौ अट्ठावन में, एक सैकड़ा, पाँच दहाइयाँ और आठ इकाइयाँ हैं।",
+   "vo_gm_intro1s": "नमस्ते! आज मिठाई की मशीन पर बहुत सारे ऑर्डर आए हैं।",
+   "vo_gm_intro2": "हर ऑर्डर पर एक संख्या लिखी है। ट्रे में उतने सैकड़े, दहाइयाँ और इकाइयाँ रखिए।",
+   "vo_gm_intro3": "फिर पैक कीजिए, और मशीन मिठाइयाँ बना देगी!",
+   "vo_gm_ok1": "शाबाश! तीन सौ बयालीस का ऑर्डर तैयार है!",
+   "vo_gm_ok1_late": "तीन सौ बयालीस का ऑर्डर तैयार है!",
+   "vo_gm_ok2": "शाबाश! चार सौ पाँच का ऑर्डर तैयार है!",
+   "vo_gm_ok2_late": "चार सौ पाँच का ऑर्डर तैयार है!",
+   "vo_gm_ok3": "शाबाश! दो सौ साठ का ऑर्डर तैयार है!",
+   "vo_gm_ok3_late": "दो सौ साठ का ऑर्डर तैयार है!",
+   "vo_gm_ok4": "शाबाश! एक सौ अट्ठावन का ऑर्डर तैयार है!",
+   "vo_gm_ok4_late": "एक सौ अट्ठावन का ऑर्डर तैयार है!",
+   "vo_gm_w1": "ऑर्डर फिर से देखिए। ट्रे में कितने सैकड़े, दहाइयाँ और इकाइयाँ चाहिए?",
+   "vo_gm_w3": "हाथ जहाँ दिखा रहा है, वहाँ टैप कीजिए।",
    "vo_landing": "नमस्ते दोस्त! मैं हूँ स्विफ्टी! आज हम सैकड़ा, दहाई और इकाई से संख्याएँ बनाना और तोड़ना सीखेंगे।",
    "vo_look": "ध्यान से देखिए।",
    "vo_look_htu": "ध्यान से देखिए — सैकड़ा, दहाई, इकाई।",
@@ -276,8 +284,8 @@
       "label": 0.806
      },
      "hundred": {
-      "join": 0.287,
-      "label": 0.548
+      "join": 0.483,
+      "label": 0.868
      },
      "recap": {
       "o": 0.037,
@@ -450,17 +458,24 @@
     "w2_h": "vo_g1_w2_h",
     "w2_t": "vo_g1_w2_t",
     "w2_o": "vo_g1_w2_o",
+    "teach": "vo_g1_teach",
     "correct_late": "vo_g1_correct_late"
    },
    "data": {
     "n": 153,
     "mode": "read",
+    "teach": true,
     "cues": {
      "correct": {
       "card": 0.725
      },
      "correct_late": {
       "card": 0.611
+     },
+     "teach": {
+      "count": 0.08,
+      "pad": 0.429,
+      "box": 0.751
      }
     }
    }
@@ -638,7 +653,10 @@
       "o": 0.651
      },
      "prompt": {
-      "opts": 0.773
+      "opts": 0.773,
+      "h": 0.035,
+      "t": 0.16,
+      "o": 0.305
      }
     }
    }
@@ -678,7 +696,10 @@
       "o": 0.671
      },
      "prompt": {
-      "opts": 0.781
+      "opts": 0.781,
+      "h": 0.034,
+      "t": 0.16,
+      "o": 0.325
      }
     }
    }
@@ -718,7 +739,10 @@
       "o": 0.611
      },
      "prompt": {
-      "opts": 0.782
+      "opts": 0.782,
+      "h": 0.034,
+      "t": 0.151,
+      "o": 0.296
      }
     }
    }
@@ -807,23 +831,26 @@
    "id": "GAME",
    "phase": "practice",
    "eis": "symbolic",
-   "type": "HTO_TRAYS",
-   "prompt_hi": "जो ट्रे बाकी ट्रे से अलग है, उस पर टैप कीजिए।",
+   "type": "HTO_ORDERS",
+   "prompt_hi": "ऑर्डर जितने ब्लॉक्स ट्रे में रखिए।",
    "audio": {
-    "intro1": "vo_gm_intro1",
+    "intro1": "vo_gm_intro1s",
     "intro2": "vo_gm_intro2",
     "intro3": "vo_gm_intro3",
     "ask": "vo_gm_ask",
     "w1": "vo_gm_w1",
-    "w2": "vo_gm_w2",
     "w3": "vo_gm_w3",
-    "end": "vo_gm_end",
+    "end": "vo_gm_end_s",
+    "hint1": "vo_gm_hint1",
     "ok1": "vo_gm_ok1",
     "ok1_late": "vo_gm_ok1_late",
+    "hint2": "vo_gm_hint2",
     "ok2": "vo_gm_ok2",
     "ok2_late": "vo_gm_ok2_late",
+    "hint3": "vo_gm_hint3",
     "ok3": "vo_gm_ok3",
     "ok3_late": "vo_gm_ok3_late",
+    "hint4": "vo_gm_hint4",
     "ok4": "vo_gm_ok4",
     "ok4_late": "vo_gm_ok4_late"
    },
@@ -831,100 +858,50 @@
     "rounds": [
      {
       "n": 342,
-      "odd": 324,
-      "trays": [
-       [
-        "blocks",
-        342
-       ],
-       [
-        "num",
-        342
-       ],
-       [
-        "exp",
-        342
-       ],
-       [
-        "num",
-        324
-       ]
-      ]
+      "show": "num"
      },
      {
       "n": 405,
-      "odd": 45,
-      "trays": [
-       [
-        "num",
-        405
-       ],
-       [
-        "num",
-        45
-       ],
-       [
-        "blocks",
-        405
-       ],
-       [
-        "exp",
-        405
-       ]
-      ]
+      "show": "exp"
      },
      {
       "n": 260,
-      "odd": 206,
-      "trays": [
-       [
-        "exp",
-        260
-       ],
-       [
-        "blocks",
-        260
-       ],
-       [
-        "num",
-        206
-       ],
-       [
-        "num",
-        260
-       ]
-      ]
+      "show": "num"
      },
      {
-      "n": 518,
-      "odd": 581,
-      "trays": [
-       [
-        "blocks",
-        581
-       ],
-       [
-        "exp",
-        518
-       ],
-       [
-        "num",
-        518
-       ],
-       [
-        "blocks",
-        518
-       ]
-      ]
+      "n": 158,
+      "show": "exp"
      }
     ],
     "no_head": true,
     "bg": "treat",
     "lines": {
-     "intro1": "अरे! मेरी मिठाई की मशीन रुक गई है।",
-     "intro2": "हर ट्रे पर एक ही संख्या होनी चाहिए, पर हर बार एक ट्रे अलग है।",
-     "intro3": "अलग ट्रे पर टैप कीजिए, और मशीन फिर से चलाइए!",
-     "end": "वाह! मशीन फिर से चल पड़ी। आपकी मदद से सारी मिठाइयाँ बन गईं!"
+     "intro1": "नमस्ते! आज मिठाई की मशीन पर बहुत सारे ऑर्डर आए हैं।",
+     "intro2": "हर ऑर्डर पर एक संख्या लिखी है। ट्रे में उतने सैकड़े, दहाइयाँ और इकाइयाँ रखिए।",
+     "intro3": "फिर पैक कीजिए, और मशीन मिठाइयाँ बना देगी!",
+     "end": "वाह! सारे ऑर्डर तैयार हो गए। आपकी मदद से मशीन ने खूब मिठाइयाँ बनाईं!"
+    },
+    "cues": {
+     "hint1": {
+      "h": 0.326,
+      "t": 0.507,
+      "o": 0.717
+     },
+     "hint2": {
+      "h": 0.29,
+      "t": 0.466,
+      "o": 0.697
+     },
+     "hint3": {
+      "h": 0.281,
+      "t": 0.457,
+      "o": 0.662
+     },
+     "hint4": {
+      "h": 0.326,
+      "t": 0.493,
+      "o": 0.717
+     }
     }
    }
   },

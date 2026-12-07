@@ -3,7 +3,9 @@
     python tools/make_game_assets.py "F:/CG Game/Trouble-In-Treat_Town/LBD 1"
 
 Images -> assets/game/*.webp, sized for the game's 1920 x 1080 world (shown at 1333 x 750, so 1.44x sharp);
-the chef's animated poses at the width the question banner shows them; the tray trimmed to its own edges.
+the chef's animated poses at the width the question banner shows them (build 4: no longer shown - Swiftie's own art is);
+the tray trimmed to its own edges; the candies and their tray (build 4).
+    python tools/make_game_assets.py <src> candy_h candy_t candy_o candy_tray     # just these stills
 Sounds -> assets/sfx/tt_*.ogg (Opus), the game's music -> assets/sfx/bgm_game.ogg (the engine's bgmFor plays it on
 the practice pages). Then: node tools/gen_asset_sizes.js
 """
@@ -30,6 +32,12 @@ STILLS = {
     "machine_front": ("complete_machine_front.webp", 1776, False),
     "chef": ("character.webp", 560, False),
     "bubble": ("speech_bubble.webp", 760, False),
+    # (build 4) the candies the machine makes - one per block, in its colour (hundreds blue, tens green, ones orange) - and
+    # the tray they land on
+    "candy_h": ("candies/candy_blue.webp", 150, True),
+    "candy_t": ("candies/candy_green.webp", 150, True),
+    "candy_o": ("candies/candy_orange.webp", 150, True),
+    "candy_tray": ("tray.webp", 760, True),
 }
 # the chef's head in the banner's circle (Treat Town's moods) - its width there
 POSES = {"idle": ("new_idle", 125), "talking": ("new_explaining", 212),
@@ -71,8 +79,12 @@ def ogg(src, out, kbps="48k"):
     print(f"{os.path.basename(out)}: {os.path.getsize(out) // 1024} KB")
 
 
+ONLY = sys.argv[2:]
 for n, (s, w, t) in STILLS.items():
-    still(n, s, w, t)
+    if not ONLY or n in ONLY:
+        still(n, s, w, t)
+if ONLY:
+    sys.exit(0)
 for n, (s, w) in POSES.items():
     animated("chef_" + n, os.path.join(GIF, s + ".webp"), w, 58, top=150, step=2)
 animated("belt_moving", os.path.join(GIF, "belt_top_moving.webp"), 816, 66)

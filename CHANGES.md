@@ -1,3 +1,86 @@
+# MT03A01_L01_S05 — build 5 (the user's review of build 4, 2026-12-07)
+
+The user's 5 points, in their order. Build 4's table follows below; every row still holds unless a point here changed it.
+
+| # | Point (user's words, shortened) | Done | Proof |
+|---|---|---|---|
+| D1 | T3: the + buttons appear only when blocks are to be made: first the numbers, then the table, then the buttons | ✅ | T3 (`HTO_MAT` decompose): the sentence first, then the table glides in on its cue, then after a 300 ms pause the + bar appears and the group re-centres. Contact sheet: no bar at 15 s and 17 s, bar at 19 s and 21 s |
+| D2 | Highlighted blocks pulse (a hover effect) instead of glowing | ✅ | `.pvh-lc` / `.pvh-glow` blocks now run `pvhPulse` (scale 1 → 1.08 → 1, 1.1 s, ease-in-out, looping; off under reduced motion). The glow filter and the head's text glow are removed |
+| D3 | T4: the table leaving is too fast, and the blocks appear in it too fast; make both slower and smooth | ✅ | Table slide-out and slide-in are 1100 ms with ease-in-out and a soft fade (opacity holds, then eases); the final three tables also 1100 ms. Blocks fill one by one 300 ms apart. Every block's glide is slower (420 ms drop, 520 ms from a button, 340 ms for the others to re-centre) and drops from 10 px, not 26, so it settles inside its column |
+| D4 | Round the hundreds' corners like the ones and tens | ✅ | New art `assets/pv_flat_r.webp`, made by `tools/round_flat.py assets/pv_flat_b.webp assets/pv_flat_r.webp 70`: the flat's outline (convex hull) is rounded with a 70 px radius and given a blue rim, and the thin top face is kept. `pv_flat_c.webp` (build 4) is no longer used |
+| D5 | Swiftie and the speaker on the card's border as in File8, on the cover and inside | ✅ | **Inside (T/G pages):** measured against File8 at 1333 × 750 and 1920 × 900 — already the same position relative to the card, so nothing changed. **Cover:** the card clipped Swiftie (`overflow:hidden`) and its 8 px border moved him; now `overflow:visible`, Swiftie at `left:-32px; bottom:-20px` and the speaker at `left:82px; bottom:-30px` in the card, which is File8's offsets. Screenshot compared side by side with File8's cover |
+| D5b | (follow-up, with a File8 screenshot) inside the pages Swiftie and the speaker were getting cut | ✅ | The cause was build 4's `overflow:clip` on the whole tutorial card, which cut off everything over its border, Swiftie and the speaker included. The clip is now on the animation layer only (`.tut-card.tc-pv .pv-stage{clip-path:inset(62px round 24px)}`, the card's inner rounded edge), and the card is `overflow:visible`. Screenshots of T1, T3 and T4: Swiftie and the speaker overlap the border as in File8. Computed in the browser: the clip is `inset(62px round 24px)` and the card's overflow is `visible` |
+
+Tests: headless Chrome, muted, 1333 × 750; T1, T3, T4 and the cover rendered and screenshotted, 0 console errors.
+
+# MT03A01_L01_S05 — build 4 (the user's review of build 3, 2026-12-07)
+
+The user's 10 points, in their order. Build 3's table follows below; every row still holds unless a point here changed it.
+Choices made with the user: the cover is the **Magic gift box**; the game is reworked **by Claude with existing art only**.
+
+| # | Point (user's words, shortened) | Done | Proof |
+|---|---|---|---|
+| C1 | "I'm not liking the current cover page" | ✅ | `landing_hero.kind = "hto_gift"`: the blue sunburst and a polka-dot gift drawn in CSS. It bobs, then shakes as the greeting nears the numbers. On «सैकड़ा» its lid pops off in sparkles and floats over the open box, and 2 hundreds fly out of it in arcs; then 4 tens on «दहाई» and 3 ones on «इकाई». 243 forms on «बनाना» and splits into 200 + 40 + 3 on «तोड़ना»; on «सीखेंगे» the blocks hop, Swiftie cheers and the gift sparkles again. Transform and opacity only, no bounce. The factory scene (`.htf-*`) is gone. Screenshotted at each beat |
+| C2 | The → button gets out of the main rectangle | ✅ | `.stage.tut .nav-btn` at `bottom:76px`, inactive and live alike (it used to be 89 px inactive and 33 px live, straddling the card's edge): y 612–674, inside the card's inner edge (688) and below the content area (590) |
+| C3 | Smooth block, table and element appearance; softer hundreds edge; the table "resetting"; smooth zoom; nothing outside the main rectangle during animations | ✅ | `glide` now holds its end (`fill`) and writes the new place in the same frame, so there is no blink back to the start; a glide cut short continues from where the element is. The pop is `.55s cubic-bezier(.22,1,.36,1)` from .8 with no overshoot (blocks, rods, cards). `beat` / `popTable` / `HTO.grow` use one soft swell with no wobble or overshoot. `showTable` pops a table only if it was hidden: G2/T3 called it twice, which was the "resetting". New hundreds art `pv_flat_c.webp`: rounded corners, the near-black rim lightened to the flat's own dark blue, downscaled cleanly to 2× its size (81 KB, was 186 KB). The tutorial card clips its content to its rounded inner edge (`overflow:clip`), and T1's flying cubes and rods arc no higher than the card's top (`glide`'s arc can now take a limit) |
+| C4 | T4: remove the 0 from the empty column; the box inside it centred | ✅ | `M.zero` draws only a dashed box, inset 10 px from what shows of the column (the table's border and dividers allowed for); on «शून्य» it swells once and tints |
+| C5 | First keypad: teach with a hand; G1 ones keypad not opening while the idle VO loops; on «ध्यान से देखिए…» highlight the blocks | ✅ | G1 `data.teach`: after the prompt, the keypad opens for the first box and a new line plays, «पहले सैकड़े के ब्लॉक गिनिए। फिर कीपैड पर वह अंक दबाइए — वह इस डिब्बे में लिख जाएगा।» (`vo_g1_teach`, Edge stand-in). In sync with it, the hand goes to the hundreds blocks (lit), sweeps the keypad's top row, then goes to the box; it presses nothing. The keypad bug could not be reproduced in scripted runs (a third wrong try on ones, 15 s idle at ones, every digit wrong), but the code had a hole: the keypad opened itself once, a second after the box's turn, and never retried if anything was busy then. It now retries until it opens, and an idle reminder opens a shut keypad. The wrong-try lines now light and beat the column's blocks at every level (they were only lit from the 2nd) |
+| C6 | Idle VO only after 12 s of full inactivity, every screen; not while adding blocks | ✅ | `pvIdleT` (every idle timer in the lesson, plus `startNudge`) counts from the later of the last voice and the last tap or key anywhere on the page (`_tapAt`, captured `pointerdown` / `keydown`); `IDLE_MS` = 12000 everywhere |
+| C7 | Check button: no circle, no text, only the tick; the next button's design | ✅ | `HTO.checkBtn`: the → button's pill exactly (170 × 62, `#FCB717`, 3 px white border, its bevels) with a navy tick; the game's pack button is the same pill at its 0.694 world scale (245 × 89) |
+| C8 | The column highlight doesn't look good: only the blocks, no border | ✅ | `M.lightCol` lights the column's blocks (a soft warm glow that breathes, `.pvh-lc`), including blocks added while it is lit, and the head's word glows. No column tint, no head box colour change, no amber column on a wrong try (`wiggleCol` only shakes the blocks) |
+| C9 | G5–G7: "?" instead of "____" | ✅ | the blank is "?", in a box that keeps a 3-digit width, so the answer drops in without the line moving |
+| C10 | Game: Swiftie instead of the chef, not over the machine; dim or blur while building; something other than the tray going into the machine | ✅ | Front view: the machine and belt drawn at .74 from the floor's right corner, and Swiftie (`new_landing_swiftee_anim`) on the left clear of them; at the end his animated cheer. Banner: Swiftie's heads (`sw_head_talking / tryagain / celebrate / hint`). While the child builds, a veil (dark, 7 px blur) covers the factory under the ticket, tray and buttons. Right pack: the veil lifts, the blocks fly one by one into the machine, which chugs. Out come Treat Town's candies, one per block in its colour (blue hundreds, green tens, orange ones), in arcs onto a candy tray, a row per place. The ticket is stamped, and tray and ticket slide away. Swiftie's two lines reworded: `vo_gm_intro1s` «नमस्ते! आज मिठाई की मशीन पर बहुत सारे ऑर्डर आए हैं।», `vo_gm_end_s` «… आपकी मदद से मशीन ने खूब मिठाइयाँ बनाईं!» (Edge stand-ins). Played end to end by the auto-player: 4 orders, 1 and 2 wrong packs, the hint, the end |
+
+**Made while doing these (check these):**
+- New files:
+  - `assets/pv_flat_c.webp`;
+  - `assets/game/candy_h.webp`, `candy_t.webp`, `candy_o.webp`, `candy_tray.webp` (from Treat Town; `tools/make_game_assets.py` updated, and it can now cut just named stills);
+  - `assets/voiceover/vo_g1_teach.ogg`, `vo_gm_intro1s.ogg`, `vo_gm_end_s.ogg`.
+- No longer used, still on disk:
+  - `assets/pv_flat_b.webp`;
+  - `assets/game/chef*.webp`;
+  - `assets/voiceover/vo_gm_intro1.ogg`, `vo_gm_end.ogg`;
+  - the cover's `assets/game/bg_front.webp` use (the game still uses it).
+- VO: 100 lines, 93 Edge stand-ins; `lesson_vo_manifest.xlsx` regenerated.
+- The TEMP dark overlay outside 16:9 (end of `style.css`) is still in, as asked, until hand-over.
+- Tested muted, headless:
+  - T1, T3, T4, G1 (teaching, right, wrong ×3 on ones, idle at ones, all wrong), G2, G5, the cover at every beat, and the whole game;
+  - 0 console errors.
+
+# MT03A01_L01_S05 — build 3 (the user's review of build 2, 2026-12-08)
+
+The user's 10 points, in their order. Build 2's deck checklist follows below; every row of it still holds unless a point
+here changed it. Backups of build 2's `app.js` / `style.css` / `tools/lessons.py` were kept outside the bundle.
+
+| # | Point (user's words, shortened) | Done | Proof |
+|---|---|---|---|
+| B1 | New cover idea that makes a child want to play; its main area the size of File9's (`HI02H04_L03_S02`) | ✅ | `landing_hero.kind = "hto_factory"`: Treat Town's sweet shop on the cover card - hundreds, tens and ones drop onto the floor by the machine as the greeting names them, 243 forms over them, breaks into 200 + 40 + 3, the machine smiles and the blocks hop; a bobbing candy title. Card first made File9's size (1040 × 574), then (user 2026-12-07) brought to the tutorial card's rule: 52 px from every stage edge - measured 52, 52, 1229 × 646, 8 px white border, 40 px corners; the shop scene scales with it (`.htf-sc`, 1.129, from its top-right corner) |
+| B2 | T1–T4 main area the size of File7's (`MTG2A01_L04_S02`) → then (user 2026-12-07) use the spare top / left / right room, keep the bottom | ✅ | final card: 52 px from every stage edge - 52, 52, 1229 × 646 on the 1333 × 750 stage (border 10, corners 34) - `.tut-card.tc-pv{margin:-44px -48px -40px}`; measured. The layouts' area inside it: x 82–1251, y 80–590 (the bottom 108 px kept for the → button and Swiftie; Swiftie's corner to x 214, y 505). The scenes re-measure their own offset (`HTO.scene`) |
+| B3 | Every page: blocks as big as possible, bigger tap areas (tablet, children) | ✅ | each table is sized to the blocks it holds and scaled to fill its page (`HTO.geom` / `HTO.fit`, hundreds in 1 or 2 rows, whichever is bigger); after the + box goes the whole group grows into the room (`HTO.grow`: T3, G1, G2); a tappable block carries 10 px of extra tap area (`.pvh-tap`); the + halves are 68 px buttons (96 px in the game) |
+| B4 | T1: one cube; its copies move and make the ten; the ten's copies make the hundred; cool animation + SFX; in sync with the VO; only the one being said is lit | ✅ | `HTO_MEET`: the cube pops in the middle (burst); it moves aside and 10 copies fly up into a stack, a rising note each, and fuse into the rod (burst + whoosh/magic); 10 rod copies fly in side by side, close up and fuse into the hundred; `focus(i)` lights only the label and block being said, also in the recap. Never runs under Swiftie |
+| B5 | Every page: everything centred on X and Y; when a new element comes, the rest moves to make room | ✅ | every page builds in one moving group (`HTO.group` → `G.centre`): the table alone in the middle, then it glides up as the digits / number / cards / + box come in, and back when they go (T2, T3, G1–G9, game tray). T4's tables sit centred above Swiftie's head |
+| B6 | No button tappable while VO plays; number highlight the same as File8 (yellow) | ✅ | `body.vo-busy` blocks taps on the + halves, blocks, check / pack buttons, keypad and cards; the + halves also show "off" while a line plays (G2, T3, game); every spoken number lights File8's yellow (`.pvh-lit`: #F5B301 border, #FFF6D6 fill) |
+| B7 | T4: number above the table; a new look for the empty column; bigger blocks | ✅ | `HTO_CONTRAST`: the number card above its table; an empty column gets a dashed outline in its colour and a big soft 0 that bounces in and hops when "शून्य" is said (no hatching); the table is the page's full width |
+| B8a | G1: a better place for the keypad so the table is bigger | ✅ | the keypad stands at one fixed place on the right, the table + digit boxes centred in the room to its left, bigger; on the right answer the keypad goes and the table, digits and 153 centre and grow. UX: a keypad that always opens in the same place, never covering what is counted, is the standard pattern for children (they find it without searching) - the user's own suggestion, kept |
+| B8b | G2: + / − the same as Files 6, 7, 8, 10 | ✅ | those files have no − button: they use the `.pv-src-bar` "+" box. G2 now uses it (one half per kind: a block picture + the blue +); a block is taken away by tapping it in the table |
+| B8c | G2: a new check button | ✅ | `HTO.checkBtn`: a gold pill (as the → button) with a green tick circle and "जाँचें"; grey when it can't be pressed, pulsing when the build is right |
+| B8d | G2: once built, use the freed bottom space to make the table bigger | ✅ | on the right answer the + box and the check go, the digit row comes in and the group grows / re-centres into the room (`HTO.grow`) |
+| B9 | G5–G7: highlight the numbers as the VO says "4 सैकड़े…" (File8's yellow) | ✅ | `cues.prompt.h / t / o` measured on the prompt clip (lessons.py); 400 / 60 / 2 light yellow in turn as said |
+| B10 | Not liking the game: fix it or suggest another | ✅ | the user chose "Candy orders": `HTO_ORDERS` - each order ticket shows a number (342, 260) or its number sentence (400 + 0 + 5, 100 + 50 + 8); the child fills the tray with the + box (a tapped block goes back) and presses "पैक करें"; the ticket is stamped and the tray rides into the machine. Help: 1 a look line + wrong columns wiggle, 2 the order's places said one by one (ticket part + column lit), 3 only the place to put right is live, with the hand. Treat Town art, music, SFX. The old "odd tray" game is gone |
+
+Made while doing these (check them):
+- **TEMP - remove before hand-over:** the last block of `style.css` darkens everything outside the 16:9 stage (with a
+  dashed yellow edge), so the usable room can be seen on any screen (user 2026-12-07).
+- **The cue finder** (`tools/lessons.py` `segments`) now picks the pauses nearest where the text's sentence marks fall,
+  not just the longest pauses. Before, a breath inside a clause (G7 "दो सैकड़े, …") moved its highlights seconds early.
+  It changed three lines only: G7 prompt, T1 "hundred" (सौ now lands on सौ) and the cover's block beats.
+- **G8 / G9**: the right sentence now stays under the number (it used to vanish with the other cards).
+- **G2 timing (replaces build 2's)**: nothing is tappable while a line plays (B6) - including the "now the tens" lines.
+- **Game VO**: all 19 game lines are new Edge TTS stand-ins (ids reused, text new); `vo_gm_w2` is no longer used and was
+  moved to `_archive_v1/obsolete_vo/`.
+
+---
+
 # MT03A01_L01_S05 — SME feedback (Feedback PPT_V2) → build 2
 
 Source: `MT03A01_L01_S05_Feedback PPT_V2.pptx` (16 slides, LXD: Saifur). Deck slide numbers below are the deck's own order.
@@ -105,8 +188,8 @@ Tests: headless Chrome, muted (`--mute-audio` + page mute), 1333 × 750, scripte
 - **Cube = rod width.** As File8: a cube is as wide as a rod, ten cubes stacked are one rod. The draft drew cubes wider.
 - **Keypad options** (File8 keypad, additive flags; Grade 2 slides unchanged): `ltr` (boxes left → right), `keepRight`
   (a wrong try keeps the right digits), `padUnder` (pad under the open box), `noShake`.
-- **G2 timing.** Building is allowed while a line plays; only the check waits. Without this, taps during a line were lost.
-- **Tutorial layout.** Tutorial scenes sit 68 px lower inside the card (File8's `PV_LAY.tut`); every T-slide position was retuned for it.
+- **G2 timing.** (superseded in build 3 - B6: nothing is tappable while a line plays.)
+- **Tutorial layout.** (build 3) The card is File7's size; each scene measures and corrects its own offset (`HTO.scene`).
 - **Game header.** The game hides the header band and Swiftie (`no_head`) and shows Treat Town's own question banner with
   its chef and a speaker button.
 
@@ -114,9 +197,9 @@ Tests: headless Chrome, muted (`--mute-audio` + page mute), 1333 × 750, scripte
 - **G8 / G9 CR** is only “शाबाश!” (deck). It has no late variant, so a late right answer also hears “शाबाश!”.
 - **G2 WR2** has no line in the deck, so it plays the WR1 line again while only that place's buttons are live.
 - **Register.** The title “संख्या बनाओ, संख्या तोड़ो” uses तुम forms; every VO uses आप. Kept as the deck wrote it.
-- **The game is our design** (the SME gave it verbally): find the tray that differs (blocks / number / expansion), 4 rounds:
-  342/324, 405/45, 260/206, 518/581. The SME should review it.
-- **VO.** 89 of 96 lines are Edge TTS stand-ins (hi-IN-SwaraNeural; Gemini had no credit). 7 are real recordings: cover,
+- **The game is our design** (the SME gave it verbally): "Candy orders" (build 3, B10) - 4 orders: 342, 400 + 0 + 5,
+  260, 100 + 50 + 8. The SME should review it.
+- **VO.** 92 of 99 lines are Edge TTS stand-ins (hi-IN-SwaraNeural; Gemini had no credit). 7 are real recordings: cover,
   phase screens, T1 recap, T2 expansion, end. `lesson_vo_manifest.xlsx` lists what to record.
 - **Small cubes in the game trays.** With cube = rod width, a tray's cubes are small; still countable.
 - **Art left out.** Treat Town's chef “pointing” pose was not used. The draft's character art and hero image were moved

@@ -289,8 +289,8 @@ function setPlaying(on){
   /* user 2026-11-20 (as File6, File4's logic): every speaker - the cover's, the header chip, the teaching card's - is greyed and takes
      no tap while a voice plays (body.spk-busy), and stays so 0.7s after it stops, so it never flashes blue between two lines */
   clearTimeout(setPlaying._spkT);
-  if(on) document.body.classList.add("spk-busy");
-  else setPlaying._spkT = setTimeout(()=>{ if(!isPlaying) document.body.classList.remove("spk-busy"); }, 700);
+  if(on){ document.body.classList.add("spk-busy"); navHold(true); }
+  else setPlaying._spkT = setTimeout(()=>{ if(!isPlaying){ document.body.classList.remove("spk-busy"); navHold(false); } }, 700);
   bgmDuck();
   /* [QA 05] only the chip the audio is actually coming FROM animates, and only one at a time.
      It used to pulse every chip for every sound - option words, feedback, the count-aloud. */
@@ -543,10 +543,16 @@ function autoPlayChain(slide, onDone){
 
 /* nav button: enable/disable the kit-style pill. When it becomes active (the
    activity is done) but the child doesn't tap आगे, the hand-nudge points at it. */
+/* (user 2026-12-08) the → button is on screen and a voice plays (the speaker's replay, a reminder): the button is disabled -
+   greyed, not pulsing, no tap (.vo-hold) - until the voice is over; it comes back with the speaker, 0.7s after (setPlaying) */
+function navHold(on){ const b = $("navBtn"); if(!b) return;
+  if(on){ if(b.classList.contains("active")){ b.classList.add("vo-hold"); b.disabled = true; } }
+  else if(b.classList.contains("vo-hold")){ b.classList.remove("vo-hold"); b.disabled = !b.classList.contains("active"); } }
 function setNavActive(on){
   const btn = $("navBtn");
   btn.disabled = !on;
   btn.classList.toggle("active", on);
+  btn.classList.remove("vo-hold"); if(on && isPlaying) navHold(true);   // (turned on while a voice still plays: held until it ends)
   /* user 2026-10-26 (page 1: the "?" and the next button pulsed together) - as HI02H11_L02_S02's r138: while the VISIBLE next
      button pulses, every other animation on the page is stopped (.nav-live in the styles) */
   document.body.classList.toggle("nav-live", !!on && btn.style.display !== "none");
@@ -614,12 +620,22 @@ var _voEndAt = 0;   // (var: setPlaying, above, may run before this line)
    inactive for 12 second or more") - every touch / key also restarts the quiet count, on every screen. */
 var _tapAt = 0;
 ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, ()=>{ _tapAt = performance.now(); }, true));
+/* (user 2026-12-08: «for inactivity nudge follow the checklist») the reminders of one idle spell, counted: the 1st (12s quiet) is the
+   step's line ONLY; the 2nd (12s later) the line WITH its visual nudge (the hand / the pulse); from the 3rd on both together every 12s,
+   until the child interacts. Any touch or key, or a new screen, starts the count again. pvIdleVisual(): may this reminder show its
+   visual nudge? (the loops ask it before their hand / pulse) */
+var _idleN = 0, _idleFireAt = 0, _idleSlide = -1;
+function pvIdleCount(){ const now = performance.now(), si = (typeof state !== "undefined" && state) ? state.idx : -1;
+  if(_tapAt > _idleFireAt || si !== _idleSlide) _idleN = 0;
+  if(now - _idleFireAt > 1500 || _idleN === 0) _idleN++;        // (two timers of one step firing together count once)
+  _idleFireAt = now; _idleSlide = si; return _idleN; }
+function pvIdleVisual(){ return _idleN >= 2; }
 function pvIdleT(fn, ms){
   const h = { id: 0, valueOf(){ return h.id; } };
   const tick = ()=>{ if(isPlaying){ h.id = setTimeout(tick, 300); return; }
     const since = performance.now() - Math.max(_voEndAt, _tapAt);
     if(since < ms - 30){ h.id = setTimeout(tick, Math.max(50, ms - since)); return; }
-    fn(); };
+    pvIdleCount(); fn(); };
   h.id = setTimeout(tick, ms); return h;
 }
 function startNudge(slide, target){
@@ -1614,7 +1630,7 @@ Object.assign(PVK, (function(){
       const idlePulse = on => els.forEach(x => x.classList.toggle("idle-pulse", !!on && !x.classList.contains("locked") && !x.classList.contains("pv-gone")));
       const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{
         if(!C.alive() || busy || over) return;
-        idlePulse(true);
+        if(pvIdleVisual()) idlePulse(true);                                       // (checklist: the 1st reminder is the line only)
         busy = true; const r = M.reask || cfg.reask || "ask";                    // (M.reask: the last help's line - SME 2026-12-01)
         Promise.resolve(typeof r === "function" ? r() : C.say(r)).then(()=>{ busy = false; arm(); }, ()=>{}); }, IDLE_MS); };
       async function onWrong(o){
@@ -1748,8 +1764,10 @@ Object.assign(PVK, (function(){
         slot.classList.toggle("on", open && !full); if(ok) okState(); };
       render();                                                    // the cursor shows from the start
       const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || busy || over) return;
+        const vis = pvIdleVisual();                                                // (checklist: the 1st reminder is the line only)
         if(SPLIT){ if(stepping){ arm(); return; } if(!open && ready && cur >= 0) openPad();   // (user build 4, G1: "the keypad does not opens but the inactivity VO keep playing" - a shut keypad opens)
-          if(guide != null) lightSplit(); else if(boxes()[cur]) K.repulse(boxes()[cur]); }   // (the keypad is open by itself: no hand on the box)
+          if(vis){ if(guide != null) lightSplit(); else if(boxes()[cur]) K.repulse(boxes()[cur]); } }   // (the keypad is open by itself: no hand on the box)
+        else if(!vis){}
         else if(!open){ if(C.slide.type === "MENTAL_ADD") K.repulse(cfg.nudge || ans); else placeNudge(cfg.nudge || ans); }   // (user 2026-11-20, lead review as File6: no hand on the practice pages, the box pulses)
         else if(guide != null) lightKey(); else if(typed.length >= N) K.repulse(ok);   // the answer counter's hand (the decks); cfg.nudge: G4's one box (user 2026-11-02)
         busy = true; const r = P.reask || cfg.reask || "prompt";                // (P.reask: the last help's line - SME 2026-12-01)
@@ -7108,7 +7126,7 @@ PVModules.HTO_MAT = {
       const sync = ()=> HTO.KINDS.forEach(k =>{ btn[k].classList.toggle("off", k !== live); btn[k].classList.toggle("pulse", k === live); });
       const childStep = k => new Promise(res =>{
         let idleT = 0, said = null, hand = false;
-        const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || live !== k) return; placeNudge(btn[k].dot); busy = true;
+        const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || live !== k) return; if(pvIdleVisual()) placeNudge(btn[k].dot); busy = true;
           said = C.say(k).then(()=>{ busy = false; arm(); }, ()=>{}); }, IDLE_MS); };
         btn[k].onclick = ()=>{ if(!C.alive() || live !== k || !hand || !HTO.quiet()) return;
           stopNudge(); PVSFX.plus(); M.add(k, fromBtn(k));
@@ -7246,7 +7264,7 @@ PVModules.HTO_MAT = {
     const target = ()=>{ if(guided) return cnt(guided) < D3[guided] ? B[guided].dot : M.list[guided][M.list[guided].length - 1];
       const k = [...live].pop(); if(k && cnt(k) === 0) return B[k].dot; if(checkOn) return chk; return B[k || "h"].dot; };
     const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || fin || busy) return;
-        placeNudge(target()); busy = true; sync();
+        if(pvIdleVisual()) placeNudge(target()); busy = true; sync();   // (checklist: the 1st reminder is the line only)
         (last === "wr1" ? wr1() : C.say(last)).then(()=>{ busy = false; sync(); arm(); }, ()=>{}); }, IDLE_MS); };
     const wr1 = ()=> HTO.cu(C, "wr1", Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.KINDS.forEach(x => M.lightCol(x, x === k)); if(!right(k)) M.wiggleCol(k); }])),
                             { h: .25, t: .5, o: .75 }).then(()=> HTO.KINDS.forEach(x => M.lightCol(x, false)));
@@ -7922,7 +7940,7 @@ PVModules.HTO_SWEETS = {
       nh.style.left = ((r.left - sw.left + r.width / 2) / k - NH.TIP_X) + "px"; nh.style.top = ((r.top - sw.top + r.height * .55) / k - NH.TIP_Y) + "px";
       nh.style.clipPath = ""; nh.classList.add("show"); };
     const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || !live || busy || fin) return;
-        nudge(target()); busy = true; sync();
+        if(pvIdleVisual()) nudge(target()); busy = true; sync();   // (checklist: the 1st reminder is the line only)
         (last === "hint" ? hint() : C.say(last)).then(()=>{ busy = false; sync(); arm(); }, ()=>{}); }, IDLE_MS); };
     const changed = ()=>{ if(guided && right(guided)){ const q = KS.filter(x => !right(x)); guided = q[0] || null; } sync(); arm();
       if(guided) nudge(target()); };

@@ -1,3 +1,27 @@
+# MT03A01_L01_S05 — inactivity reminders in the checklist's order (2026-12-08)
+
+User: «also for inactivity nudge follow the checklist instruction».
+
+- Reminder 1 (12 s with no action): the step's line again, ONLY. Reminder 2 (12 s later): the line WITH its visual nudge
+  (the hand on what to press; the answer cards' pulse; the keypad box's bump). From reminder 3: both together every 12 s
+  until the child interacts. Any touch / key, or a new screen, starts the count again from reminder 1.
+- One shared counter (app.js `pvIdleCount` / `pvIdleVisual`, in `pvIdleT`) used by the five loops this lesson runs:
+  answer cards (K.mcq), keypad, the + build steps (HTO_MAT, two loops) and the game.
+- Checked (muted Chrome, no taps): G1 keypad, G2 build, G3 cards, the game - reminder 1 line only, 2 and on line + visual,
+  about 12 s apart; after a tap the count restarts. No page errors. Cache version 20261208r.
+
+# MT03A01_L01_S05 — Next disabled during a speaker replay (2026-12-08)
+
+User: «if the next button appears on the screen and if we click on speaker button the VO repeats, at that time the next
+button should get disabled».
+
+- While any voice plays over a live → button (the speaker's replay, a reminder), the button stays on screen but is
+  disabled: greyed, not pulsing, takes no tap (`.vo-hold`, app.js `navHold`). It comes back - enabled and pulsing - 0.7 s
+  after the voice ends, together with the speaker. A Next turned on while a voice still plays is held the same way.
+- Checked on T1 and T4 (muted Chrome): live before; disabled during the replay and a tap does nothing; enabled again
+  after; then Next moves on (T4 → the «चलिए, साथ में करें» gate → G1). No page errors. Cache version 20261208q.
+- Nothing else changed for the review checklist (user: «don't fix anything for checklist»).
+
 # MT03A01_L01_S05 — 16:9 frame as a dev toggle (2026-12-08)
 
 - The TEMP dark overlay outside the 16:9 stage (2026-12-07) is now OFF by default. Children and the normal link never see

@@ -2732,6 +2732,8 @@ body.spk-done .audio-chip,body.spk-done .tut-audio,body.spk-done .sg-vo,
 .dev-nav-mute{font-size:16px;padding:5px 9px;}
 .dev-nav-mute.on{background:#b5452f;}
 .dev-nav-mute.on:hover{background:#cf5638;}
+/* (user 2026-12-08) the → button while a voice plays over it (the speaker's replay): disabled - greyed, still, no tap (app.js navHold) */
+.nav-btn.active.vo-hold,.stage .nav-btn.active.vo-hold{animation:none !important;filter:grayscale(.85) !important;opacity:.5;pointer-events:none !important;cursor:default;}
 .dev-nav-frame{font-size:13px;font-weight:700;padding:5px 9px;}
 .dev-nav-frame.on{background:#c79a12;color:#1d1a10;}
 .dev-nav-frame.on:hover{background:#e0b021;}

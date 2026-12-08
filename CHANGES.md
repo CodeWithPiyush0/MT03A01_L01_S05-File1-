@@ -1,3 +1,49 @@
+# MT03A01_L01_S05 — 16:9 frame as a dev toggle (2026-12-08)
+
+- The TEMP dark overlay outside the 16:9 stage (2026-12-07) is now OFF by default. Children and the normal link never see
+  it; the bands outside the stage show the slide's mirrored backdrop again.
+- Dev menu (?dev=1 / ?nav=1): a new «16:9» button after the mute button turns the dark frame on/off (gold when on), to
+  show the SME the usable 16:9 area. Remembered across reloads (localStorage "devFrame169"). The dev menu stays above
+  the frame. CSS: `html.dev-frame169 .stage-wrap::after`. Cache version 20261208p.
+
+# MT03A01_L01_S05 — build 16 (cover: 1 → 10 → 100 like T1, blocks on the table, 2026-12-08)
+
+User: «the formation of blocks should be first ones blocks appear then with ones blocks tens blocks will be made then tens
+blocks 100 blocks will be made, something similar to page1 (not exactly same); the current blocks feel like they're on the
+edge of the table, they should feel like they are on the table».
+
+- As on T1, each piece stays and its copies make the next: one cube comes out of the girl's hand and lands on the table;
+  ten copies of it hop one by one into a stack beside it, which becomes a rod; ten copies of the rod hop into a row, close
+  up and become the hundred. The cube, the rod and the hundred then stand side by side and hop in turn (1, 10, 100) before
+  the loop starts again. No numbers or text (as build 14/15).
+- The blocks stand on the tabletop (base line y 488 in the scene; the table runs 449–591) instead of on its back edge,
+  each with a soft contact shadow, and land with a small squash. Block size HTO.sizes(1.9); the three keep clear of the
+  Play button.
+- The protected cover layout (card, Swiftie, speaker, Play, outside background) is unchanged. `tools/qa_cover.cjs`
+  expectations updated for the new order (11/1/11 visible at the build holds; plays once; finished and still when Play shows).
+- Follow-up (user: «do not repeat the animation, once all blocks formation complete make it static as then play
+  button appears and we tap on it to move forward»): the cover plays ONCE and stays on 1, 10, 100 (no fade, no loop).
+  The Play button now also waits for the formation to finish ("sg-cover-built"; the 18 s watchdog still releases it),
+  so it pops in on the finished, still picture. A greeting replay does not rebuild a finished cover.
+- Cache version 20261208o.
+
+Validation (Selenium port of qa_cover.cjs, Playwright not installed here): fixed layout matches the saved baseline;
+counts at every hold; blocks on y 488 and clear of Play; reduced-motion still frame; Play starts the lesson; 0 page errors.
+
+# MT03A01_L01_S05 — build 15 (2.5D block-building cover, 2026-12-08)
+
+- Replaced the flat cover with generated 2.5D room and separate child layers. Static child artwork has empty hands.
+- Reused the lesson's original orange unit, green rod and blue hundred-flat images, with their original proportions.
+- A larger first cube flies from the girl's presenting hand, multiplies into exactly ten stacked units and merges
+  into a rod. Exactly ten rods then gather, join and merge into a hundred-flat. Short merge bursts, curved travel,
+  settled landings and children's gentle reactions lead into a quiet recap before the loop repeats.
+- No numerical overlays or equations. Reduced-motion mode shows a stationary recap; inactive covers pause.
+- Swifty, speaker, Play, rectangle geometry and the outside background retain their earlier positions and styling.
+- Generated originals and exact ImageGen prompts: `art_source/codex6/`; runtime layers: `assets/cover25/`.
+
+Validation: protected layout matched the saved baseline; raster sources match the lesson; formation counts,
+live timeline progression and Play-to-lesson transition passed with no page errors. Review: `art_source/codex6/review/index.html`.
+
 # MT03A01_L01_S05 — build 14 (2D cover and larger blocks only, 2026-12-08)
 
 - Converted the cover illustration to flat 2D cartoon art. Both children have empty hands.

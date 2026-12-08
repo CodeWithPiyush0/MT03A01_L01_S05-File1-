@@ -1,0 +1,24 @@
+{
+  "generator": "built-in image_gen",
+  "runtime": "assets/cover25/",
+  "assets": [
+    {
+      "file": "room.png",
+      "transparent": false,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-07e679df-6532-45e1-8336-56f9383c21f4.png",
+      "prompt": "Use case: compositing / stylized-concept. Production layered artwork for an educational game cover. Reference1 establishes composition and character identity; reference2 provides dimensional lighting inspiration. Aim for a2.5D illustrated style between them. Create ONLY an empty playroom background layer, NO people and NO children. Preserve the existing cover composition: creamy warm wall, subtle mint inset panel behind central workspace, broad honey-wood desk starting at y470 on a1229x646 canvas (about73%height), tiny books/plants only at far outside edges. Top160pixels is quiet negative space for existing title overlay. Entire center x330..970 y170..470 is empty for independently animated original lesson blocks. Bottomcenter desk stays empty for existing play button. Render a polished2.5D storybook scene: drawn outlines softened by dimensional warm light, gently bevelled desk edge, softly volumetric pastel materials, subtle contact shadows. More dimensional than flat2D, more illustrative than full3Dphotorealistic. No blocks, no toys, no text, no numerals, no formulas, no UI, no frame. Full landscape background with warm cream, mint and amber palette."
+    },
+    {
+      "file": "girl.png",
+      "transparent": true,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-1bd1fe6d-1be8-40a8-9160-7d47a31ed984.png",
+      "prompt": "Use case: compositing / stylized-concept. Production layered artwork for an educational game cover. Reference1 establishes composition and character identity; reference2 provides dimensional lighting inspiration. Aim for a2.5D illustrated style between them. Create ONLY the GIRL as a separate transparent character layer, NOT the boy, NOT the room or desk. Same Indian schoolgirl from reference with dark ponytail, coral dungarees, cream shirt and tiny bindi. Waist-up seated character, looking to viewer RIGHT toward central workspace, warm curious smile. Both hands empty; near hand resting on implied tabletop, other hand gently presenting upward near her torso, fingers naturally open. Keep arms within character's compact width; no long outstretched reaching arm. Both forearms and hands clearly visible along lower edge, torso cropped naturally just below elbows at implied desk edge. No actual desk painted. Polished2.5D storybook art, subtle dimensional cheek/nose/hair lighting and soft cel shading with clean outlines, tactile rather than flat, not photorealistic or plastic glossy3D. Match referencegirlidentity and clothes.800x900 transparent canvas, whole upperbody/head/hair/hands silhouette visible, generous small transparent margin, no props in hands, no letters, no numerals, no extra objects or shadow backdrop."
+    },
+    {
+      "file": "boy.png",
+      "transparent": true,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-bf1f2a18-3fa8-466d-83b4-dffedb4ac775.png",
+      "prompt": "Use case: compositing / stylized-concept. Production layered artwork for an educational game cover. Reference1 establishes composition and character identity; reference2 provides dimensional lighting inspiration. Aim for a2.5D illustrated style between them. Create ONLY the BOY as a separate transparent character layer, NOT the girl, NOT the room or desk. Same Indian schoolboy from reference with dark tousled hair and mint t-shirt. Waist-up seated character, looking to viewer LEFT toward central workspace, delighted anticipatory smile. Both hands empty; near hand resting on implied tabletop, other hand OPEN in a compact presenting gesture near torso, fingers clearly visible. Keep arms within character's compact width; no long outstretched reaching arm. Both forearms/hands clearly visible along lower edge, torso cropped naturally just below elbows at implied desk edge. No actual desk painted. Polished2.5D storybook art, subtle dimensional cheek/nose/hair lighting and soft cel shading with clean outlines, tactile rather than flat, not photorealistic or plastic glossy3D. Match referenceboyidentity and clothes.800x900 transparent canvas, whole upperbody/head/hair/hands silhouette visible, generous small transparent margin, no props in hands, no letters, no numerals, no extra objects or shadow backdrop."
+    }
+  ]
+}

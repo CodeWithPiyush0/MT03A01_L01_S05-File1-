@@ -4826,6 +4826,9 @@ const ASSET_SIZES = {
   "assets/celebration/cel_idle.webp": 651146,
   "assets/celebration/cel_shabaash.webp": 684852,
   "assets/celebration/cel_talk.webp": 650742,
+  "assets/cover25/boy.webp": 88560,
+  "assets/cover25/girl.webp": 89030,
+  "assets/cover25/room.webp": 69282,
   "assets/cover_number_workshop.webp": 76558,
   "assets/cover_number_workshop_2d.webp": 79410,
   "assets/end_screen.webp": 33634,
@@ -5171,7 +5174,7 @@ const Assets = (function(){
   function init(){
     if(items.size) return;
     /* CRIT: the landing - what the boot loader waits for */
-    ["cover_number_workshop_2d.webp", "startnew_bg_plain.webp", "start_card.webp", "bg_landing_game.webp", "pv_rod11.webp", "pv_cube4.webp", "pv_cube10.webp", "pv_flat_r.webp",
+    ["cover25/room.webp", "cover25/girl.webp", "cover25/boy.webp", "startnew_bg_plain.webp", "start_card.webp", "bg_landing_game.webp", "pv_rod11.webp", "pv_cube4.webp", "pv_cube10.webp", "pv_flat_r.webp",
      "btn-play-round-waiting.svg", "btn-play-round.svg", "bgdeco_star.svg", "bgdeco_star_o.svg", "bgdeco_spark.svg",
      ...((CARD.landing_hero && CARD.landing_hero.people) || []).map(w => (pvChar(w, true) || pvChar(w)).slice(7)),
      ...PVLanding.files(CARD.landing_hero)].forEach(f => add("assets/" + f, CRIT));
@@ -5371,9 +5374,13 @@ function boot(){
   /* [landing intro] the gold pop waits for the whole intro too (title words -> cubes -> lines, "sg-intro-done"),
      so the button is the LAST thing to arrive (review 2026-09-29). The 18s watchdog still forces it - never stranded. */
   let _releasePending = false;
-  const releaseStart = (force)=>{ if(!force && !window.__sgIntroDone){ _releasePending = true; return; }
+  /* (user 2026-12-08, build 16: «once all blocks formation complete make it static as then play button appears») where the
+     block-building cover is on the card, the button also waits for its formation to finish ("sg-cover-built") */
+  const coverBuilding = ()=> !!document.querySelector(".cb-scene") && !window.__sgCoverBuilt;
+  const releaseStart = (force)=>{ if(!force && (!window.__sgIntroDone || coverBuilding())){ _releasePending = true; return; }
     clearTimeout(_startWatchT); _releasePending = false; if(onLandingNow()) setStartBtnReady(true); };
   document.addEventListener("sg-intro-done", ()=>{ if(_releasePending) releaseStart(); });
+  document.addEventListener("sg-cover-built", ()=>{ if(_releasePending) releaseStart(); });
   const playLanding = ()=>{
     if(!onLandingNow()) return;
     document.dispatchEvent(new Event("sg-greeting-start"));                  // (the cube row's watchdog counts from here)
@@ -6353,7 +6360,14 @@ function buildDevNav(){
   const paintMute = ()=>{ mute.textContent = window.__devMute ? "\u{1F507}" : "\u{1F50A}"; mute.classList.toggle("on", !!window.__devMute); };
   mute.onclick = ()=>{ devSetMute(!window.__devMute); paintMute(); };
   devMuteInit(); paintMute();
-  bar.append(land, first, prev, sel, lbl, next, last, mute);
+  /* (user 2026-12-08) the dark 16:9 frame - everything outside the stage darkened - as a dev toggle, OFF by default, to show the
+     SME the usable room when needed. Remembered across reloads (localStorage "devFrame169"); never on without the dev nav. */
+  const frame = mk("16:9", "show / hide the dark frame outside the 16:9 area (dev only)"); frame.classList.add("dev-nav-frame");
+  const setFrame = on =>{ document.documentElement.classList.toggle("dev-frame169", on); frame.classList.toggle("on", on);
+    frame.setAttribute("aria-pressed", on ? "true" : "false"); try{ localStorage.setItem("devFrame169", on ? "1" : ""); }catch(e){} };
+  frame.onclick = ()=> setFrame(!document.documentElement.classList.contains("dev-frame169"));
+  { let on = false; try{ on = localStorage.getItem("devFrame169") === "1"; }catch(e){} setFrame(on); }
+  bar.append(land, first, prev, sel, lbl, next, last, mute, frame);
   document.body.appendChild(bar);
   setInterval(sync, 300); sync();
 }
@@ -8118,77 +8132,104 @@ PVModules.HTO_SWEETS = {
 };
 
 
-/* ---- Flat 2D cover: large blocks form from strips and cubes; no numeric overlay. ---- */
+/* ---- 2.5D cover (build 16, user 2026-12-08 «first the ones appear, then the ones make the tens, then the tens make 100 -
+   like page 1, not exactly the same; the blocks feel like they are on the edge of the table, they should be ON the table»).
+   As on T1 the piece stays and its copies make the next: one cube; ten copies of it hop into a stack that becomes a rod;
+   ten copies of the rod hop into a row that closes up into the hundred - and the three stay side by side (1, 10, 100),
+   still, once it is done (it plays once).
+   They stand well onto the tabletop (not on its back edge), each on a soft contact shadow, landing with a small squash.
+   The Play button keeps its place in front of them. ---- */
 (function(){
   const hero=CARD.landing_hero,gate=$("startGate");
   if(!hero||hero.kind!=="hto_gift"||!gate)return;
   const card=gate.querySelector(".sg-card");if(!card)return;
   gate.classList.add("sg-tt","sg-story");
-  const digits=HTO.split3(hero.n||243),BASE=474;
   const scene=document.createElement("div");scene.className="cb-scene";
   scene.setAttribute("role","img");scene.setAttribute("aria-label",CARD.title.hi);
-  const square=(x,y,w,h,colour,stroke)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="'+colour+'" stroke="'+stroke+'" stroke-width="1.2"/>';
-  const hundred=i=>{
-    const left=522-(digits.h*176+Math.max(0,digits.h-1)*14)/2+i*190;
-    let strips="";
-    for(let c=0;c<10;c++){
-      let cells="";for(let r=0;r<10;r++)cells+=square(1+c*17.6,1+r*17.6,15.6,15.6,"#428DE3","#235A9F");
-      strips+='<g class="cb-piece cb-strip" data-step="'+c+'" data-block="'+i+'">'+cells+'</g>';
-    }
-    return '<svg class="cb-slab" viewBox="0 0 176 176" aria-hidden="true" style="left:'+left+'px;top:'+(BASE-176)+'px">'+strips+'</svg>';
-  };
-  const ten=i=>{
-    const width=digits.t*24+Math.max(0,digits.t-1)*8,left=782-width/2+i*32;
-    let cubes="";for(let r=0;r<10;r++)cubes+='<g class="cb-piece" data-step="'+r+'" data-block="'+i+'">'+square(1,1+r*17.6,22,15.6,"#85C84C","#487F26")+'</g>';
-    return '<svg class="cb-rod" viewBox="0 0 24 176" aria-hidden="true" style="left:'+left+'px;top:'+(BASE-176)+'px">'+cubes+'</svg>';
-  };
-  const one=i=>{
-    const width=digits.o*26+Math.max(0,digits.o-1)*10,left=905-width/2+i*36;
-    return '<svg class="cb-one" viewBox="0 0 26 26" aria-hidden="true" style="left:'+left+'px;top:'+(BASE+40-26)+'px"><g class="cb-piece" data-step="0" data-block="'+i+'">'+square(1,1,24,24,"#F29B2E","#A25F13")+'</g></svg>';
-  };
-  const group=(k,x,w,html,foot=BASE)=>'<div class="cb-group" data-place="'+k+'"><i class="cb-ground" style="left:'+x+'px;width:'+w+'px;top:'+(foot-5)+'px"></i>'+html+'</div>';
-  scene.innerHTML='<img class="cb-art" src="assets/cover_number_workshop_2d.webp" alt="">'+
-    group("h",522,380,Array.from({length:digits.h},(_,i)=>hundred(i)).join(""))+
-    group("t",782,140,Array.from({length:digits.t},(_,i)=>ten(i)).join(""))+
-    group("o",905,112,Array.from({length:digits.o},(_,i)=>one(i)).join(""),BASE+40);
+  scene.innerHTML='<img class="cb-art" src="assets/cover25/room.webp" alt="">'+
+    '<img class="cb-child cb-girl" src="assets/cover25/girl.webp" alt="">'+
+    '<img class="cb-child cb-boy" src="assets/cover25/boy.webp" alt="">'+
+    '<i class="cb-ring"></i>';
   card.insertBefore(scene,card.firstChild);
-  const reduced=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const active=()=>scene.isConnected&&document.body.classList.contains("is-start")&&!gate.classList.contains("hidden");
-  let running=0,epoch=performance.now(),nextAt=0,narrating=true,seen=new Set(),queued=[];
-  const form=k=>{
-    if(!active()||reduced())return;
-    scene.dataset.formations=String(+(scene.dataset.formations||0)+1);
-    scene.querySelectorAll('[data-place="'+k+'"] .cb-piece').forEach(piece=>{
-      const step=+piece.dataset.step,block=+piece.dataset.block;
-      const dx=k==="h"?(step-4.5)*4:k==="t"?(step%2?7:-7):0;
-      const dy=k==="h"?-46-(step%3)*5:k==="t"?-28-step*2:-35;
-      const delay=k==="h"?step*32+block*60:k==="t"?(9-step)*28+block*35:block*110;
-      running++;scene.classList.add("is-forming");
-      const animation=piece.animate([
-        {transform:'translate('+dx+'px,'+dy+'px) scale(.92)',opacity:.12},
-        {transform:'translate(0,-3px) scale(1.01)',opacity:1,offset:.82},
-        {transform:'translate(0,0) scale(1)',opacity:1}
-      ],{duration:k==="h"?800:650,delay,easing:"cubic-bezier(.2,.65,.3,1)",fill:"backwards"});
-      const done=()=>{running=Math.max(0,running-1);if(!running)scene.classList.remove("is-forming");};
-      animation.finished.then(done,done);
-    });
-  };
-  document.addEventListener("sg-greeting-start",()=>{
-    queued.forEach(clearTimeout);queued=[];epoch=performance.now();nextAt=0;narrating=true;seen=new Set();
-  });
+  /* scene px (1213x630): the tabletop runs from its back edge (y 449) to its front lip (~591); the Play button is a circle
+     at (606,548) r70. B, the blocks' base line, is on the tabletop and the stations keep clear of the button. */
+  const S=HTO.sizes(1.9),B=488,G=S.G,CH=S.cH,RW=S.rodW,RH=S.rodH,FW=S.flatW;
+  const X1=395,X10=485,X100=760,PALM={x:318,y:352};
+  const step=PVK.CUBE.pitch*G,spreadW=FW+36,stepS=(spreadW-RW)/9,joinS=RW*HTO_JOIN;
+  const sprite=(kind,cls,z)=>{const im=document.createElement("img");im.className="cb-block "+cls;im.src=HTO.SRC(kind);im.alt="";
+    im.dataset.kind=kind;im.style.zIndex=String(z);scene.appendChild(im);return im;};
+  const foot=()=>{const e=document.createElement("i");e.className="cb-foot";scene.appendChild(e);return e;};
+  const feet={o:foot(),t:foot(),h:foot()};
+  const one=sprite("o","cb-unit",20),ones=Array.from({length:10},(_,i)=>sprite("o","cb-unit cb-copy",21+i));
+  const ten=sprite("t","cb-rod",32),tens=Array.from({length:10},(_,j)=>sprite("t","cb-rod cb-copy",40+j));
+  const hundred=sprite("h","cb-flat",52),all=[one,...ones,ten,...tens,hundred];
+  const girl=scene.querySelector(".cb-girl"),boy=scene.querySelector(".cb-boy"),ring=scene.querySelector(".cb-ring");
+  const glints=Array.from({length:6},()=>{const e=document.createElement("i");e.className="cb-glint";scene.appendChild(e);return e;});
+  /* plays ONCE (user 2026-12-08 «do not repeat the animation, once all blocks formation complete make it static as then play
+     button appears»): it ends on 1, 10, 100 side by side and stays there */
+  const built=()=>{if(!window.__sgCoverBuilt){window.__sgCoverBuilt=true;document.dispatchEvent(new Event("sg-cover-built"));}};   /* the Play button waits for this */
+  const tl=gsap.timeline({paused:true,onComplete:built});scene._coverTimeline=tl;
+  const at={o:[X1-G/2,B-CH],t:[X10-RW/2,B-RH]};
+  tl.set(all,{opacity:0,scale:1,scaleX:1,scaleY:1,rotation:0},0)
+    .set([girl,boy],{rotation:0,scale:1},0)
+    .set([ring,...glints,feet.o,feet.t,feet.h],{opacity:0},0)
+    .set([one,...ones],{width:G,height:CH,x:at.o[0],y:at.o[1]},0)
+    .set([ten,...tens],{width:RW,height:RH,x:at.t[0],y:at.t[1]},0)
+    .set(hundred,{width:FW,height:RH,x:X100-FW/2,y:B-RH},0)
+    .set(one,{x:PALM.x-G/2,y:PALM.y-CH,scale:.4},0)
+    .set(feet.h,{transformOrigin:"0% 50%"},0);
+  /* a hop in an arc: x eases across, y rises to the peak and falls; it lands with a small squash */
+  const hop=(im,t,tx,ty,peak,d,land)=>{tl.to(im,{x:tx,duration:d,ease:"sine.inOut"},t)
+    .to(im,{y:peak,duration:d*.45,ease:"power2.out"},t).to(im,{y:ty,duration:d*.55,ease:"power2.in"},t+d*.45)
+    .fromTo(im,{scaleX:1+.12*land,scaleY:1-.16*land},{scaleX:1,scaleY:1,duration:.28,ease:"back.out(3)",immediateRender:false},t+d);};
+  const fh=w=>Math.max(20,Math.min(32,w*.13));   /* a wider block, a deeper shadow: it shows in front of the hundred too */
+  const shadow=(e,cx,w,t)=>tl.set(e,{x:cx-w/2+4,y:B+2-fh(w)/2,width:w,height:fh(w)},t)
+    .fromTo(e,{opacity:0,scaleX:.4},{opacity:1,scaleX:1,duration:.3,ease:"power2.out",immediateRender:false},t);
+  const beat=(im,t)=>tl.to(im,{y:"-=14",duration:.18,yoyo:true,repeat:1,ease:"power1.out"},t);
+  function burst(cx,cy,t,k){
+    tl.fromTo(ring,{x:cx-100,y:cy-70,scale:.3*k,opacity:.75},{scale:1.5*k,opacity:0,duration:.7,ease:"power2.out",immediateRender:false},t);
+    glints.forEach((e,i)=>{const a=i*Math.PI/3;
+      tl.fromTo(e,{x:cx,y:cy,scale:.2,opacity:0,rotation:45},{x:cx+Math.cos(a)*110*k,y:cy+Math.sin(a)*95*k,opacity:1,scale:1,duration:.3,immediateRender:false},t)
+        .to(e,{opacity:0,scale:.2,duration:.35},t+.3);});
+  }
+  /* 1 - one cube comes out of the girl's open hand and lands on the table */
+  tl.to(one,{opacity:1,scale:1,duration:.3,ease:"back.out(2)"},.2)
+    .to(girl,{rotation:2,duration:.5,ease:"sine.inOut",yoyo:true,repeat:1},.15);
+  hop(one,.35,at.o[0],at.o[1],PALM.y-CH-70,.8,1);
+  shadow(feet.o,X1,G*2.3,1.1);
+  beat(one,1.6);
+  /* 10 - ten copies of it hop one by one into a stack beside it; the stack becomes a rod */
+  ones.forEach((c,i)=>{const t=2.1+i*.17,ty=B-CH-i*step;
+    tl.to(c,{opacity:1,duration:.1},t);hop(c,t,X10-G/2,ty,Math.min(at.o[1],ty)-55,.46,.6);});
+  shadow(feet.t,X10,RW*2.3,2.56);
+  tl.to(ones,{opacity:0,duration:.15},4.3)
+    .fromTo(ten,{opacity:0,scale:.85},{opacity:1,scale:1,duration:.45,ease:"back.out(2)",immediateRender:false},4.3)
+    .to(boy,{rotation:-2,duration:.4,yoyo:true,repeat:1,ease:"sine.inOut"},4.4);
+  burst(X10,B-RH/2,4.3,.8);
+  /* 100 - ten copies of the rod hop into a row, close up side to side, and become the hundred */
+  const x0=X100-spreadW/2;
+  tens.forEach((r,j)=>{const t=5.3+j*.15;tl.to(r,{opacity:1,duration:.1},t);hop(r,t,x0+j*stepS,B-RH,B-RH-60,.5,.35);});
+  tl.set(feet.h,{x:x0-spreadW*.08+4,y:B+2-fh(spreadW*1.16)/2,width:spreadW*1.16,height:fh(spreadW*1.16)},5.8)
+    .fromTo(feet.h,{opacity:0,scaleX:.1},{opacity:1,scaleX:1,duration:1.35,ease:"none",immediateRender:false},5.8);
+  tens.forEach((r,j)=>tl.to(r,{x:X100-FW/2+j*joinS,duration:.5,ease:"power2.inOut"},7.35));
+  tl.to(feet.h,{x:X100-FW*.58+4,width:FW*1.16,duration:.5,ease:"power2.inOut"},7.35)
+    .to(tens,{opacity:0,duration:.15},7.95)
+    .fromTo(hundred,{opacity:0,scale:.85},{opacity:1,scale:1,duration:.5,ease:"back.out(1.7)",immediateRender:false},7.95)
+    .to(girl,{rotation:2,scale:1.02,duration:.4,yoyo:true,repeat:1,ease:"sine.inOut"},8.05)
+    .to(boy,{rotation:-2,scale:1.02,duration:.4,yoyo:true,repeat:1,ease:"sine.inOut"},8.15);
+  burst(X100,B-RH/2,7.95,1.2);
+  /* the three side by side: each hops in turn - one, ten, hundred - and then they stay (no fade, no loop) */
+  beat(one,8.9);beat(ten,9.4);beat(hundred,9.9);
+  let restart=true;
+  document.addEventListener("sg-greeting-start",()=>{if(tl.progress()<1)restart=true;});   /* once built, it stays built */
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)tl.pause();});
   const tick=()=>{
-    if(!scene.isConnected)return;
-    if(active()&&!reduced()){
-      if(document.getElementById("bootLoader")){epoch=performance.now();}
-      else if(narrating){
-        const a=currentAudio,spoken=a&&srcOf(a)===(CARD.assets.audio||{}).vo_landing&&!a.paused;
-        const t=spoken?a.currentTime:(performance.now()-epoch)/1000,b=hero.beats||{};
-        HTO.KINDS.forEach(k=>{if(t>=(b[k]||3.8)&&!seen.has(k)){seen.add(k);form(k);}});
-        if(t>Math.max(10,(b.end||9.13)+.7)){narrating=false;nextAt=performance.now()+3200;}
-      }else if(performance.now()>=nextAt){
-        form("h");queued=[setTimeout(()=>form("t"),450),setTimeout(()=>form("o"),950)];nextAt=performance.now()+8500;
-      }
-    }
+    if(!scene.isConnected){tl.kill();return;}
+    const active=document.body.classList.contains("is-start")&&!gate.classList.contains("hidden")&&!document.getElementById("bootLoader");
+    if(scene._reviewHold||!active||document.hidden||(typeof GamePause!=="undefined"&&GamePause.paused))tl.pause();
+    else if(matchMedia("(prefers-reduced-motion:reduce)").matches){tl.pause().seek(tl.duration());restart=false;built();}
+    else {if(restart){tl.restart();restart=false;}else tl.play();}
+    const t=tl.time();scene.dataset.phase=t<2.1?"seed":t<4.3?"units-stack":t<5.3?"ten":t<7.35?"tens-row":t<7.95?"join":t<8.9?"hundred":tl.progress()<1?"recap":"done";
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

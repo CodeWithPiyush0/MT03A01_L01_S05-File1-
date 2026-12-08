@@ -1,0 +1,156 @@
+{
+  "generator": "built-in image_gen",
+  "brief": "CODEX_ASSETS.md Round 2",
+  "date": "2026-12-08",
+  "notes": [
+    "PNG sources only; no game integration or WebP conversion.",
+    "Talk variants are composited into the original closed-beak base using a beak-only mask to preserve all other pixels.",
+    "Box layer registration: back y180..700, front y600..860, lid y165..640; ribbon clears label x820..1260 y645..815."
+  ],
+  "assets": [
+    {
+      "file": "sw_stand.png",
+      "width": 800,
+      "height": 1000,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-8d817f70-c505-42c5-8add-5dd34c520e13.png",
+      "prompt": "Use case: identity-preserve character game sprite. Use reference1 as PRIMARY exact Swiftie identity and art style; reference2 face closeup only. Same round white BABY BIRD, blue-grey clean outlines, small feather tuft, big blue eyes with white shines, pink cheeks, orange beak, yellow ZIP HOODIE with smiley badge, brown satchel and diagonal strap, blue shorts, white glove hands, orange feet. Match flat 2D cartoon, NOT glossy3D, no redesign. Body proportions consistent with reference1, full body about760px tall. 800x1000 transparent canvas, body centered x400, standing feet baseline y975 (top feather abouty215). Faces viewer turned slightly to HIS LEFT / viewer RIGHT toward machine. Transparent PNG no scene no text no shadow backdrop. Soft light top-left. Never crop except requested peek. Standing, both arms relaxed at sides, friendly smile, BEAK CLOSED."
+    },
+    {
+      "file": "sw_wave.png",
+      "width": 800,
+      "height": 1000,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-a10ac5a3-e5db-4b8a-a3b3-5f0bfe69feba.png",
+      "prompt": "Use case: identity-preserve character game sprite. Use reference1 as PRIMARY exact Swiftie identity and art style; reference2 face closeup only. Same round white BABY BIRD, blue-grey clean outlines, small feather tuft, big blue eyes with white shines, pink cheeks, orange beak, yellow ZIP HOODIE with smiley badge, brown satchel and diagonal strap, blue shorts, white glove hands, orange feet. Match flat 2D cartoon, NOT glossy3D, no redesign. Body proportions consistent with reference1, full body about760px tall. 800x1000 transparent canvas, body centered x400, standing feet baseline y975 (top feather abouty215). Faces viewer turned slightly to HIS LEFT / viewer RIGHT toward machine. Transparent PNG no scene no text no shadow backdrop. Soft light top-left. Never crop except requested peek. Standing with his right hand (viewer LEFT) raised high waving, other arm relaxed, happy eyes, BEAK CLOSED."
+    },
+    {
+      "file": "sw_peek.png",
+      "width": 800,
+      "height": 1000,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-6b43cfd6-c1cc-451b-b6c4-e27d8bbcb1c9.png",
+      "prompt": "Use case: identity-preserve character game sprite. Use reference1 as PRIMARY exact Swiftie identity and art style; reference2 face closeup only. Same round white BABY BIRD, blue-grey clean outlines, small feather tuft, big blue eyes with white shines, pink cheeks, orange beak, yellow ZIP HOODIE with smiley badge, brown satchel and diagonal strap, blue shorts, white glove hands, orange feet. Match flat 2D cartoon, NOT glossy3D, no redesign. Body proportions consistent with reference1, full body about760px tall. 800x1000 transparent canvas, body centered x400, standing feet baseline y975 (top feather abouty215). Faces viewer turned slightly to HIS LEFT / viewer RIGHT toward machine. Transparent PNG no scene no text no shadow backdrop. Soft light top-left. Never crop except requested peek. Peeking into canvas from LEFT EDGE. Only head, one shoulder and one hand visible, leaning inward clockwise about20 degrees, curious happy eyes, BEAK CLOSED. Body continues beyond left canvas edge deliberately, intentional left-edge crop, all other visible parts fully inside."
+    },
+    {
+      "file": "sw_walk1.png",
+      "width": 800,
+      "height": 1000,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-d8533ed6-1ab4-4967-bec9-56e9bc352468.png",
+      "prompt": "Use case: identity-preserve character game sprite. Use reference1 as PRIMARY exact Swiftie identity and art style; reference2 face closeup only. Same round white BABY BIRD, blue-grey clean outlines, small feather tuft, big blue eyes with white shines, pink cheeks, orange beak, yellow ZIP HOODIE with smiley badge, brown satchel and diagonal strap, blue shorts, white glove hands, orange feet. Match flat 2D cartoon, NOT glossy3D, no redesign. Body proportions consistent with reference1, full body about760px tall. 800x1000 transparent canvas, body centered x400, standing feet baseline y975 (top feather abouty215). Faces viewer turned slightly to HIS LEFT / viewer RIGHT toward machine. Transparent PNG no scene no text no shadow backdrop. Soft light top-left. Never crop except requested peek. Walk cycle frame1: cheerful step toward viewer RIGHT, LEFT FOOT FORWARD (forward to right), right foot back, arms naturally opposed, satchel slightly swinging. BEAK CLOSED. Full body."
+    },
+    {
+      "file": "sw_walk2.png",
+      "width": 800,
+      "height": 1000,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-85961337-8dee-4f78-bc2b-ff48cde2cf57.png",
+      "prompt": "Use case: identity-preserve character game sprite. Use reference1 as PRIMARY exact Swiftie identity and art style; reference2 face closeup only. Same round white BABY BIRD, blue-grey clean outlines, small feather tuft, big blue eyes with white shines, pink cheeks, orange beak, yellow ZIP HOODIE with smiley badge, brown satchel and diagonal strap, blue shorts, white glove hands, orange feet. Match flat 2D cartoon, NOT glossy3D, no redesign. Body proportions consistent with reference1, full body about760px tall. 800x1000 transparent canvas, body centered x400, standing feet baseline y975 (top feather abouty215). Faces viewer turned slightly to HIS LEFT / viewer RIGHT toward machine. Transparent PNG no scene no text no shadow backdrop. Soft light top-left. Never crop except requested peek. REFERENCE is the approved FIRST WALK FRAME, use EXACT SAME CHARACTER drawing, proportions, head, outfit, and canvas registration. Produce the next single animation frame. Walk cycle frame2: passing pose toward viewer RIGHT, legs pass beneath body, rear leg bending forward, body a little higher, arms naturally opposed, satchel swings subtly. BEAK CLOSED. Full body. Head scale identical, body centered x400, baseline975. This is a walking cycle to the right, not four copies of the same stride. Preserve head and torso as much as possible while adjusting only arms,legs and tiny satchel swing."
+    },
+    {
+      "file": "sw_walk3.png",
+      "width": 800,
+      "height": 1000,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-baeee314-b577-44ba-9b8f-39e9b7f229a8.png",
+      "revision_prompt": "Use case: identity-preserve character game sprite. Use reference1 as PRIMARY exact Swiftie identity and art style; reference2 face closeup only. Same round white BABY BIRD, blue-grey clean outlines, small feather tuft, big blue eyes with white shines, pink cheeks, orange beak, yellow ZIP HOODIE with smiley badge, brown satchel and diagonal strap, blue shorts, white glove hands, orange feet. Match flat 2D cartoon, NOT glossy3D, no redesign. Body proportions consistent with reference1, full body about760px tall. 800x1000 transparent canvas, body centered x400, standing feet baseline y975 (top feather abouty215). Faces viewer turned slightly to HIS LEFT / viewer RIGHT toward machine. Transparent PNG no scene no text no shadow backdrop. Soft light top-left. Never crop except requested peek. Edit target is WALK FRAME1. Generate OPPOSITE HALF of same walk cycle. IMPORTANT: do NOT repeat arm and leg positions of reference! The hand on VIEWER RIGHT currently in front as a raised fist must now swing DOWN AND BACK toward the LEFT, partly beside/behind satchel. The other hand on VIEWER LEFT swings FORWARD across torso toward the RIGHT. Swap the leading leg: near leg under viewer-right side of shorts moves BACKWARD toward LEFT, far leg under viewer-left side extends FORWARD toward RIGHT. Contact stride pose, legs well separated, opposite foot leading to reference. Preserve exact SAME head, face, proportions, outfit design and scale as reference. Moving RIGHT, not left. Beak closed. Transparent800x1000 canvas. Feet baseline975, centered400. One full body frame only.",
+      "prompt": "Use case: identity-preserve character game sprite. Use reference1 as PRIMARY exact Swiftie identity and art style; reference2 face closeup only. Same round white BABY BIRD, blue-grey clean outlines, small feather tuft, big blue eyes with white shines, pink cheeks, orange beak, yellow ZIP HOODIE with smiley badge, brown satchel and diagonal strap, blue shorts, white glove hands, orange feet. Match flat 2D cartoon, NOT glossy3D, no redesign. Body proportions consistent with reference1, full body about760px tall. 800x1000 transparent canvas, body centered x400, standing feet baseline y975 (top feather abouty215). Faces viewer turned slightly to HIS LEFT / viewer RIGHT toward machine. Transparent PNG no scene no text no shadow backdrop. Soft light top-left. Never crop except requested peek. REFERENCE is the approved FIRST WALK FRAME, use EXACT SAME CHARACTER drawing, proportions, head, outfit, and canvas registration. Produce the next single animation frame. Walk cycle frame3: cheerful step toward viewer RIGHT, RIGHT FOOT FORWARD (forward to right), left foot back, arms opposed, satchel slightly swinging opposite frame1. BEAK CLOSED. Full body. Head scale identical, body centered x400, baseline975. This is a walking cycle to the right, not four copies of the same stride. Preserve head and torso as much as possible while adjusting only arms,legs and tiny satchel swing."
+    },
+    {
+      "file": "sw_walk4.png",
+      "width": 800,
+      "height": 1000,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-a8a661e0-f12c-4bfb-b873-c989ab378bb3.png",
+      "revision_prompt": "Use case: identity-preserve character game sprite. Use reference1 as PRIMARY exact Swiftie identity and art style; reference2 face closeup only. Same round white BABY BIRD, blue-grey clean outlines, small feather tuft, big blue eyes with white shines, pink cheeks, orange beak, yellow ZIP HOODIE with smiley badge, brown satchel and diagonal strap, blue shorts, white glove hands, orange feet. Match flat 2D cartoon, NOT glossy3D, no redesign. Body proportions consistent with reference1, full body about760px tall. 800x1000 transparent canvas, body centered x400, standing feet baseline y975 (top feather abouty215). Faces viewer turned slightly to HIS LEFT / viewer RIGHT toward machine. Transparent PNG no scene no text no shadow backdrop. Soft light top-left. Never crop except requested peek. Edit target is WALK FRAME1. Generate OPPOSITE HALF of same walk cycle. IMPORTANT: do NOT repeat arm and leg positions of reference! The hand on VIEWER RIGHT currently in front as a raised fist must now swing DOWN AND BACK toward the LEFT, partly beside/behind satchel. The other hand on VIEWER LEFT swings FORWARD across torso toward the RIGHT. Swap the leading leg: near leg under viewer-right side of shorts moves BACKWARD toward LEFT, far leg under viewer-left side extends FORWARD toward RIGHT. Opposite passing pose, far foot planted, NEAR KNEE lifted forward, near toe off ground. Body a few pixels higher. Preserve exact SAME head, face, proportions, outfit design and scale as reference. Moving RIGHT, not left. Beak closed. Transparent800x1000 canvas. Feet baseline975, centered400. One full body frame only.",
+      "prompt": "Use case: identity-preserve character game sprite. Use reference1 as PRIMARY exact Swiftie identity and art style; reference2 face closeup only. Same round white BABY BIRD, blue-grey clean outlines, small feather tuft, big blue eyes with white shines, pink cheeks, orange beak, yellow ZIP HOODIE with smiley badge, brown satchel and diagonal strap, blue shorts, white glove hands, orange feet. Match flat 2D cartoon, NOT glossy3D, no redesign. Body proportions consistent with reference1, full body about760px tall. 800x1000 transparent canvas, body centered x400, standing feet baseline y975 (top feather abouty215). Faces viewer turned slightly to HIS LEFT / viewer RIGHT toward machine. Transparent PNG no scene no text no shadow backdrop. Soft light top-left. Never crop except requested peek. REFERENCE is the approved FIRST WALK FRAME, use EXACT SAME CHARACTER drawing, proportions, head, outfit, and canvas registration. Produce the next single animation frame. Walk cycle frame4: opposite passing pose toward viewer RIGHT, legs pass beneath body, other rear leg bending forward compared to frame2, body a little higher, arms naturally opposed, satchel swings subtly. BEAK CLOSED. Full body. Head scale identical, body centered x400, baseline975. This is a walking cycle to the right, not four copies of the same stride. Preserve head and torso as much as possible while adjusting only arms,legs and tiny satchel swing."
+    },
+    {
+      "file": "sw_cheer.png",
+      "width": 800,
+      "height": 1000,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-48dae6ff-e393-4441-b721-8b3b629df1bd.png",
+      "prompt": "Use case: identity-preserve character game sprite. Use reference1 as PRIMARY exact Swiftie identity and art style; reference2 face closeup only. Same round white BABY BIRD, blue-grey clean outlines, small feather tuft, big blue eyes with white shines, pink cheeks, orange beak, yellow ZIP HOODIE with smiley badge, brown satchel and diagonal strap, blue shorts, white glove hands, orange feet. Match flat 2D cartoon, NOT glossy3D, no redesign. Body proportions consistent with reference1, full body about760px tall. 800x1000 transparent canvas, body centered x400, standing feet baseline y975 (top feather abouty215). Faces viewer turned slightly to HIS LEFT / viewer RIGHT toward machine. Transparent PNG no scene no text no shadow backdrop. Soft light top-left. Never crop except requested peek. Celebrating jump, BOTH ARMS UP, beak WIDE OPEN in big joyous smile, eyes HAPPY CURVED closed crescents. Feet lifted about60px above baseline y975, feet bottoms y915. Full body."
+    },
+    {
+      "file": "box2_back.png",
+      "width": 2080,
+      "height": 900,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-b608c808-0069-4770-abef-d628b4e152ab.png",
+      "prompt": "Use case: stylized-concept. Production standalone transparent PNG layer,2080x900 canvas. Reference image is style and palette ONLY, change perspective to25degrees above and REMOVE front facade entirely. Open Indian mithai gift box BACK LAYER ONLY, seen front and25 degrees above. Show back wall, side wall INSIDE faces, cream #FFF3DC floor going back in perspective, and TWO gold dividers forming empty compartments width proportions30% /48% /22% left to right. The FRONT WALL IS COMPLETELY ABSENT, floor open at viewer-facing edge y620. Frame geometry: back wall top near y180, back inner floor at y300, floor front edge y690, footprint x40..2040. Side walls extend toward front y690, no front facade. Empty cavities, NO sweets, NO words, NO nameplate, NO lid. Glossy pink #F27BA8/#E0506A outside with white polka dots, gold #FFD04A/#F2A81B edges, soft top-left light. Transparent outside. This is one game layer, not a complete box."
+    },
+    {
+      "file": "box2_front.png",
+      "width": 2080,
+      "height": 900,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-ccffabb7-092d-4c45-931c-5542e17d56e6.png",
+      "prompt": "Use case: stylized-concept production layered game art. Reference is STYLE and PERSPECTIVE and COLOR matching only. DO NOT reproduce complete box or back layer. Create ONLY THE NAMED SEPARATE LAYER, true transparent PNG canvas2080x900. Keep registration strictly as specified, no autozoom to fill canvas. FRONT WALL LAYER ONLY for mithai box, front and25 degrees above, same2080x900 registration canvas. Paint ONLY a low pink white-polka-dot front wall spanning x40..2040 with upper gold rim at y600 and bottom edge y860. Wall260 pixels tall. Two small gold divider FRONT ENDS at30% and78% of box width. Centered plain WHITE rounded BLANK label440x170 at x820..1260 y645..815. Absolutely NOTHING above y590, entire upper canvas transparent, no floor, no back or side walls, no lid, no ribbon, no text. Gold edge, glossy candy pink, soft top-left light. All other pixels transparent."
+    },
+    {
+      "file": "box2_lid.png",
+      "width": 2080,
+      "height": 900,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-cf040af3-3b5d-4de9-acee-5e4bd8b1d656.png",
+      "prompt": "Use case: stylized-concept production layered game art. Reference is STYLE and PERSPECTIVE and COLOR matching only. DO NOT reproduce complete box or back layer. Create ONLY THE NAMED SEPARATE LAYER, true transparent PNG canvas2080x900. Keep registration strictly as specified, no autozoom to fill canvas. CLOSED LID ONLY for mithai box, front and25degrees above. Pink lid with white polka dots and gold trim, shallow trapezoid in perspective covering opening: back edge from x150 y170 to1930 y170, front edge x20 y620 to2060 y620. Slight thickness at front. Lid overhangs box slightly. Entire rest canvas transparent, especially below y645. NO front facade, NO box walls, NO floor, NO ribbon, NO label, NO text. Glossy style and top-left lighting consistent with pink mithai box."
+    },
+    {
+      "file": "box2_ribbon.png",
+      "width": 2080,
+      "height": 900,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-08d41863-de15-4299-aae3-f527c28f35ee.png",
+      "prompt": "Use case: stylized-concept production layered game art. Reference is STYLE and PERSPECTIVE and COLOR matching only. DO NOT reproduce complete box or back layer. Create ONLY THE NAMED SEPARATE LAYER, true transparent PNG canvas2080x900. Keep registration strictly as specified, no autozoom to fill canvas. RIBBON AND BOW ONLY for closed mithai box, front and25degrees above. Box implied geometry back lid y180, front lid y620, front facade to y860; no box visible, transparent behind. Gold satin vertical band placed LEFT OF blank label, around x620, runs across lid from back y180 towardfront y620 then down front facade to y860. One gold horizontal band round sides, near front lid edge y550. Big gold bow on lid centered near x620 y350. Leave central front label zone x820..1260 y645..815 FULLY TRANSPARENT so number stays visible. No pink box, no text, no scene. Only ribbon and bow, everything else transparent."
+    },
+    {
+      "file": "sweet2_10.png",
+      "width": 140,
+      "height": 560,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-94a9aba8-1369-4c53-965b-94e05ac3afd9.png",
+      "prompt": "Production transparent game sprite. A very tall clear cellophane candy tube containing EXACTLY TEN orange-white swirl candies matching reference single candy. Show one perfectly countable vertical column: FIVE complete separated candy circles in upper half, a small EMPTY GAP with a THIN green10 label band around it at the middle, then FIVE complete separated candy circles in lower half. Total10 circular centers MUST BE VISIBLE, none behind band. Count visual centers: upper1,2,3,4,5 lower6,7,8,9,10. Do not print counting numerals, only white10 on green band. Candies smaller to fit ten full circles plus label gap, circles all same size. Gold twisted ties at ends, clear wrapper, soft glossy cartoon, no other objects no text except10, genuine alpha transparent background. Isolated upright full object, no cropping. Final140x560; tall thin roll centered on canvas. The GREEN BAND surrounds EMPTY GAP, not a candy."
+    },
+    {
+      "file": "sweet2_100.png",
+      "width": 300,
+      "height": 300,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-faeac03f-9e1f-433e-9570-140bb07da51c.png",
+      "revision_prompt": "Use case precise-object-edit. Input1 crate is edit target; input2 is CORRECT TEN CANDY ROLL. Keep sturdy blue crate, gold top, white100 label, transparent outside and EXACTLY TEN ROLLS side by side. Replace contents of EACH roll to match input2: exactly10 orange-white swirl candies, FIVE ABOVE green10 band and FIVE BELOW green10 band. There are currently only9 visible in each roll of input1. Add the missing bottom-half candy to every roll by reducing individual circles slightly, so every column shows five clearly visible above band and five below band, total100 candy circles in10columns10rows. Absolutely preserve ten vertical roll columns, no extra columns. Blank transparent background. Same glossy game style, full crate visible. Final300x300.",
+      "prompt": "Use case: stylized-concept game sprite. Reference1 exact SINGLE SWEET design, reference2 ROLL PACKAGING style. Small sturdy royalblue #1E56B8 crate FRONT VIEW. Clear front window reveals EXACTLY TEN NARROW UPRIGHT ROLLS standing SIDE BY SIDE in ONE horizontal row. Each roll is a stack of orange-white swirl candies in clear cellophane with tiny green middle band, same sweet family reference, 10rolls=100singles. Gold top edge, small white top label exact '100'. No loose candies, no green sweets, no extra rolls. Glossy cute rounded crate, soft top-left light, whole object visible, transparent background. Final300x300. Exactly TEN upright transparent rolls, individually countable: FIVE on LEFT of center and FIVE on RIGHT of center, no second row, no extra or hidden rolls. Each narrow roll should visibly contain orange-white candy discs. Green bands and gold ties. No scene, no shadow backdrop. Transparent alpha PNG."
+    },
+    {
+      "file": "sf_gate.png",
+      "width": 200,
+      "height": 360,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-36e6935d-14e5-4999-b88e-63ebc257584d.png",
+      "prompt": "Use case: stylized-concept. Isolated production game sprite with true transparent PNG background, no scene. Soft glossy cartoon and top-left lighting, match reference MATERIALS AND PALETTE ONLY, don't reproduce whole reference scene. Canvas200x360. One standalone SIDE MACHINE GATE HOOD sprite, an upright rounded arch in mint #56C589, thick sunny gold rim, short gold sill. Slight extrusion depth on LEFT to suggest side hood, front opening about144x290 FULLY TRANSPARENT true alpha, no dark fill, no curtain strips (game overlays them). Same soft glossy rounded3D style as reference machine. NO machine, NO face, NO candy, NO conveyor, NO other objects. Whole gate visible on transparent background,200x360."
+    },
+    {
+      "file": "sw_stand_talk1.png",
+      "width": 800,
+      "height": 1000,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-57b1bb17-6914-419b-969c-dca3bc29d068.png",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Edit target is supplied sw_stand.png. KEEP EXACT800x1000 transparent canvas and ALL pixels, pose, character, eyes, clothing, hands, feet, outlines and registration unchanged. Change ONLY orange beak in region x395..515 y410..520. Beak HALF OPEN, small dark mouth cavity with subtle tongue. The upper beak and nostrils stay in place, lower beak opens downward, within that small face region. Do not move face or eyes, no white rectangular patch, preserve feather background immediately around beak. Flat2D same Swiftie style. Output whole otherwise identical sprite with transparent background. No other changes.",
+      "beakEdit": true,
+      "base": "sw_stand.png"
+    },
+    {
+      "file": "sw_stand_talk2.png",
+      "width": 800,
+      "height": 1000,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-679b7769-ed4d-406b-8cb3-b4e355db7fa1.png",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Edit target is supplied sw_stand.png. KEEP EXACT800x1000 transparent canvas and ALL pixels, pose, character, eyes, clothing, hands, feet, outlines and registration unchanged. Change ONLY orange beak in region x395..515 y410..520. Beak WIDE OPEN talking, happy dark mouth cavity with pink tongue. The upper beak and nostrils stay in place, lower beak opens downward, within that small face region. Do not move face or eyes, no white rectangular patch, preserve feather background immediately around beak. Flat2D same Swiftie style. Output whole otherwise identical sprite with transparent background. No other changes.",
+      "beakEdit": true,
+      "base": "sw_stand.png"
+    },
+    {
+      "file": "sw_wave_talk1.png",
+      "width": 800,
+      "height": 1000,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-4328afc5-f329-4993-9a4f-223b2f424965.png",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Edit target sw_wave.png. Keep EXACT800x1000 transparent canvas and EVERY PIXEL identical except beak. Same raised hand, eyes, body, hoodie, satchel, feet, colors, pose and framing. Edit ONLY beak at approx x408..525 y414..518: HALF OPEN talking beak, small dark cavity and subtle tongue. Upper nostrils fixed. Lower beak opens downward. Flat2D style identical. Output whole same sprite, no other changes.",
+      "beakEdit": true,
+      "base": "sw_wave.png"
+    },
+    {
+      "file": "sw_wave_talk2.png",
+      "width": 800,
+      "height": 1000,
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-a616da56-e97d-4639-af56-558316a29fcd.png",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Edit target sw_wave.png. Keep EXACT800x1000 transparent canvas and EVERY PIXEL identical except beak. Same raised hand, eyes, body, hoodie, satchel, feet, colors, pose and framing. Edit ONLY beak at approx x408..525 y414..518: WIDE OPEN cheerful talking beak, dark cavity and pink tongue. Upper nostrils fixed. Lower beak opens downward. Flat2D style identical. Output whole same sprite, no other changes.",
+      "beakEdit": true,
+      "base": "sw_wave.png"
+    }
+  ]
+}

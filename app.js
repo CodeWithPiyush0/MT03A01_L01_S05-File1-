@@ -212,7 +212,7 @@ const XAPI = window.XAPI = (function(){
 })();
 /* signal -> verb, for the three that already have a 1:1 signal */
 const XAPI_MAP = { slide_entered:"screen_viewed", hint_shown:"hint_used", audio_replay:"audio_replayed" };
-const XAPI_ANSWERABLE = ["PV_SUB","MENTAL_SUB","PV_ADD","MENTAL_ADD","ADD_GAME","HTO_MAT","HTO_PICK","HTO_ORDERS"];   /* slide types that send question_started */
+const XAPI_ANSWERABLE = ["PV_SUB","MENTAL_SUB","PV_ADD","MENTAL_ADD","ADD_GAME","HTO_MAT","HTO_PICK","HTO_ORDERS","HTO_SWEETS"];   /* slide types that send question_started */
 
 /* [QA 01] The game's internal bus is GameBus (window.GameBus). The global SwiftPAL name belongs to
    the platform bridge (swiftpal-bridge.js, loaded first), which XAPI.send() hands each statement to.
@@ -4826,6 +4826,8 @@ const ASSET_SIZES = {
   "assets/celebration/cel_idle.webp": 651146,
   "assets/celebration/cel_shabaash.webp": 684852,
   "assets/celebration/cel_talk.webp": 650742,
+  "assets/cover_number_workshop.webp": 76558,
+  "assets/cover_number_workshop_2d.webp": 79410,
   "assets/end_screen.webp": 33634,
   "assets/fonts/baloo2-600.woff2": 87020,
   "assets/fonts/baloo2-700.woff2": 86108,
@@ -4834,11 +4836,19 @@ const ASSET_SIZES = {
   "assets/game-build-unit-gold.svg": 795,
   "assets/game-build-unit-green.svg": 795,
   "assets/game/banner.svg": 5360,
+  "assets/game/belt_front.webp": 38968,
+  "assets/game/belt_leg.webp": 1580,
   "assets/game/belt_moving.webp": 189572,
+  "assets/game/belt_roller.webp": 2176,
+  "assets/game/belt_slat.webp": 1980,
   "assets/game/belt_top.webp": 97012,
   "assets/game/bg_front.webp": 24262,
   "assets/game/bg_top.webp": 13636,
   "assets/game/bin.webp": 45164,
+  "assets/game/box2_back.webp": 73440,
+  "assets/game/box2_front.webp": 47516,
+  "assets/game/box2_lid.webp": 83380,
+  "assets/game/box2_ribbon.webp": 119366,
   "assets/game/bubble.webp": 64450,
   "assets/game/candy_h.webp": 7724,
   "assets/game/candy_o.webp": 7056,
@@ -4849,8 +4859,36 @@ const ASSET_SIZES = {
   "assets/game/chef_confused.webp": 117710,
   "assets/game/chef_idle.webp": 97382,
   "assets/game/chef_talking.webp": 117400,
+  "assets/game/factory-speech-cues.js": 4696,
+  "assets/game/gift_icon.webp": 4038,
+  "assets/game/machine-tunnels-mask.svg": 418,
   "assets/game/machine_front.webp": 60218,
+  "assets/game/machine_full.webp": 64924,
   "assets/game/machine_top.webp": 55586,
+  "assets/game/order_ticket.webp": 23954,
+  "assets/game/sf_gate.webp": 10526,
+  "assets/game/sf_machine.webp": 102902,
+  "assets/game/sf_machine_inside.webp": 10158,
+  "assets/game/sw_cheer.webp": 50812,
+  "assets/game/sw_front.webp": 271336,
+  "assets/game/sw_front_talk1.webp": 272894,
+  "assets/game/sw_front_talk2.webp": 274636,
+  "assets/game/sw_peek.webp": 27158,
+  "assets/game/sw_stand.webp": 45278,
+  "assets/game/sw_stand_talk1.webp": 45470,
+  "assets/game/sw_stand_talk2.webp": 45858,
+  "assets/game/sw_walk1.webp": 47442,
+  "assets/game/sw_walk2.webp": 45012,
+  "assets/game/sw_walk3.webp": 47126,
+  "assets/game/sw_walk4.webp": 46122,
+  "assets/game/sw_wave.webp": 46572,
+  "assets/game/sw_wave_talk1.webp": 47054,
+  "assets/game/sw_wave_talk2.webp": 47256,
+  "assets/game/sweet2_10.webp": 23162,
+  "assets/game/sweet2_100.webp": 22470,
+  "assets/game/sweet_1.webp": 4616,
+  "assets/game/sweet_tray_10.webp": 27034,
+  "assets/game/swirl.webp": 68310,
   "assets/game/tray.webp": 13366,
   "assets/gif/loader.webp": 137428,
   "assets/gif/new_landing_swiftee_anim.webp": 641710,
@@ -4859,6 +4897,7 @@ const ASSET_SIZES = {
   "assets/gif/sw_head_hint_anim.webp": 316076,
   "assets/gif/sw_head_tryagain_anim.webp": 313414,
   "assets/gif/sw_lg_celebrating_anim.webp": 681982,
+  "assets/lib/gsap.min.js": 72214,
   "assets/mascot.webp": 8006,
   "assets/nudge_fx_ring_inner.svg": 786,
   "assets/nudge_fx_ring_outer.svg": 769,
@@ -4968,6 +5007,18 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_gm_ok4_late.ogg": 12248,
   "assets/voiceover/vo_gm_w1.ogg": 24161,
   "assets/voiceover/vo_gm_w3.ogg": 13843,
+  "assets/voiceover/vo_gs_ask.ogg": 20196,
+  "assets/voiceover/vo_gs_demo.ogg": 43979,
+  "assets/voiceover/vo_gs_demo2.ogg": 23618,
+  "assets/voiceover/vo_gs_end.ogg": 26315,
+  "assets/voiceover/vo_gs_hi.ogg": 25751,
+  "assets/voiceover/vo_gs_intro1.ogg": 20896,
+  "assets/voiceover/vo_gs_intro2.ogg": 33521,
+  "assets/voiceover/vo_gs_intro3.ogg": 24597,
+  "assets/voiceover/vo_gs_next.ogg": 19194,
+  "assets/voiceover/vo_gs_ok.ogg": 15174,
+  "assets/voiceover/vo_gs_ok_late.ogg": 10128,
+  "assets/voiceover/vo_gs_w1.ogg": 26418,
   "assets/voiceover/vo_landing.ogg": 37450,
   "assets/voiceover/vo_look.ogg": 6720,
   "assets/voiceover/vo_look_htu.ogg": 17205,
@@ -5102,10 +5153,16 @@ const Assets = (function(){
     if(s.type === "CELEBRATION"){ img("end_screen"); out.push(art("sw_lg_celebrating_anim.webp")); out.push(vo("sfx_celebrate")); }
     if(s.phase === "tutorial" && s.type !== "CELEBRATION") img("start_mascot");      // the tutorial card's Swiftie
     if(/^HTO_/.test(s.type)) img("pv_flat_r");                                        // the hundreds (build 4: the softer-edged flat)
+    if(s.type === "HTO_SWEETS"){                                                       // (build 6) the sweet factory: wall, belt, machine, sweets, Swiftie
+      ["bg_front", "swirl", "bubble", "sf_machine", "sf_machine_inside", "belt_slat", "belt_roller", "belt_leg", "sweet2_100", "sweet2_10", "sweet_1",
+       "box2_back", "box2_front", "box2_lid", "box2_ribbon", "gift_icon", "order_ticket",
+       "sw_front", "sw_front_talk1", "sw_front_talk2", "sw_stand", "sw_stand_talk1", "sw_stand_talk2", "sw_wave", "sw_wave_talk1", "sw_wave_talk2", "sw_peek", "sw_walk1", "sw_walk2", "sw_walk3", "sw_walk4", "sw_cheer", "sweet_tray_10"]
+        .forEach(f => out.push("assets/game/" + f + "." + IMG_EXT));
+      out.push("assets/nudge_hand_new.svg"); }
     if(s.type === "HTO_ORDERS"){                                                       // (build 4) the game's own art: Swiftie, his heads, the candies
       ["bg_front", "machine_front", "bubble", "bg_top", "belt_top", "belt_moving", "machine_top", "candy_h", "candy_t", "candy_o", "candy_tray"].forEach(f => out.push("assets/game/" + f + "." + IMG_EXT));
       ["sw_head_talking", "sw_head_tryagain", "sw_head_celebrate", "sw_head_hint"].forEach(img);
-      out.push(art("new_landing_swiftee_anim.webp"), art("sw_lg_celebrating_anim.webp")); }
+      out.push(art("new_landing_swiftee_anim.webp"), art("sw_lg_celebrating_anim.webp"), art("peeking_talk_up.webp"), "assets/nudge_hand_new.svg"); }
     return out;
   }
   const PEEK = art("peeking_talk_up.webp");
@@ -5114,7 +5171,7 @@ const Assets = (function(){
   function init(){
     if(items.size) return;
     /* CRIT: the landing - what the boot loader waits for */
-    ["startnew_bg_plain.webp", "start_card.webp", "bg_landing_game.webp", "pv_rod11.webp", "pv_cube4.webp", "pv_cube10.webp", "pv_flat_r.webp",
+    ["cover_number_workshop_2d.webp", "startnew_bg_plain.webp", "start_card.webp", "bg_landing_game.webp", "pv_rod11.webp", "pv_cube4.webp", "pv_cube10.webp", "pv_flat_r.webp",
      "btn-play-round-waiting.svg", "btn-play-round.svg", "bgdeco_star.svg", "bgdeco_star_o.svg", "bgdeco_spark.svg",
      ...((CARD.landing_hero && CARD.landing_hero.people) || []).map(w => (pvChar(w, true) || pvChar(w)).slice(7)),
      ...PVLanding.files(CARD.landing_hero)].forEach(f => add("assets/" + f, CRIT));
@@ -6280,7 +6337,16 @@ function buildDevNav(){
       .forEach(([p, t])=>group.appendChild(new Option(t,"game:"+(k+1)+"."+p))));sel.insertBefore(group,afterGame);});
     const end=document.createElement("optgroup");end.label="खेल · समापन";end.appendChild(new Option("अंतिम स्क्रीन","game:final"));sel.insertBefore(end,afterGame);
   }
-  sel.onchange = ()=>{const value=sel.value;if(value.startsWith("game:")){
+  /* the sweet factory game (HTO_SWEETS, build 8): a part per level, to test each one straight away (window.SF_JUMP) */
+  const si = CARD.slides.findIndex(s => s.type === "HTO_SWEETS");
+  if(si >= 0){ const g = document.createElement("optgroup"); g.label = "मिठाई फ़ैक्टरी · लेवल";
+    g.appendChild(new Option("परिचय (intro)", "sf:intro"));
+    ((CARD.slides[si].data || {}).rounds || []).forEach((r, k)=> g.appendChild(new Option("लेवल " + (k + 1) + " · " + r.n, "sf:" + (k + 1))));
+    g.appendChild(new Option("अंतिम स्क्रीन (end)", "sf:end"));
+    sel.insertBefore(g, sel.querySelector(':scope > option[value="' + (si + 1) + '"]')); }
+  sel.onchange = ()=>{const value=sel.value;if(value.startsWith("sf:")){
+    const p=value.slice(3);window.SF_JUMP=p==="intro"?{intro:true}:p==="end"?{end:true}:{lvl:+p};go(si);return;}
+    if(value.startsWith("game:")){
     const [a,p]=value.slice(5).split(".");window.PV_GAME_JUMP=a==="final"?{part:"final"}:{i:+a,part:p};go(gi);
   }else go(parseInt(value,10));};
   const mute = mk("", "mute / unmute all sound (dev only)"); mute.classList.add("dev-nav-mute");
@@ -7600,77 +7666,530 @@ PVModules.HTO_ORDERS = {
   }
 };
 
-/* ---- the cover (user build 4: "I'm not liking the current cover page" - the Magic gift box, chosen 2026-12-07): on the sunburst
-   a wrapped gift bobs; it shakes as the greeting comes to the numbers; on «सैकड़ा» its lid pops off in sparkles and two hundreds
-   fly out of it in arcs to their places, on «दहाई» four rods, on «इकाई» three cubes; on «बनाना» 243 comes over them; on «तोड़ना»
-   it splits into 200 + 40 + 3, each part over its blocks; on «सीखेंगे» the blocks hop, Swiftie cheers, the box sparkles again.
-   Existing art only (the blocks, the background, Swiftie) - the box is drawn here. Beats (s): card landing_hero.beats ---- */
+PVModules.HTO_SWEETS = {
+  /* THE GAME - «मिठाई फ़ैक्टरी». Build 6 (user 2026-12-08: the demo chosen in compare.html (the demos: F:\CG Game\FLN\Game_Demos_Place_Value_HTO), made simple: a clean
+     factory; build the order's number in a big sweet box - a box of 100 = सैकड़ा, a pack of 10 = दहाई, one sweet = इकाई - then
+     the belt takes the box through the machine, it comes out packed, «शाबाश! आपने एक ऑर्डर पूरा कर लिया!»).
+     Build 7: the table in focus on a dark factory; Treat Town's intro and candy-swirl wipe; a belt whose slats and rollers
+     move with the box (.sf-bl, --o / --r); a machine with a round window to watch the wrapping.
+     Build 8 (user 2026-12-08, 12 points): the machine only has its round window (the box goes in behind its body); no speaker;
+     the factory darker behind the table; a − next to each +; on the first order Swiftie fills the hundreds himself, counting
+     (the demo), then hands over; the bubble smaller, its text centred; a short intro (one line, no sweets on the belt); a
+     richer box (a gold-trimmed mithai box, ribbon tags, a plaque); no tick on the box; a new progress bar; more sounds (sfx(),
+     SND - WebAudio, made here); a dev-menu entry per level (window.SF_JUMP, or ?sf=1..4 / ?sf=end in the URL).
+     Build 9 (user 2026-12-08: "codex has generated assets now use it"): the machine, the belt's slats / rollers / legs, the
+     sweets, the box (open, closed, ribbon), the ticket and the progress gift are Codex's art (assets/game/*.webp, sources in
+     art_source/codex/); the coded ones are gone.
+     Build 10 (user 2026-12-08, 7 points): a gate on each side of the machine (hoods with swinging strips); the bubble next
+     to Swiftie; no Swiftie on the table screen (the demo is the hand alone); the hand's fingertip on the button; every
+     order a plain number; no tick; no word on the box.
+     Build 11 (user 2026-12-08: "codex has generated assets now use it"): Swiftie's poses (assets/game/sw_*.webp: he peeks,
+     walks in, waves and talks - his beak moves with the voice - and cheers); the box in layers seen from the front (back,
+     front wall, lid, ribbon - box2_*), the sweets standing in it in rows, the front wall hiding their feet, the lid
+     dropping on; the sweets one family (sweet2_10: a roll of 10 swirl candies; sweet2_100: a crate of 10 rolls); the gates
+     are Codex's arch (sf_gate) with the strips.
+     The world (.sf-cam) is stage px; the camera only pans. The box is ONE element: the table (scale 1, above the veil) and
+     the parcel on the belt (scale PS, behind the machine's front). Help: WR1 «ऑर्डर फिर से देखिए…», the wrong places wiggle ·
+     WR2 the order's places said one by one, the ticket's digit and its place lit together · WR3 only the place to put right is
+     live, the hand on it. Motion: GSAP (assets/lib/gsap.min.js). */
+  mount(host, slide){
+    const d = slide.data, K = PVK, sc = K.scene(host), C = K.ctx(slide, sc), rounds = d.rounds || [], GA = "assets/game/";
+    state.ownsAudio = true; state.locked = false; setNavActive(false); $("navBtn").style.display = "none"; pvReplay(C);
+    const KS = HTO.KINDS, lines = d.lines || {}, red = ()=> K.reduce(), dur = s => red() ? .01 : s;
+    const sfx = (nm, v)=>{ try{ playSfxFile(nm, v == null ? .7 : v); }catch(e){} };
+    const el = (par, tag, cls, html)=>{ const e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; if(par) par.appendChild(e); return e; };
+    const img = (par, src, cls)=>{ const e = el(par, "img", cls); e.src = src; e.alt = ""; e.draggable = false; return e; };
+    const tlDone = tl => new Promise(r =>{ if(red()) tl.timeScale(4); tl.eventCallback("onComplete", r); });
+
+    /* which part to start at: the dev menu (SF_JUMP) or ?sf=N / ?sf=end */
+    let J = window.SF_JUMP || null; window.SF_JUMP = null;
+    if(J && J.intro) J = null;
+    else if(!J){ const q = new URLSearchParams(location.search).get("sf"); if(q) J = q === "end" ? { end: true } : q === "intro" ? null : { lvl: Math.max(1, Math.min(rounds.length, +q || 1)) }; }
+
+    /* ---- the factory's own sounds (WebAudio, quiet under the voice) ---- */
+    const SND = (function(){
+      const tone = (f0, f1, len, vol, type, at)=>{ const c = _ac(); if(!c) return; const t0 = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain();
+        o.type = type || "sine"; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + len);
+        g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + len);
+        o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + len + .03); };
+      const noise = (len, f0, f1, vol, type, at, q)=>{ const c = _ac(); if(!c) return; const t0 = c.currentTime + (at || 0), n = Math.floor(c.sampleRate * len);
+        const buf = c.createBuffer(1, n, c.sampleRate), dd = buf.getChannelData(0); for(let i = 0; i < n; i++) dd[i] = Math.random() * 2 - 1;
+        const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = buf; f.type = type || "bandpass"; f.Q.value = q || 1.1;
+        f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t0 + len);
+        g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + len * .25); g.gain.exponentialRampToValueAtTime(.0001, t0 + len);
+        s.connect(f).connect(g).connect(c.destination); s.start(t0); s.stop(t0 + len + .02); };
+      const v = x => isPlaying ? x * .55 : x;                                     // softer while Swiftie talks
+      return {
+        click(){ noise(.035, 2400, 1500, v(.05), "bandpass", 0, 3); tone(900, 600, .03, v(.025), "triangle"); },   // a roller under the box
+        boing(){ tone(260, 780, .16, v(.12), "sine"); tone(780, 520, .14, v(.05), "triangle", .12); },          // Swiftie pops in
+        whoom(){ noise(.7, 300, 90, v(.09), "lowpass"); tone(110, 55, .7, v(.05), "sine"); },                   // the lights go down
+        bright(){ noise(.6, 600, 3600, v(.06), "bandpass"); [523, 784, 1047].forEach((f, i)=> tone(f, f, .25, v(.035), "sine", .1 + i * .07)); },
+        stamp(){ tone(150, 55, .22, v(.2), "sine"); noise(.08, 1600, 500, v(.12), "bandpass"); },              // the ticket stamped
+        lid(){ tone(210, 90, .18, v(.16), "triangle"); noise(.06, 900, 400, v(.1), "bandpass", .02); },
+        motor(len){ const c = _ac(); if(!c) return; const t0 = c.currentTime, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain();
+          o.type = "sawtooth"; o.frequency.setValueAtTime(62, t0); o.frequency.linearRampToValueAtTime(96, t0 + len * .4); o.frequency.linearRampToValueAtTime(70, t0 + len);
+          l.frequency.value = 9; lg.gain.value = 14; l.connect(lg).connect(o.frequency); f.type = "lowpass"; f.frequency.value = 420;
+          g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v(.07), t0 + .2); g.gain.setValueAtTime(v(.07), t0 + len - .3); g.gain.exponentialRampToValueAtTime(.0001, t0 + len);
+          o.connect(f).connect(g).connect(c.destination); o.start(t0); l.start(t0); o.stop(t0 + len + .05); l.stop(t0 + len + .05); },
+        zip(){ noise(.55, 500, 5200, v(.08), "bandpass", 0, 2); },                                            // the ribbon goes round
+        bow(){ tone(380, 1100, .12, v(.1), "sine"); tone(1100, 900, .2, v(.04), "sine", .1); },
+        ding(){ [1568, 2349].forEach((f, i)=> tone(f, f * .995, 1.1, v(i ? .03 : .06), "sine", 0)); tone(3136, 3130, .5, v(.015), "sine", .01); },
+        tada(){ [523.25, 659.25, 783.99, 1046.5].forEach((f, i)=>{ tone(f, f, .32, v(.07), "triangle", i * .09); tone(f * 2, f * 2, .2, v(.02), "sine", i * .09 + .03); }); },
+        tick(){ tone(1800, 1700, .04, v(.04), "square"); }
+      };
+    })();
+
+    /* ---- the world's geometry (stage px at camera x = 0) ---- */
+    const MX = 880, MY = 110;                          // the machine (660 x 580); its body 900-1520, the window at 1210
+    const BASE = 574;                                  // where a box stands on the belt
+    const TB = { x: 146, y: 150, w: 1040, h: 450 }, PS = .24;   // the table on the stage (box2_* at half size); the parcel's scale
+    const FOOT = 20;                                   // the box art's empty strip under it (box px)
+    const CAM_PASS = 336 - MX, CAM_PEEK = -120, CAM_INTRO = 60; // the machine centred · Treat Town's first view · machine aside
+    const TBX = TB.x - CAM_PASS;                       // the table's x in the world
+    const SPAWN = -330 - CAM_PASS, PARK_IN = 60 - CAM_PASS, INSIDE = MX + 330 - TB.w * PS / 2, PARK_OUT = 1030 - CAM_PASS, GONE = 1500 - CAM_PASS;
+    const BL0 = 270, VEIL_ON = .92;                    // the belt's left end (world x) · how dark the factory goes behind the table
+
+    /* ---- layers: wall · camera (machine back, belt, things on it, boxes, machine front, veil) · UI · wipe ---- */
+    const root = el(sc, "div", "sf");
+    const BG = el(root, "div", "sf-bg"); img(BG, GA + "bg_front.webp", "");
+    const CAM = el(root, "div", "sf-cam");
+    const M = { PC: [330, 412] };                       // the round window's centre in the machine's own px
+    const MB = el(CAM, "div", "sf-mb", '<img alt="" draggable="false" src="' + GA + 'sf_machine_inside.webp"><i class="sf-m-glow"></i>');
+    const BELT = el(CAM, "div", "sf-bl"); el(BELT, "div", "sf-bl-top"); const BSIDE = el(BELT, "div", "sf-bl-side");
+    for(let x = 46; x < 3300; x += 92) el(BSIDE, "i", "sf-rl").style.left = x + "px";
+    for(let x = 140; x < 3300; x += 290){ if(BL0 + x > MX - 30 && BL0 + x < MX + 690) continue; el(BELT, "i", "sf-lg").style.left = x + "px"; }
+    const DECO = el(CAM, "div", "sf-deco");
+    const BOXES = el(CAM, "div", "sf-boxes");
+    const MF = el(CAM, "div", "sf-mf", '<img alt="" draggable="false" src="' + GA + 'sf_machine.webp"><i class="sf-lamp sf-l1"></i><i class="sf-lamp sf-l2"></i><i class="sf-lamp sf-l3"></i><i class="sf-lamp sf-l4"></i>');
+    const FACE = el(MF, "div", "sf-face", '<svg viewBox="0 0 400 110" aria-hidden="true">' +
+      '<g class="f-idle"><path d="M92 62 l16-16 16 16 16-16 16 16" /><path d="M244 62 l16-16 16 16 16-16 16 16" /><path d="M176 86 h48" /></g>' +
+      '<g class="f-work"><circle cx="124" cy="52" r="20"/><circle cx="276" cy="52" r="20"/><path d="M168 88 q32 -14 64 0" /></g>' +
+      '<g class="f-happy"><path d="M96 64 q28 -36 56 0" /><path d="M248 64 q28 -36 56 0" /><path d="M150 76 q50 40 100 0" /></g></svg>');
+    const STEAM = el(MF, "div", "sf-steam");
+    const VEIL = el(CAM, "div", "sf-veil");
+    const face = m =>{ FACE.dataset.m = m; };
+    face("idle");
+
+    const UI = el(root, "div", "sf-ui");
+    /* the progress: four orders on a track - the one being made glows, a packed one is a little gift */
+    const PROG = el(UI, "div", "sf-prog"); el(PROG, "span", "sf-pg-lbl", "ऑर्डर");
+    const PTR = el(PROG, "div", "sf-pg-track"); const PFILL = el(PTR, "i", "sf-pg-fill");
+    const PSL = rounds.map((r, i)=> el(PTR, "b", "sf-pg-s", '<span>' + (i + 1) + '</span><i class="sf-pg-gift"></i>'));
+    const progress = (doneN, cur)=>{ PSL.forEach((s, i)=>{ s.classList.toggle("done", i < doneN); s.classList.toggle("cur", i === cur); });
+      gsap.to(PFILL, { width: (rounds.length > 1 ? Math.min(doneN, rounds.length - 1) / (rounds.length - 1) * 100 : 100) + "%", duration: dur(.6), ease: "power2.out" }); };
+    const TK = el(UI, "div", "sf-ticket sf-hide");
+    /* Swiftie (Codex's poses, build 11): one frame, a picture per pose; pose() shows one. While talkBase is set and the voice
+       plays, his beak goes closed / half / open (the talk pictures differ from their pose only in the beak); walk() loops
+       the four walking steps */
+    const SW = el(UI, "div", "sf-sw sf-hide"), SWP = {};
+    ["front", "front_talk1", "front_talk2", "stand", "stand_talk1", "stand_talk2", "wave", "wave_talk1", "wave_talk2", "peek", "walk1", "walk2", "walk3", "walk4", "cheer"]
+      .forEach(p =>{ SWP[p] = img(SW, GA + "sw_" + p + ".webp", ""); });
+    let swNow = null, talkBase = null, walkT = 0;
+    const pose = p =>{ if(swNow === p) return; if(swNow) SWP[swNow].classList.remove("on"); SWP[p].classList.add("on"); swNow = p; };
+    // The VO's own currentTime selects a mouth cue measured from its waveform.
+    // Silence, pause, buffering, completion and tab hiding always close the beak.
+    const mouthFrame = ()=>{
+      if(!C.alive()) return;
+      if(!walkT && talkBase){
+        const a = currentAudio;
+        const cue = a && (window.SF_SPEECH_CUES || {})[srcOf(a)];
+        const speaking = isPlaying && a && !a.paused && !a.ended && a.readyState >= 3 && !document.hidden && !GamePause.paused;
+        const level = speaking && cue ? +(cue.levels[Math.floor(a.currentTime * 1000 / cue.step_ms)] || 0) : 0;
+        pose(level ? "front_talk" + level : "front");
+      }else if(!walkT && swNow && swNow.startsWith("front_talk")) pose("front");
+      requestAnimationFrame(mouthFrame);
+    };
+    requestAnimationFrame(mouthFrame);
+    const walk = on =>{ clearInterval(walkT); walkT = 0; if(!on) return; let f = 0; pose("walk1");
+      walkT = setInterval(()=>{ if(!C.alive()){ clearInterval(walkT); return; } f = (f + 1) % 4; pose("walk" + (f + 1)); }, 125); };
+    const HAND = el(UI, "div", "sf-hand sf-hide"); img(HAND, "assets/nudge_hand_new.svg", "");
+    const BUB = el(UI, "div", "sf-bubble sf-hide"); img(BUB, GA + "bubble.webp", ""); const bubP = el(BUB, "p", "");
+    const WIPE = el(sc, "div", "sf-wipe"); const SWL = el(WIPE, "div", "sf-swirl"); const swirlImg = img(SWL, GA + "swirl.webp", "");
+
+    /* ---- the belt: its slats (--o) and rollers (--r) move exactly as far as the box on it; a soft click per roller ---- */
+    let beltO = 0, crawl = null, lastClick = 0, clicky = false;
+    const setBelt = o =>{ BELT.style.setProperty("--o", o.toFixed(1) + "px"); BELT.style.setProperty("--r", (o * 3.58).toFixed(1) + "deg");
+      if(clicky && Math.floor(o / 92) !== lastClick){ lastClick = Math.floor(o / 92); SND.click(); } };
+    const crawlOn = (on, v)=>{ if(crawl){ gsap.ticker.remove(crawl); crawl = null; }
+      if(on && !red()) gsap.ticker.add(crawl = (t, dt)=>{ if(!C.alive()){ gsap.ticker.remove(crawl); crawl = null; return; } beltO += (v || 40) * dt / 1000; setBelt(beltO); }); };
+
+    /* the machine at work: lights, the glow inside, steam from its chimney */
+    const working = on =>{ root.classList.toggle("sf-working", !!on); };
+    const puff = n =>{ for(let i = 0; i < n; i++){ const p = el(STEAM, "i", ""); gsap.fromTo(p, { x: 0, y: 0, scale: .35, opacity: .95 },
+      { x: 20 + i * 14, y: -150 - i * 16, scale: 1.5, opacity: 0, duration: dur(1.6), delay: i * .22, ease: "power1.out", onComplete: ()=> p.remove() }); } };
+
+    /* the sweets: a box of 100, a pack of 10, one sweet (CSS art until their pictures are made) */
+    const unit = k =>{ const u = el(null, "div", "sf-u sf-u-" + k);
+      u._k = k; return u; };
+    const WORD = { h: "सैकड़ा", t: "दहाई", o: "इकाई" };
+
+    /* the sources: each sweet with a − and a +, and the pack button */
+    const BAR = el(UI, "div", "sf-bar"), B = {};
+    KS.forEach(k =>{ const b = el(BAR, "div", "sf-src sf-src-" + k);
+      b.minus = el(b, "button", "sf-mi", "−"); b.minus.type = "button"; b.minus.setAttribute("aria-label", WORD[k] + " हटाइए");
+      const f = el(b, "button", "sf-src-face"); f.type = "button"; f.setAttribute("aria-label", WORD[k]);
+      const ic = el(f, "span", "sf-src-ic"); ic.appendChild(unit(k)); el(f, "span", "sf-src-lbl", WORD[k]);
+      b.plus = el(b, "button", "sf-pl", "+"); b.plus.type = "button"; b.plus.setAttribute("aria-label", WORD[k] + " जोड़िए");
+      b.face = f; B[k] = b; });
+    const pack = HTO.checkBtn(BAR, "पैक करें"); pack.classList.add("sf-pack");
+
+    /* ---- geometry: an element's box in the root's own (stage) px ---- */
+    const rk = ()=> (root.getBoundingClientRect().width / 1333) || 1;
+    const at = e =>{ const r = e.getBoundingClientRect(), R = root.getBoundingClientRect(), k = rk(); return { x: (r.left - R.left) / k, y: (r.top - R.top) / k, w: r.width / k, h: r.height / k }; };
+
+    /* ---- the order ticket ---- */
+    const colour = (s, k)=> '<span class="pvh-n pvh-n' + k + '">' + s + '</span>';
+    function ticket(Rd){ const dd = HTO.split3(Rd.n);
+      TK.innerHTML = '<div class="sf-tk-head">ऑर्डर</div><div class="sf-tk-body ' + (Rd.show === "exp" ? "sf-tk-exp" : "sf-tk-num") + '">' +
+        (Rd.show === "exp" ? colour(dd.h * 100, "h") + '<i>+</i>' + colour(dd.t * 10, "t") + '<i>+</i>' + colour(dd.o, "o")
+                           : String(Rd.n).split("").map((c, i)=> colour(c, KS[i])).join("")) + '</div>';
+      TK.piece = k => TK.querySelector(".pvh-n" + k); }
+    const tkDrop = Rd =>{ ticket(Rd); gsap.killTweensOf(TK); TK.classList.remove("sf-hide", "sf-done");
+      gsap.fromTo(TK, { y: -260, rotation: -6, opacity: 1, scale: 1 }, { y: 0, rotation: 0, duration: dur(.9), ease: "elastic.out(1, .6)" }); sfx("tt_bubble_pop", .5); };
+
+    /* ---- the big sweet box: three places; a lid with the number closes it; the ribbon and bow it gets inside the machine ---- */
+    let BOX = null, list = { h: [], t: [], o: [] };
+    const TABLE = { x: 0, y: 0, scale: 1 };
+    const parcel = wx => ({ x: wx - TBX, y: BASE - (TB.h - FOOT) * PS - TB.y, scale: PS });
+    /* where the sweets stand in their compartment (box px, measured on box2_back): [x centre, foot, size, z] for the i-th of n.
+       Rows go from the front wall back - a back row a little smaller and higher, behind the one in front; the front row's
+       feet behind the front wall (its top edge at y 190 in the compartment) */
+    const SPOT = {
+      h: { w: 112, h: 112, at: (i, n)=>{ const cols = n <= 4 ? Math.min(2, n) : 3, r = Math.floor(i / cols), c = i % cols;
+        const rowN = Math.min(cols, n - r * cols), size = cols === 3 ? .70 : 1, depth = 1 - r * .08;
+        return [134 + (c - (rowN - 1) / 2) * (cols === 3 ? 83 : 124) * depth, 207 - r * 47, size * depth, 3 - r]; } },
+      t: { w: 122, h: 30, at: (i, n)=>{ const r = Math.floor(i / 3), c = i % 3, rowN = Math.min(3, n - r * 3), depth = 1 - r * .06;
+        return [210 + (c - (rowN - 1) / 2) * 128 * depth, 178 - r * 40, depth, 3 - r]; } },
+      o: { w: 56, h: 56, at: i =>{ const r = Math.floor(i / 3), c = i % 3, k = [1, .93, .86][r]; return [95 + (c - 1) * [62, 58, 54][r], [202, 166, 132][r], k, 3 - r]; } } };
+    const place = k => list[k].forEach((u, i)=>{ const S = SPOT[k], p = S.at(i, list[k].length);
+      Object.assign(u.style, { width: S.w * p[2] + "px", height: S.h * p[2] + "px", left: (p[0] - S.w * p[2] / 2) + "px", top: (p[1] - S.h * p[2]) + "px", zIndex: p[3] }); });
+    /* re-place a place's sweets; the ones that move glide from where they were */
+    const relayout = (k, skip)=>{ const was = list[k].map(u => u === skip ? null : at(u)); place(k);
+      list[k].forEach((u, i)=>{ if(!was[i]) return; const n = at(u); if(Math.abs(was[i].x - n.x) + Math.abs(was[i].y - n.y) < 1) return;
+        gsap.fromTo(u, { x: was[i].x - n.x, y: was[i].y - n.y }, { x: 0, y: 0, duration: .35, ease: "power2.out" }); }); };
+    function makeBox(n){
+      const b = el(BOXES, "div", "sf-box"); b.style.left = TBX + "px"; b.style.top = TB.y + "px";
+      const pic = (f, c)=> '<img class="' + c + '" alt="" draggable="false" src="' + GA + f + '.webp">';
+      b.innerHTML = pic("box2_back", "sf-bk") +
+        KS.map(k => '<div class="sf-comp sf-c-' + k + '"><span class="sf-tag">' + WORD[k] + '</span><div class="sf-slots"></div></div>').join("") +
+        pic("box2_front", "sf-fw") + pic("box2_lid", "sf-lid") +
+        '<div class="sf-ribbon">' + pic("box2_ribbon", "") + '</div><span class="sf-num">' + n + '</span>';
+      b.comp = {}; b.slots = {}; KS.forEach(k =>{ b.comp[k] = b.querySelector(".sf-c-" + k); b.slots[k] = b.comp[k].querySelector(".sf-slots"); });
+      gsap.set(b, { transformOrigin: "0 0" });
+      list = { h: [], t: [], o: [] }; return b; }
+    const onTop = on =>{ BOXES.classList.toggle("sf-top", !!on); };
+    /* the box rides the belt to world x wx; the belt moves exactly as far (and clicks over its rollers) */
+    function ride(wx, s, ease){
+      let last = gsap.getProperty(BOX, "x"); clicky = true;
+      return tlDone(gsap.timeline({ onComplete: ()=>{ clicky = false; } }).to(BOX, { x: wx - TBX, duration: dur(s), ease: ease || "power1.inOut", onUpdate: ()=>{
+        const x = gsap.getProperty(BOX, "x"); beltO += x - last; last = x; setBelt(beltO); } })); }
+
+    /* ---- state ---- */
+    let D3 = null, live = false, busy = true, fin = false, wr = 0, wrongAll = 0, guided = null, idleT = 0, last = "ask", done = null, ri = 0;
+    HTO.waiting(C, ()=> live && !fin, ()=> busy || isPlaying);
+    const cnt = k => list[k].length, right = k => cnt(k) === D3[k];
+    const isOn = k => live && !busy && (!guided || guided === k);
+    window.__sf = { get s(){ return { live, busy, fin, ri, wr, guided, last, n: D3 && KS.map(cnt), box: !!BOX, alive: C.alive() }; } };   // (a test hook)
+    const sync = ()=>{
+      KS.forEach(k =>{ const on = isOn(k), b = B[k];
+        b.classList.toggle("off", !on); b.plus.classList.toggle("off", !on || cnt(k) >= 9); b.minus.classList.toggle("off", !on || cnt(k) === 0);
+        b.plus.classList.toggle("pulse", on && !!guided && cnt(k) < D3[k]); b.minus.classList.toggle("pulse", on && !!guided && cnt(k) > D3[k]);
+        list[k].forEach(u => u.classList.toggle("sf-tap", on)); });
+      const can = live && !busy && !guided && KS.some(k => cnt(k) > 0);
+      pack.classList.toggle("off", !can); pack.disabled = !can; pack.classList.toggle("pulse", !!can && KS.every(right)); };
+    const target = ()=>{ if(guided) return cnt(guided) < D3[guided] ? B[guided].plus : B[guided].minus;
+      if(KS.every(right)) return pack; const k = KS.find(x => cnt(x) !== D3[x]); return !k ? pack : cnt(k) < D3[k] ? B[k].plus : B[k].minus; };
+    const hint = ()=> HTO.cu(C, "hint" + (ri + 1), Object.fromEntries(KS.map(k => [k, ()=> KS.forEach(x =>{ BOX.comp[x].classList.toggle("sf-lit", x === k); HTO.lit(TK.piece(x), x === k); })])),
+                             { h: .3, t: .5, o: .72 }).then(()=> KS.forEach(x =>{ BOX.comp[x].classList.remove("sf-lit"); HTO.lit(TK.piece(x), false); }));
+    /* the idle / help hand: the engine's, but its fingertip on the button's middle (the buttons sit at the stage's foot,
+       so the engine's "under the button" spot is clamped up and lands beside it - build 10, user point 5) */
+    const nudge = b =>{ if(!b) return; placeNudge(b); const nh = $("nudgeHand"), host = document.querySelector(".slide-stage"); if(!nh || !host) return;
+      const r = b.getBoundingClientRect(), sw = host.getBoundingClientRect(), k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+      nh.style.left = ((r.left - sw.left + r.width / 2) / k - NH.TIP_X) + "px"; nh.style.top = ((r.top - sw.top + r.height * .55) / k - NH.TIP_Y) + "px";
+      nh.style.clipPath = ""; nh.classList.add("show"); };
+    const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || !live || busy || fin) return;
+        nudge(target()); busy = true; sync();
+        (last === "hint" ? hint() : C.say(last)).then(()=>{ busy = false; sync(); arm(); }, ()=>{}); }, IDLE_MS); };
+    const changed = ()=>{ if(guided && right(guided)){ const q = KS.filter(x => !right(x)); guided = q[0] || null; } sync(); arm();
+      if(guided) nudge(target()); };
+
+    /* a sweet into its place: it flies from its button to its slot in the box */
+    function addUnit(k){
+      const u = unit(k); u.style.visibility = "hidden"; BOX.slots[k].appendChild(u); list[k].push(u);
+      u.addEventListener("click", e =>{ e.stopPropagation(); if(isOn(k) && HTO.quiet()) takeUnit(u); });
+      relayout(k, u);
+      const a = at(B[k].face.querySelector(".sf-u")), b = at(u), f = unit(k); f.classList.add("sf-fly"); UI.appendChild(f);
+      gsap.set(f, { left: 0, top: 0, x: a.x, y: a.y, width: b.w, height: b.h, scale: a.w / b.w, transformOrigin: "0 0" });
+      const tl = gsap.timeline({ onComplete: ()=>{ f.remove(); u.style.visibility = ""; gsap.fromTo(u, { scaleY: .8, scaleX: 1.1 }, { scaleY: 1, scaleX: 1, duration: .36, ease: "back.out(2.6)" }); } });
+      tl.to(f, { x: b.x, duration: dur(.5), ease: "power1.inOut" }, 0)
+        .to(f, { y: Math.min(a.y, b.y) - 90, duration: dur(.24), ease: "power2.out" }, 0)
+        .to(f, { y: b.y, duration: dur(.26), ease: "power2.in" }, dur(.24))
+        .to(f, { scale: 1, duration: dur(.5), ease: "power1.inOut" }, 0);
+      try{ PVSFX.plus(); }catch(e){}
+    }
+    /* a sweet out of the box (its −, or tapped in the box): it flies back to its button; the others close up */
+    function takeUnit(u){
+      const k = u._k; stopNudge(); try{ PVSFX.unpop(); }catch(e){}
+      const a = at(u), b = at(B[k].face.querySelector(".sf-u"));
+      list[k] = list[k].filter(x => x !== u); u.remove(); relayout(k);
+      const f = unit(k); f.classList.add("sf-fly"); UI.appendChild(f);
+      gsap.set(f, { left: 0, top: 0, x: a.x, y: a.y, width: a.w, height: a.h, transformOrigin: "0 0" });
+      gsap.to(f, { x: b.x, y: b.y, scale: b.w / a.w, opacity: 0, duration: .45, ease: "power2.in", onComplete: ()=> f.remove() });
+      changed();
+    }
+    const press = b => gsap.fromTo(b, { scale: .86 }, { scale: 1, duration: .3, ease: "back.out(3)" });
+    KS.forEach(k =>{
+      const add = e =>{ if(e) press(e.currentTarget); if(!C.alive() || !BOX || !isOn(k) || !HTO.quiet() || cnt(k) >= 9) return; stopNudge(); addUnit(k); changed(); };
+      B[k].plus.addEventListener("click", add); B[k].face.addEventListener("click", add);
+      B[k].minus.addEventListener("click", e =>{ press(e.currentTarget); if(!C.alive() || !BOX || !isOn(k) || !HTO.quiet() || !cnt(k)) return; takeUnit(list[k][list[k].length - 1]); }); });
+
+    pack.addEventListener("click", async ()=>{
+      if(!C.alive() || !live || busy || pack.disabled || !HTO.quiet()) return;
+      stopNudge(); clearTimeout(idleT);
+      const ok = KS.every(right);
+      try{ XAPI.send("question_answered", { slide_id: slide.id, type: slide.type, phase: slide.phase, round: ri + 1 },
+                     { is_correct: ok, attempt: wr + 1, score: ok && !wr ? 1 : 0, response: String(cnt("h") * 100 + cnt("t") * 10 + cnt("o")) }); }catch(e){}
+      if(ok){ live = false; busy = true; sync(); done && done(); return; }
+      busy = true; wr++; wrongAll++; sync();
+      GameBus.emit("answer_wrong", { slide_id: slide.id, phase: slide.phase, attempts: wr, round: ri + 1 });
+      sfx("tt_wrong_tap"); K.shake(pack, 8);
+      try{
+        KS.forEach(k =>{ if(!right(k)) gsap.fromTo(BOX.comp[k], { rotation: 0 }, { keyframes: [{ rotation: -2.2 }, { rotation: 2.2 }, { rotation: -1.4 }, { rotation: 1.4 }, { rotation: 0 }], duration: .55, ease: "none" }); });
+        await C.wait(450);
+        if(wr === 1){ last = "w1"; await C.say("w1"); }
+        else if(wr === 2){ last = "hint"; await hint(); }
+        else { guided = KS.find(k => !right(k)) || null; sync(); last = "w3"; nudge(target()); await C.say("w3"); }
+      }catch(e){ if(!C.alive()) return; }   // (a line cut short must never leave the box locked)
+      busy = false; sync(); arm();
+      if(guided) nudge(target());
+    });
+
+    /* ---- the UI in and out; Swiftie's bubble ---- */
+    const barIn = on => tlDone(gsap.timeline().to(BAR, { y: on ? 0 : 200, opacity: on ? 1 : 0, duration: dur(.5), ease: on ? "power3.out" : "power2.in" }));
+    const bubble = role =>{ bubP.innerHTML = ""; el(bubP, "span", "").textContent = lines[role] || ""; BUB.classList.remove("sf-hide");
+      gsap.fromTo(BUB, { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: dur(.45), ease: "back.out(1.7)" }); sfx("tt_bubble_pop", .5); };
+    const bubbleOut = ()=> gsap.to(BUB, { scale: .7, opacity: 0, duration: dur(.3), onComplete: ()=> BUB.classList.add("sf-hide") });
+    const camTo = (x, s)=> tlDone(gsap.timeline().to(CAM, { x, duration: dur(s || 1.2), ease: "power2.inOut" }));   // (the wall stays: it is far)
+    const veil = (on, s)=>{ (on ? SND.whoom : SND.bright)(); return gsap.to(VEIL, { opacity: on ? VEIL_ON : 0, duration: dur(s || 1), ease: "power2.inOut" }); };
+
+    /* Treat Town's candy-swirl wipe: it spins in from the middle, covers everything, the scene changes, it spins away */
+    async function wipe(mid){
+      WIPE.classList.add("on"); gsap.set(SWL, { scale: 0 }); const spin = gsap.to(swirlImg, { rotation: -360, duration: 3, ease: "none", repeat: -1 });
+      sfx("tt_camera_move", .6);
+      await tlDone(gsap.timeline().to(SWL, { scale: 1, duration: dur(1), ease: "power2.inOut" }));
+      if(!C.alive()){ spin.kill(); return; }
+      mid(); sfx("tt_bubble_pop", .5); await C.wait(350);
+      await tlDone(gsap.timeline().to(SWL, { scale: 0, duration: dur(.9), ease: "power2.in" })); spin.kill(); WIPE.classList.remove("on"); }
+
+    /* the first table, at once (under the wipe, or a dev jump) */
+    const firstTable = ()=>{ gsap.set(CAM, { x: CAM_PASS }); gsap.set(VEIL, { opacity: VEIL_ON });
+      D3 = HTO.split3(rounds[0].n); BOX = makeBox(rounds[0].n); onTop(true); gsap.set(BOX, TABLE); };
+    /* a new, empty box rides in on the belt, then comes up to be the table; the factory goes dark */
+    async function nextBox(Rd){
+      BOX = makeBox(Rd.n); onTop(false); gsap.set(BOX, parcel(SPAWN));
+      sfx("tt_belt_strain", .3); await ride(PARK_IN, 2.4, "power2.out"); C.guard();
+      onTop(true); sfx("sfx_whoosh", .4); veil(true, 1.1);
+      await tlDone(gsap.timeline().to(BOX, { ...TABLE, duration: dur(1.2), ease: "power2.inOut" })); C.guard();
+      tkDrop(Rd); await C.wait(600); C.guard(); }
+
+    /* the first order: the hand puts the three boxes of 100 in, on «एक, दो, तीन», then hands over (Swiftie stays off the
+       table screen - build 10, user point 4). The hand's fingertip (NH.TIP_X / TIP_Y of its 86 x 108) on the + */
+    async function demo(){
+      const b = at(B.h.plus), hx = b.x + b.w / 2 - NH.TIP_X, hy = b.y + b.h * .55 - NH.TIP_Y;
+      HAND.classList.remove("sf-hide"); gsap.fromTo(HAND, { x: hx + 160, y: hy + 220, opacity: 0 }, { x: hx, y: hy, opacity: 1, duration: dur(.8), ease: "power2.out" });
+      const tap = ()=>{ gsap.timeline().to(HAND, { scale: .82, duration: .1 }).to(HAND, { scale: 1, duration: .18, ease: "back.out(3)" });
+        press(B.h.plus); if(cnt("h") < 3) addUnit("h"); };
+      await HTO.cu(C, "demo", { "1": tap, "2": tap, "3": tap }, { "1": .86, "2": .9, "3": .94 }); C.guard();
+      while(cnt("h") < 3){ tap(); await C.wait(380); }
+      gsap.to(HAND, { opacity: 0, y: "+=120", duration: dur(.4), onComplete: ()=> HAND.classList.add("sf-hide") });
+      await C.say("demo2"); C.guard(); }
+
+    /* the order right: the ticket stamped; the box closes and goes back to the belt (the factory lights up); the belt takes it
+       in behind the machine; through the round window it is wrapped; it comes out of the other side packed - the chime,
+       confetti, «शाबाश! …» - and rides on */
+    async function packIt(){
+      TK.classList.add("sf-done"); SND.stamp(); sfx("tt_correct_tap", .5);
+      KS.forEach((k, i)=> list[k].forEach((u, j)=> gsap.fromTo(u, { scale: 1 }, { scale: 1.12, yoyo: true, repeat: 1, duration: .16, delay: i * .12 + j * .02 })));
+      await C.wait(650); C.guard(); barIn(false); stopNudge();
+      const lid = BOX.querySelector(".sf-lid"), num = BOX.querySelector(".sf-num");
+      sfx("tt_panel_open", .45); BOX.classList.add("sf-closed");
+      await tlDone(gsap.timeline()                                  // the lid drops on from above, lands with a bump
+        .fromTo(lid, { y: -190, opacity: 0 }, { y: 0, opacity: 1, duration: dur(.5), ease: "power2.in" })
+        .add(()=>{ BOX.classList.add("sf-shut"); SND.lid(); })
+        .to(lid, { y: -12, duration: dur(.12), ease: "power1.out" }).to(lid, { y: 0, duration: dur(.18), ease: "bounce.out" })
+        .fromTo(num, { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: dur(.4), ease: "back.out(2)" }, "-=.1")); C.guard();
+      await C.wait(350); C.guard();
+      gsap.to(TK, { y: -280, rotation: 8, duration: dur(.6), ease: "power2.in" });
+      /* back onto the belt, the factory lights up */
+      sfx("sfx_whoosh", .4); veil(false, 1.2);
+      await tlDone(gsap.timeline().to(BOX, { ...parcel(PARK_IN), duration: dur(1.4), ease: "power2.inOut" })); C.guard();
+      onTop(false); await C.wait(400); C.guard();
+      /* the belt takes it in, behind the machine */
+      sfx("tt_belt_strain", .3); face("work");
+      await ride(INSIDE, 3.6, "power1.inOut"); C.guard();
+      /* inside: the machine works; through the window the ribbon goes round the box and the bow pops on */
+      working(true); SND.motor(2.8); sfx("tt_machine_happy", .45); puff(4);
+      const shake = gsap.timeline().to([MB, MF], { keyframes: [{ x: -4 }, { x: 4 }, { x: -3 }, { x: 3 }, { x: -2 }, { x: 2 }, { x: 0 }], duration: dur(1.1), ease: "none" });
+      const rb = BOX.querySelector(".sf-ribbon"); gsap.set(rb, { opacity: 1 });
+      const spark = ()=>{ for(let i = 0; i < 7; i++){ const s = el(MF, "i", "sf-spk", "✦"); const a = i / 7 * Math.PI * 2;
+        gsap.fromTo(s, { x: M.PC[0] + Math.cos(a) * 30, y: M.PC[1] + Math.sin(a) * 30, scale: 0, opacity: 1 },
+          { x: M.PC[0] + Math.cos(a) * 78, y: M.PC[1] + Math.sin(a) * 66, scale: 1.3, opacity: 0, duration: dur(.9), delay: i * .05, ease: "power2.out", onComplete: ()=> s.remove() }); } };
+      await tlDone(gsap.timeline()
+        .add(()=> SND.zip(), .3)
+        .fromTo(rb, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: dur(1.3), ease: "power1.inOut" }, .3)
+        .add(()=> SND.zip(), 1)
+        .fromTo(rb, { scale: 1 }, { scale: 1.07, yoyo: true, repeat: 1, duration: dur(.2), ease: "power1.out", transformOrigin: "50% 30%" }, 1.65)
+        .add(()=>{ spark(); SND.bow(); try{ PVSFX.magic(); }catch(e){} }, 1.75)
+        .add(()=> SND.ding(), 2.1)
+        .to({}, { duration: dur(.6) })); await shake; C.guard();
+      BOX.classList.add("sf-wrapped"); working(false);
+      /* out of the other side: packed */
+      sfx("tt_belt_strain", .3);
+      await ride(PARK_OUT, 3, "power1.inOut"); C.guard();
+      face("happy");
+      gsap.fromTo(BOX, { y: parcel(0).y }, { y: parcel(0).y - 34, yoyo: true, repeat: 1, duration: dur(.22), ease: "power1.out" });
+      sfx("tt_success_chime", .7); SND.tada(); try{ confettiCannon(); }catch(e){}
+      progress(ri + 1, -1); const s = PSL[ri]; gsap.fromTo(s, { scale: .3 }, { scale: 1, duration: .55, ease: "back.out(2.4)" });
+      await C.say(wr ? "ok_late" : "ok"); C.guard();
+      /* it rides on, off the belt */
+      sfx("sfx_whoosh", .35);
+      await ride(GONE, 2.4, "power2.in"); C.guard();
+      BOX.remove(); BOX = null; face("idle");
+    }
+
+    async function endScene(){
+      fin = true; TK.classList.add("sf-hide"); progress(rounds.length, -1);
+      sfx("tt_camera_move", .45); await camTo(CAM_INTRO, 1.4); C.guard();
+      face("happy");
+      rounds.forEach((r, i)=>{ const g = el(DECO, "div", "sf-gift"); g.style.left = (310 + i * 142) + "px"; el(g, "span", "", String(r.n)); });
+      gsap.from(Array.from(DECO.children), { y: -480, opacity: 0, duration: dur(.8), stagger: .15, ease: "bounce.out" });
+      SW.classList.remove("sf-hide"); talkBase = null; walk(true);                // he walks in, jumps for joy, then talks
+      await tlDone(gsap.timeline().fromTo(SW, { x: -420, y: 0 }, { x: 30, duration: dur(1.2), ease: "power1.out" })); walk(false); C.guard();
+      const jump = ()=>{ pose("cheer"); return tlDone(gsap.timeline().to(SW, { y: -56, duration: dur(.26), ease: "power2.out" }).to(SW, { y: 0, duration: dur(.42), ease: "bounce.out" })); };
+      sfx("tt_celebrate", .6); SND.tada(); try{ confettiCannon(); }catch(e){}
+      await jump(); C.guard(); await C.wait(300);
+      talkBase = "front"; pose("front");
+      BUB.classList.add("sf-b-end"); bubble("end"); await C.say("end"); talkBase = null;
+      await jump(); await C.wait(500);
+      recordResult(slide, wrongAll === 0);
+      completeSlide(wrongAll === 0);
+    }
+
+    K.run(C, async ()=>{
+      gsap.set(BAR, { y: 200, opacity: 0 }); gsap.set([MB, MF], { x: 0 }); setBelt(0);
+      let start = 0;
+      if(J && J.end){ gsap.set(CAM, { x: CAM_PASS }); await endScene(); return; }
+      if(J){ start = J.lvl - 1; progress(start, start); gsap.set(CAM, { x: CAM_PASS }); if(!start) firstTable(); }
+      else {
+        /* ---- the intro (Treat Town's, short): the factory at work; Swiftie peeks in, steps in, says hello ---- */
+        gsap.set(CAM, { x: CAM_PEEK }); progress(0, 0);
+        crawlOn(true, 46); puff(2);
+        await C.wait(700); C.guard();
+        SW.classList.remove("sf-hide"); pose("peek"); SND.boing();      // he peeks in from the left edge
+        gsap.fromTo(SW, { x: -260 }, { x: 0, duration: dur(.7), ease: "back.out(1.6)" });
+        await C.wait(1300); C.guard();
+        /* he walks in; the machine and belt slide aside */
+        crawlOn(false); walk(true); sfx("tt_camera_move", .4);
+        await Promise.all([camTo(CAM_INTRO, 1.3), tlDone(gsap.timeline().fromTo(SW, { x: -200 }, { x: 30, duration: dur(1.3), ease: "power1.out" }))]); C.guard();
+        walk(false); talkBase = "front"; pose("front"); SND.boing();
+        bubble("intro"); await C.say("intro"); C.guard(); talkBase = null;
+        /* ---- the swirl: to the first box ---- */
+        await wipe(()=>{ SW.classList.add("sf-hide"); BUB.classList.add("sf-hide"); firstTable(); });
+        C.guard();
+      }
+
+      for(ri = start; ri < rounds.length; ri++){
+        const Rd = rounds[ri]; D3 = HTO.split3(Rd.n); wr = 0; guided = null; last = ri ? "next" : "ask";
+        progress(ri, ri);
+        if(ri){ await nextBox(Rd); C.guard(); }
+        else { tkDrop(Rd); await C.wait(700); C.guard(); }
+        await barIn(true); C.guard();
+        if(ri) await C.say(last);
+        else await demo();                               // (the first order: Swiftie shows how - «ask» stays for the replay / idle)
+        C.guard();
+        await new Promise(res =>{ done = res; live = true; busy = false; sync(); arm(); });
+        clearTimeout(idleT); stopNudge(); done = null;
+        GameBus.emit("hto_order_round", { slide_id: slide.id, phase: slide.phase, round: ri + 1, n: Rd.n, first_try: wr === 0, attempts: wr + 1 });
+        await packIt(); C.guard();
+      }
+      await endScene();
+    });
+  }
+};
+
+
+/* ---- Flat 2D cover: large blocks form from strips and cubes; no numeric overlay. ---- */
 (function(){
-  const hero = CARD.landing_hero, gate = $("startGate"); if(!hero || hero.kind !== "hto_gift" || !gate) return;
-  const card = gate.querySelector(".sg-card"); if(!card) return;
-  gate.classList.add("sg-tt");
-  const n = hero.n || 243, D3 = HTO.split3(n), B = hero.beats || {}, S = HTO.sizes(1.55), BASE = 455, GAP = 56;
-  const MOUTH = { x: 1010, y: 318 };                          // the gift's open top (the card's inner px)
-  const dim = k => k === "h" ? { w: S.flatW, h: S.rodH, g: 14 } : k === "t" ? { w: S.rodW, h: S.rodH, g: 14 } : { w: S.G, h: S.cH, g: 10 };
-  const grpW = k =>{ const d = dim(k); return D3[k] * d.w + (D3[k] - 1) * d.g; };
-  const rowW = HTO.KINDS.reduce((a, k)=> a + grpW(k), 0) + 2 * GAP, CX = 552;   // (the row clear of Swiftie on the left and the gift on the right)
-  const X = {}; { let x = CX - rowW / 2; HTO.KINDS.forEach(k =>{ X[k] = x + grpW(k) / 2; x += grpW(k) + GAP; }); }
-  const blocks = k =>{ const d = dim(k), x0 = X[k] - grpW(k) / 2;
-    return Array.from({ length: D3[k] }, (_, i)=> '<img class="hgb-b hgb-' + k + '" data-k="' + k + '" style="--i:' + i + ';left:' + (x0 + i * (d.w + d.g)).toFixed(1) + 'px;top:' + (BASE - d.h).toFixed(1) +
-      'px;width:' + d.w.toFixed(1) + 'px;height:' + d.h.toFixed(1) + 'px" src="' + HTO.SRC(k) + '" alt="" draggable="false">').join(""); };
-  const col = (t, k)=> '<span class="pvh-n pvh-n' + k + '">' + t + '</span>';
-  const sparks = (cls, m)=> Array.from({ length: m }, (_, i)=>{ const a = (i / m) * Math.PI * 2 - Math.PI / 2 + (i % 2 ? .18 : 0), d = 120 + (i % 3) * 46;
-    return '<i class="hgb-sp ' + cls + '" style="--dx:' + (Math.cos(a) * d).toFixed(0) + 'px;--dy:' + (Math.sin(a) * d * .8).toFixed(0) + 'px;--j:' + i + '"></i>'; }).join("");
-  const lay = document.createElement("div"); lay.className = "hgb"; lay.setAttribute("aria-hidden", "true");
-  lay.innerHTML = '<img class="hgb-bg" src="assets/startnew_bg_plain.webp" alt="">' +
-    '<div class="hgb-gift"><i class="hgb-rays"></i><i class="hgb-shadow"></i>' +
-      '<div class="hgb-box"><div class="hgb-body"><i class="hgb-hole"></i><i class="hgb-rib"></i></div>' +
-      '<div class="hgb-lid"><i class="hgb-rib"></i><i class="hgb-bow hgb-bow-l"></i><i class="hgb-bow hgb-bow-r"></i><i class="hgb-knot"></i></div></div>' +
-      sparks("hgb-sp1", 12) + sparks("hgb-sp2", 10) + '</div>' +
-    HTO.KINDS.map(k => blocks(k)).join("") +
-    '<div class="hgb-num" style="left:' + CX + 'px">' + String(n).split("").map((c, i)=> col(c, HTO.KINDS[i])).join("") + '</div>' +
-    HTO.KINDS.map(k => '<div class="hgb-part hgb-p' + k + '" style="left:' + X[k].toFixed(1) + 'px;--sx:' + (CX - X[k]).toFixed(1) + 'px">' + col(k === "h" ? D3.h * 100 : k === "t" ? D3.t * 10 : D3.o, k) + '</div>').join("") +
-    '<i class="hgb-plus"></i><i class="hgb-plus"></i>';
-  card.insertBefore(lay, card.firstChild);
-  /* each + half-way between the chips it joins (measured - the chips differ in width) */
-  requestAnimationFrame(()=>{ const P = [...lay.querySelectorAll(".hgb-part")], pl = lay.querySelectorAll(".hgb-plus");
-    pl.forEach((e, i)=>{ const a = P[i], b = P[i + 1]; if(a && b && a.offsetWidth) e.style.left = ((X[HTO.KINDS[i]] + a.offsetWidth / 2 + X[HTO.KINDS[i + 1]] - b.offsetWidth / 2) / 2) + "px"; }); });
-  const reduce = ()=> window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /* a block out of the gift: from its open top, small, up in an arc, down to its place - transform and opacity only */
-  const fly = (b, delay)=>{ const x = parseFloat(b.style.left) + b.offsetWidth / 2, y = parseFloat(b.style.top) + b.offsetHeight / 2;
-    const dx = MOUTH.x - x, dy = MOUTH.y - y, lift = -Math.min(150, 70 + Math.abs(dx) * .22);
-    b.style.opacity = "1"; if(reduce()) return;
-    const a = b.animate([{ translate: dx + "px " + dy + "px", scale: ".25", opacity: 0 },
-                         { translate: dx * .72 + "px " + (dy * .72 + lift * .7) + "px", scale: ".6", opacity: 1, offset: .22 },
-                         { translate: dx * .4 + "px " + (dy * .4 + lift) + "px", scale: ".85", offset: .5 },
-                         { translate: "0px 0px", scale: "1", opacity: 1 }],
-                        { duration: 950, delay, easing: "cubic-bezier(.4,0,.3,1)", fill: "backwards" });
-    a.onfinish = ()=>{ try{ PVSFX.land(); }catch(e){} }; };
-  const group = k => [...lay.querySelectorAll(".hgb-" + k)].forEach((b, i)=> fly(b, i * 170));
-  const sfx = k =>{ try{
-    if(k === "shake") _tone([392, 440], "triangle", .25, .05);
-    else if(k === "h"){ PVSFX.appear(); _tone([660, 990, 1320], "sine", .5, .07); }
-    else if(k === "t" || k === "o") PVSFX.move();
-    else if(k === "make" || k === "break") PVSFX.magic();
-    else if(k === "cheer") _tone([784, 988, 1175, 1568], "sine", .6, .07); }catch(e){} };
-  const act = k =>{ lay.classList.add("s-" + k); sfx(k);
-    if(k === "h" || k === "t" || k === "o") group(k);
-    if(k === "o") lay.classList.add("s-empty");
-    if(k === "cheer"){ const m = card.querySelector(".sg-mascot"); if(m) m.classList.add("hgb-cheer");
-      lay.querySelectorAll(".hgb-sp2").forEach(e => e.classList.add("go")); } };
-  const shakeAt = B.h != null ? Math.max(0, +B.h - 1.3) : null;
-  const steps = [["shake", shakeAt]].concat(["h", "t", "o", "make", "break", "cheer"].map(k => [k, B[k] != null ? +B[k] : null]));
-  let started = false;
-  const go = clock =>{ if(started) return; started = true; let i = 0;
-    const tick = ()=>{ const t = clock(); while(i < steps.length && (steps[i][1] == null || t >= steps[i][1])){ act(steps[i][0]); i++; }
-      if(i < steps.length) requestAnimationFrame(tick); };
-    tick(); };
-  /* the greeting's own clock: anchored when its clip is really playing; 4s without it - its own clock; none - all at once */
-  document.addEventListener("sg-greeting-start", ()=>{ const t0 = Date.now(); let T0 = 0;
-    const wait = ()=>{ if(started) return; const a = typeof currentAudio !== "undefined" ? currentAudio : null;
-      if(a && !a.paused && a.currentTime > 0){ T0 = Date.now() - a.currentTime * 1000; go(()=> (Date.now() - T0) / 1000); return; }
-      if(Date.now() - t0 > 4000){ T0 = t0; go(()=> (Date.now() - T0) / 1000); return; }
-      setTimeout(wait, 30); };
-    wait(); });
-  setTimeout(()=>{ if(!started) go(()=> 1e9); }, 12000);
+  const hero=CARD.landing_hero,gate=$("startGate");
+  if(!hero||hero.kind!=="hto_gift"||!gate)return;
+  const card=gate.querySelector(".sg-card");if(!card)return;
+  gate.classList.add("sg-tt","sg-story");
+  const digits=HTO.split3(hero.n||243),BASE=474;
+  const scene=document.createElement("div");scene.className="cb-scene";
+  scene.setAttribute("role","img");scene.setAttribute("aria-label",CARD.title.hi);
+  const square=(x,y,w,h,colour,stroke)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="'+colour+'" stroke="'+stroke+'" stroke-width="1.2"/>';
+  const hundred=i=>{
+    const left=522-(digits.h*176+Math.max(0,digits.h-1)*14)/2+i*190;
+    let strips="";
+    for(let c=0;c<10;c++){
+      let cells="";for(let r=0;r<10;r++)cells+=square(1+c*17.6,1+r*17.6,15.6,15.6,"#428DE3","#235A9F");
+      strips+='<g class="cb-piece cb-strip" data-step="'+c+'" data-block="'+i+'">'+cells+'</g>';
+    }
+    return '<svg class="cb-slab" viewBox="0 0 176 176" aria-hidden="true" style="left:'+left+'px;top:'+(BASE-176)+'px">'+strips+'</svg>';
+  };
+  const ten=i=>{
+    const width=digits.t*24+Math.max(0,digits.t-1)*8,left=782-width/2+i*32;
+    let cubes="";for(let r=0;r<10;r++)cubes+='<g class="cb-piece" data-step="'+r+'" data-block="'+i+'">'+square(1,1+r*17.6,22,15.6,"#85C84C","#487F26")+'</g>';
+    return '<svg class="cb-rod" viewBox="0 0 24 176" aria-hidden="true" style="left:'+left+'px;top:'+(BASE-176)+'px">'+cubes+'</svg>';
+  };
+  const one=i=>{
+    const width=digits.o*26+Math.max(0,digits.o-1)*10,left=905-width/2+i*36;
+    return '<svg class="cb-one" viewBox="0 0 26 26" aria-hidden="true" style="left:'+left+'px;top:'+(BASE+40-26)+'px"><g class="cb-piece" data-step="0" data-block="'+i+'">'+square(1,1,24,24,"#F29B2E","#A25F13")+'</g></svg>';
+  };
+  const group=(k,x,w,html,foot=BASE)=>'<div class="cb-group" data-place="'+k+'"><i class="cb-ground" style="left:'+x+'px;width:'+w+'px;top:'+(foot-5)+'px"></i>'+html+'</div>';
+  scene.innerHTML='<img class="cb-art" src="assets/cover_number_workshop_2d.webp" alt="">'+
+    group("h",522,380,Array.from({length:digits.h},(_,i)=>hundred(i)).join(""))+
+    group("t",782,140,Array.from({length:digits.t},(_,i)=>ten(i)).join(""))+
+    group("o",905,112,Array.from({length:digits.o},(_,i)=>one(i)).join(""),BASE+40);
+  card.insertBefore(scene,card.firstChild);
+  const reduced=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const active=()=>scene.isConnected&&document.body.classList.contains("is-start")&&!gate.classList.contains("hidden");
+  let running=0,epoch=performance.now(),nextAt=0,narrating=true,seen=new Set(),queued=[];
+  const form=k=>{
+    if(!active()||reduced())return;
+    scene.dataset.formations=String(+(scene.dataset.formations||0)+1);
+    scene.querySelectorAll('[data-place="'+k+'"] .cb-piece').forEach(piece=>{
+      const step=+piece.dataset.step,block=+piece.dataset.block;
+      const dx=k==="h"?(step-4.5)*4:k==="t"?(step%2?7:-7):0;
+      const dy=k==="h"?-46-(step%3)*5:k==="t"?-28-step*2:-35;
+      const delay=k==="h"?step*32+block*60:k==="t"?(9-step)*28+block*35:block*110;
+      running++;scene.classList.add("is-forming");
+      const animation=piece.animate([
+        {transform:'translate('+dx+'px,'+dy+'px) scale(.92)',opacity:.12},
+        {transform:'translate(0,-3px) scale(1.01)',opacity:1,offset:.82},
+        {transform:'translate(0,0) scale(1)',opacity:1}
+      ],{duration:k==="h"?800:650,delay,easing:"cubic-bezier(.2,.65,.3,1)",fill:"backwards"});
+      const done=()=>{running=Math.max(0,running-1);if(!running)scene.classList.remove("is-forming");};
+      animation.finished.then(done,done);
+    });
+  };
+  document.addEventListener("sg-greeting-start",()=>{
+    queued.forEach(clearTimeout);queued=[];epoch=performance.now();nextAt=0;narrating=true;seen=new Set();
+  });
+  const tick=()=>{
+    if(!scene.isConnected)return;
+    if(active()&&!reduced()){
+      if(document.getElementById("bootLoader")){epoch=performance.now();}
+      else if(narrating){
+        const a=currentAudio,spoken=a&&srcOf(a)===(CARD.assets.audio||{}).vo_landing&&!a.paused;
+        const t=spoken?a.currentTime:(performance.now()-epoch)/1000,b=hero.beats||{};
+        HTO.KINDS.forEach(k=>{if(t>=(b[k]||3.8)&&!seen.has(k)){seen.add(k);form(k);}});
+        if(t>Math.max(10,(b.end||9.13)+.7)){narrating=false;nextAt=performance.now()+3200;}
+      }else if(performance.now()>=nextAt){
+        form("h");queued=[setTimeout(()=>form("t"),450),setTimeout(()=>form("o"),950)];nextAt=performance.now()+8500;
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 })();

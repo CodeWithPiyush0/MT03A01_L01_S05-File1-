@@ -1,0 +1,93 @@
+[
+  {
+    "file": "sf_machine.png",
+    "width": 1320,
+    "height": 1160,
+    "transparentPixels": 693283,
+    "bytes": 1507697
+  },
+  {
+    "file": "sf_machine_inside.png",
+    "width": 1320,
+    "height": 1160,
+    "transparentPixels": 1458841,
+    "bytes": 116992
+  },
+  {
+    "file": "belt_slat.png",
+    "width": 216,
+    "height": 80,
+    "transparentPixels": 432,
+    "bytes": 24982
+  },
+  {
+    "file": "belt_roller.png",
+    "width": 64,
+    "height": 64,
+    "transparentPixels": 696,
+    "bytes": 9074
+  },
+  {
+    "file": "belt_leg.png",
+    "width": 60,
+    "height": 110,
+    "transparentPixels": 3329,
+    "bytes": 8296
+  },
+  {
+    "file": "sweet_100.png",
+    "width": 168,
+    "height": 168,
+    "transparentPixels": 3403,
+    "bytes": 65872
+  },
+  {
+    "file": "sweet_10.png",
+    "width": 88,
+    "height": 480,
+    "transparentPixels": 19340,
+    "bytes": 75812
+  },
+  {
+    "file": "sweet_1.png",
+    "width": 96,
+    "height": 96,
+    "transparentPixels": 1927,
+    "bytes": 18996
+  },
+  {
+    "file": "box_open.png",
+    "width": 2080,
+    "height": 820,
+    "transparentPixels": 85292,
+    "bytes": 2927036
+  },
+  {
+    "file": "box_closed.png",
+    "width": 2080,
+    "height": 820,
+    "transparentPixels": 88683,
+    "bytes": 2081760
+  },
+  {
+    "file": "box_ribbon.png",
+    "width": 2080,
+    "height": 1100,
+    "transparentPixels": 1450539,
+    "bytes": 1712750
+  },
+  {
+    "file": "gift_icon.png",
+    "width": 96,
+    "height": 96,
+    "transparentPixels": 1573,
+    "bytes": 21777
+  },
+  {
+    "file": "order_ticket.png",
+    "width": 680,
+    "height": 330,
+    "transparentPixels": 23871,
+    "bytes": 239716
+  }
+]

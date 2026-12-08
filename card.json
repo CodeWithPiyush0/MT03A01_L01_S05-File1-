@@ -100,25 +100,20 @@
    "vo_g9_prompt": "assets/voiceover/vo_g9_prompt.ogg",
    "vo_g9_wr2": "assets/voiceover/vo_g9_wr2.ogg",
    "vo_g9_wr3": "assets/voiceover/vo_g9_wr3.ogg",
-   "vo_gm_ask": "assets/voiceover/vo_gm_ask.ogg",
-   "vo_gm_end_s": "assets/voiceover/vo_gm_end_s.ogg",
    "vo_gm_hint1": "assets/voiceover/vo_gm_hint1.ogg",
    "vo_gm_hint2": "assets/voiceover/vo_gm_hint2.ogg",
    "vo_gm_hint3": "assets/voiceover/vo_gm_hint3.ogg",
    "vo_gm_hint4": "assets/voiceover/vo_gm_hint4.ogg",
-   "vo_gm_intro1s": "assets/voiceover/vo_gm_intro1s.ogg",
-   "vo_gm_intro2": "assets/voiceover/vo_gm_intro2.ogg",
-   "vo_gm_intro3": "assets/voiceover/vo_gm_intro3.ogg",
-   "vo_gm_ok1": "assets/voiceover/vo_gm_ok1.ogg",
-   "vo_gm_ok1_late": "assets/voiceover/vo_gm_ok1_late.ogg",
-   "vo_gm_ok2": "assets/voiceover/vo_gm_ok2.ogg",
-   "vo_gm_ok2_late": "assets/voiceover/vo_gm_ok2_late.ogg",
-   "vo_gm_ok3": "assets/voiceover/vo_gm_ok3.ogg",
-   "vo_gm_ok3_late": "assets/voiceover/vo_gm_ok3_late.ogg",
-   "vo_gm_ok4": "assets/voiceover/vo_gm_ok4.ogg",
-   "vo_gm_ok4_late": "assets/voiceover/vo_gm_ok4_late.ogg",
-   "vo_gm_w1": "assets/voiceover/vo_gm_w1.ogg",
    "vo_gm_w3": "assets/voiceover/vo_gm_w3.ogg",
+   "vo_gs_ask": "assets/voiceover/vo_gs_ask.ogg",
+   "vo_gs_demo": "assets/voiceover/vo_gs_demo.ogg",
+   "vo_gs_demo2": "assets/voiceover/vo_gs_demo2.ogg",
+   "vo_gs_end": "assets/voiceover/vo_gs_end.ogg",
+   "vo_gs_hi": "assets/voiceover/vo_gs_hi.ogg",
+   "vo_gs_next": "assets/voiceover/vo_gs_next.ogg",
+   "vo_gs_ok": "assets/voiceover/vo_gs_ok.ogg",
+   "vo_gs_ok_late": "assets/voiceover/vo_gs_ok_late.ogg",
+   "vo_gs_w1": "assets/voiceover/vo_gs_w1.ogg",
    "vo_landing": "assets/voiceover/vo_landing.ogg",
    "vo_look": "assets/voiceover/vo_look.ogg",
    "vo_look_htu": "assets/voiceover/vo_look_htu.ogg",
@@ -202,25 +197,20 @@
    "vo_g9_prompt": "संख्या 853 के लिए, सही संख्या वाक्य चुनिए।",
    "vo_g9_wr2": "संख्या 853 में, आठ सैकड़े, पाँच दहाइयाँ और तीन इकाइयाँ।",
    "vo_g9_wr3": "आठ सौ तिरपन का संख्या वाक्य यह है।",
-   "vo_gm_ask": "ऑर्डर देखिए, और ट्रे में उतने ब्लॉक्स रखिए। फिर पैक कीजिए।",
-   "vo_gm_end_s": "वाह! सारे ऑर्डर तैयार हो गए। आपकी मदद से मशीन ने खूब मिठाइयाँ बनाईं!",
    "vo_gm_hint1": "तीन सौ बयालीस में, तीन सैकड़े, चार दहाइयाँ और दो इकाइयाँ हैं।",
    "vo_gm_hint2": "चार सौ पाँच में, चार सैकड़े, शून्य दहाइयाँ और पाँच इकाइयाँ हैं।",
    "vo_gm_hint3": "दो सौ साठ में, दो सैकड़े, छः दहाइयाँ और शून्य इकाइयाँ हैं।",
    "vo_gm_hint4": "एक सौ अट्ठावन में, एक सैकड़ा, पाँच दहाइयाँ और आठ इकाइयाँ हैं।",
-   "vo_gm_intro1s": "नमस्ते! आज मिठाई की मशीन पर बहुत सारे ऑर्डर आए हैं।",
-   "vo_gm_intro2": "हर ऑर्डर पर एक संख्या लिखी है। ट्रे में उतने सैकड़े, दहाइयाँ और इकाइयाँ रखिए।",
-   "vo_gm_intro3": "फिर पैक कीजिए, और मशीन मिठाइयाँ बना देगी!",
-   "vo_gm_ok1": "शाबाश! तीन सौ बयालीस का ऑर्डर तैयार है!",
-   "vo_gm_ok1_late": "तीन सौ बयालीस का ऑर्डर तैयार है!",
-   "vo_gm_ok2": "शाबाश! चार सौ पाँच का ऑर्डर तैयार है!",
-   "vo_gm_ok2_late": "चार सौ पाँच का ऑर्डर तैयार है!",
-   "vo_gm_ok3": "शाबाश! दो सौ साठ का ऑर्डर तैयार है!",
-   "vo_gm_ok3_late": "दो सौ साठ का ऑर्डर तैयार है!",
-   "vo_gm_ok4": "शाबाश! एक सौ अट्ठावन का ऑर्डर तैयार है!",
-   "vo_gm_ok4_late": "एक सौ अट्ठावन का ऑर्डर तैयार है!",
-   "vo_gm_w1": "ऑर्डर फिर से देखिए। ट्रे में कितने सैकड़े, दहाइयाँ और इकाइयाँ चाहिए?",
    "vo_gm_w3": "हाथ जहाँ दिखा रहा है, वहाँ टैप कीजिए।",
+   "vo_gs_ask": "ऑर्डर देखिए, और बड़े डिब्बे में उतनी मिठाइयाँ रखिए।",
+   "vo_gs_demo": "ऑर्डर है, तीन सौ बयालीस। सौ मिठाइयों का एक डिब्बा, सैकड़ा। तीन सौ के लिए, तीन डिब्बे — एक, दो, तीन!",
+   "vo_gs_demo2": "अब आपकी बारी! दस मिठाइयों के पैकेट, और एक-एक मिठाई रखिए।",
+   "vo_gs_end": "वाह! आपने सारे ऑर्डर पूरे कर लिए। आप तो मिठाई फ़ैक्टरी के स्टार हैं!",
+   "vo_gs_hi": "नमस्ते! मिठाई फ़ैक्टरी में ऑर्डर आए हैं। चलिए, ऑर्डर पैक करते हैं!",
+   "vo_gs_next": "अगला ऑर्डर आ गया! डिब्बे में उतनी मिठाइयाँ रखिए।",
+   "vo_gs_ok": "शाबाश! आपने एक ऑर्डर पूरा कर लिया!",
+   "vo_gs_ok_late": "आपने एक ऑर्डर पूरा कर लिया!",
+   "vo_gs_w1": "ऑर्डर फिर से देखिए। कितने डिब्बे, कितने पैकेट, और कितनी मिठाइयाँ चाहिए?",
    "vo_landing": "नमस्ते दोस्त! मैं हूँ स्विफ्टी! आज हम सैकड़ा, दहाई और इकाई से संख्याएँ बनाना और तोड़ना सीखेंगे।",
    "vo_look": "ध्यान से देखिए।",
    "vo_look_htu": "ध्यान से देखिए — सैकड़ा, दहाई, इकाई।",
@@ -831,28 +821,23 @@
    "id": "GAME",
    "phase": "practice",
    "eis": "symbolic",
-   "type": "HTO_ORDERS",
-   "prompt_hi": "ऑर्डर जितने ब्लॉक्स ट्रे में रखिए।",
+   "type": "HTO_SWEETS",
+   "prompt_hi": "ऑर्डर जितनी मिठाइयाँ डिब्बे में रखिए।",
    "audio": {
-    "intro1": "vo_gm_intro1s",
-    "intro2": "vo_gm_intro2",
-    "intro3": "vo_gm_intro3",
-    "ask": "vo_gm_ask",
-    "w1": "vo_gm_w1",
+    "intro": "vo_gs_hi",
+    "demo": "vo_gs_demo",
+    "demo2": "vo_gs_demo2",
+    "ask": "vo_gs_ask",
+    "next": "vo_gs_next",
+    "w1": "vo_gs_w1",
     "w3": "vo_gm_w3",
-    "end": "vo_gm_end_s",
+    "ok": "vo_gs_ok",
+    "end": "vo_gs_end",
+    "ok_late": "vo_gs_ok_late",
     "hint1": "vo_gm_hint1",
-    "ok1": "vo_gm_ok1",
-    "ok1_late": "vo_gm_ok1_late",
     "hint2": "vo_gm_hint2",
-    "ok2": "vo_gm_ok2",
-    "ok2_late": "vo_gm_ok2_late",
     "hint3": "vo_gm_hint3",
-    "ok3": "vo_gm_ok3",
-    "ok3_late": "vo_gm_ok3_late",
-    "hint4": "vo_gm_hint4",
-    "ok4": "vo_gm_ok4",
-    "ok4_late": "vo_gm_ok4_late"
+    "hint4": "vo_gm_hint4"
    },
    "data": {
     "rounds": [
@@ -862,7 +847,7 @@
      },
      {
       "n": 405,
-      "show": "exp"
+      "show": "num"
      },
      {
       "n": 260,
@@ -870,16 +855,14 @@
      },
      {
       "n": 158,
-      "show": "exp"
+      "show": "num"
      }
     ],
     "no_head": true,
     "bg": "treat",
     "lines": {
-     "intro1": "नमस्ते! आज मिठाई की मशीन पर बहुत सारे ऑर्डर आए हैं।",
-     "intro2": "हर ऑर्डर पर एक संख्या लिखी है। ट्रे में उतने सैकड़े, दहाइयाँ और इकाइयाँ रखिए।",
-     "intro3": "फिर पैक कीजिए, और मशीन मिठाइयाँ बना देगी!",
-     "end": "वाह! सारे ऑर्डर तैयार हो गए। आपकी मदद से मशीन ने खूब मिठाइयाँ बनाईं!"
+     "intro": "नमस्ते! मिठाई फ़ैक्टरी में ऑर्डर आए हैं। चलिए, ऑर्डर पैक करते हैं!",
+     "end": "वाह! आपने सारे ऑर्डर पूरे कर लिए। आप तो मिठाई फ़ैक्टरी के स्टार हैं!"
     },
     "cues": {
      "hint1": {
@@ -901,6 +884,11 @@
       "h": 0.326,
       "t": 0.493,
       "o": 0.717
+     },
+     "demo": {
+      "1": 0.867,
+      "2": 0.901,
+      "3": 0.935
      }
     }
    }

@@ -1,0 +1,101 @@
+{
+  "generator": "built-in image_gen",
+  "brief": "CODEX_ASSETS.md",
+  "styleReference": "F:/CG Game/Trouble-In-Treat_Town/LBD 1/assets/images/complete_machine_front.webp",
+  "date": "2026-12-08",
+  "assets": [
+    {
+      "file": "sf_machine.png",
+      "width": 1320,
+      "height": 1160,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 1320 x 1160 pixels. One friendly candy wrapping machine, straight-on front orthographic view. Broad rounded mint body about 1240 by 830 standing on long sunny yellow base. Yellow dome roof with large pink-white peppermint swirl in middle and short pink chimney at roof right. Upper central empty black #0B1016 rounded screen 480 by 205, absolutely NO FACE, game overlays face. Two small round lamps each side of screen: pink yellow on left, blue yellow on right. Lower middle gold ring porthole with exactly 8 bolts. Circular glass opening centered canvas x660 y824 radius152 MUST BE FULLY TRANSPARENT, see-through alpha, no glass paint. No side openings, doors, conveyor, tunnel or extra props. Whole machine fits canvas, nothing clipped.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-44f367ea-6d6f-455f-af1f-f8796610d8d3.png"
+    },
+    {
+      "file": "sf_machine_inside.png",
+      "width": 1320,
+      "height": 1160,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 1320 x 1160 pixels. Only a circular dark purple glowing machine interior layer, centered exactly x660 y824 radius152 on a 1320x1160 transparent canvas. Entire rest of canvas transparent. Soft subtle plum radial glow inside dark purple circle. No machine frame, no text, no objects. Registration overlay for machine porthole.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-6dfa35a9-b4fc-4853-a2c9-604202cf6cdd.png"
+    },
+    {
+      "file": "belt_slat.png",
+      "width": 216,
+      "height": 80,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 216 x 80 pixels. A single seamless horizontally tileable navy rubber conveyor top strip, slightly above view, dark navy #163A6B slats and thin darker gaps slightly slanted. Fills full width, identical left right edges for repeating, no rounded end caps. No conveyor frame, rollers, legs, text. Transparent background outside strip.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-4bf61072-1120-4ff8-b3b5-ac852d4fd65d.png"
+    },
+    {
+      "file": "belt_roller.png",
+      "width": 64,
+      "height": 64,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 64 x 64 pixels. Exactly one circular gold conveyor roller seen straight from side, dark navy rim, straight horizontal dark screw slot across middle. Centered, whole disc visible with tiny clear margin. No text, no other parts.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-e0bf7e59-270f-4b36-a1fb-c86f426e1e53.png"
+    },
+    {
+      "file": "belt_leg.png",
+      "width": 60,
+      "height": 110,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 60 x 110 pixels. Exactly one short navy conveyor support leg, rounded vertical post on wide oval foot. Front view, centered, whole object visible. No other parts, no text.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-554c86c8-100f-4671-bbf0-1abf552c5c2a.png",
+      "revision_prompt": "Exactly one standalone glossy navy conveyor support leg: short rounded vertical post, wider top mounting cap, wide oval foot. No machine, no conveyor, no text. Soft top-left light, genuine transparent background, 60x110 canvas.",
+      "reference_used_for_revision": false
+    },
+    {
+      "file": "sweet_100.png",
+      "width": 168,
+      "height": 168,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 168 x 168 pixels. One cute royal blue #1E56B8 gift box of 100 sweets, straight front view. Clear front window shows tightly packed rows of tiny orange round sweets. White label strip on top with exact readable text '100'. Glossy simple rounded box, no bow obscuring window, centered whole object.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-964fd84f-223b-43ea-9915-43fefffb2177.png"
+    },
+    {
+      "file": "sweet_10.png",
+      "width": 88,
+      "height": 480,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 88 x 480 pixels. One very tall thin upright clear cellophane tube pack containing EXACTLY TEN individually countable round green sweets in ONE VERTICAL COLUMN, no additional sweets, visible separated from each other. Twisted light-green cellophane ends top and bottom. Small dark green center band with exact readable '10', narrow enough not hide count. Tall 88x480 canvas. Transparent clear wrapping with visible gloss only, transparent background.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-355c62cf-c29a-41a5-a15a-eb6ca3a54d0f.png"
+    },
+    {
+      "file": "sweet_1.png",
+      "width": 96,
+      "height": 96,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 96 x 96 pixels. Exactly one round orange-white swirl candy seen straight from front. Glossy orange spiral, simple cute round shape, no wrapper, no stick, no text. Centered complete circle.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-09cb411f-4da4-4e44-a337-a1e5834aeb31.png"
+    },
+    {
+      "file": "box_open.png",
+      "width": 2080,
+      "height": 820,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 2080 x 820 pixels. One luxurious open Indian mithai gift box straight-on front view, wide rectangular shape, pink exterior white polka dots, thin gold trim just inside rim, four little gold corner rivets, blank gold nameplate bottom center. EXACTLY THREE EMPTY cream paper lined compartments side by side with gold edges and subtle stitched borders. Interior is viewed front-on so all THREE large rectangular compartment cavities are plainly visible, left medium width, middle widest, right narrowest; width ratios 620:964:366. Fit three compartments inside canvas with small consistent gaps and borders. NO sweets NO contents NO lid NO perspective receding lid. Entire box visible, transparent outside. Final canvas 2080x820.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-3170c4c1-e653-4362-bc18-dd14ce6e73f3.png"
+    },
+    {
+      "file": "box_closed.png",
+      "width": 2080,
+      "height": 820,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 2080 x 820 pixels. One CLOSED Indian mithai gift box straight-on front view, broad horizontal 2080x820 rectangle, matching pink white-polka-dot box with gold trim border and dashed white stitch line within, slightly raised lid edge along top. Blank plain white rounded central label 760x384 for game to print number. No text, NO ribbon NO bow NO sweets. Entire box visible, transparent outside.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-27ccfe12-7c34-4efa-a8f6-de52ed9ccd2c.png"
+    },
+    {
+      "file": "box_ribbon.png",
+      "width": 2080,
+      "height": 1100,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 2080 x 1100 pixels. ONLY a shiny gold satin ribbon overlay for wide mithai box, no box itself. Transparent 2080x1100 canvas. Box alignment area x0..2080 y280..1100. Vertical gold band width190 at canvas center x1040, horizontal gold band height170 across full box width centered y690. Large gold satin bow about600 wide300 tall at top center, around x1040 y240, overlapping top edge of implied box. Everything except ribbon bands and bow fully transparent. No text, no box, no background. Straight-on view matching rectangular box.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-7a343676-d441-4968-a4be-e303b111a008.png"
+    },
+    {
+      "file": "gift_icon.png",
+      "width": 96,
+      "height": 96,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 96 x 96 pixels. Exactly one tiny cute pink gift box with shiny gold ribbon and gold bow, straight-on front view. Rounded simple clean silhouette, centered fully visible, legible progress bar icon at small size. No text.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-79371846-0b7b-4ce5-803c-856ba7a43a7c.png"
+    },
+    {
+      "file": "order_ticket.png",
+      "width": 680,
+      "height": 330,
+      "prompt": "Use case: stylized-concept. Production isolated 2D game sprite rendered in soft glossy 3D cartoon style for young children. Match supplied reference machine's soft rounded shapes and clean outlines. Palette mint #56C589, yellow #FFD04A #F2A81B, pink #F27BA8 #E0506A, navy #163A6B. Soft top-left light. Genuine transparent PNG alpha background, no checkerboard painted, no backdrop, no cast shadow outside object. No text unless specifically requested. Deliver ONE asset only, no sheet, no presentation, no mockup. Respect exact canvas and registration requested. Canvas 680 x 330 pixels. One cream paper order ticket with candy-pink header band, lightly torn zigzag bottom edge. Blank, NO TEXT OR NUMBERS OR SYMBOLS. Wide landscape 680x330. Straight-on flat front view, softly rounded upper corners, subtle paper thickness. Whole ticket visible, transparent outside.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-494a72d3-a0fc-4228-8982-1c8920d685cc.png"
+    }
+  ]
+}

@@ -33,7 +33,7 @@ What this skill adds (`app.js` `[pv hto]`, `style.css` from `/* split / pick */`
   - `expand` (G5–G7): `400 + 60 + 2 = ?`, pick the number
   - `sentence` (G8, G9): pick the number sentence
   - The wrong-answer ladder: w1 wiggle + amber, w2 each place lit on its word, w3 only the right card live.
-- **`HTO_ORDERS`**: the game (below).
+- **`HTO_SWEETS`**: the game, मिठाई फ़ैक्टरी (below). `HTO_ORDERS`, the old game, is kept unused.
 - **The cover `hto_gift`** (build 4, the Magic gift box): on the blue sunburst, a gift drawn in CSS on a 1229 × 646 card (52 px
   from every stage edge, as the tutorial card). It shakes, and on «सैकड़ा» its lid pops off in sparkles. 2 hundreds, 4 tens and 3 ones
   fly out of it in arcs as the greeting names them, 243 forms and breaks into `200 + 40 + 3`, then the blocks hop and Swiftie
@@ -63,15 +63,15 @@ What this skill adds (`app.js` `[pv hto]`, `style.css` from `/* split / pick */`
 | G7 | s13 | HTO_PICK expand | 200 + 40 + 0 (240 / 204 / 20040) |
 | G8 | s14 | HTO_PICK sentence | 607 (60 + 7 / 6 + 0 + 7 / 600 + 0 + 7) |
 | G9 | s15 | HTO_PICK sentence | 853 (8 + 5 + 3 / 300 + 50 + 8 / 800 + 50 + 3) |
-| GAME | verbal | HTO_ORDERS | Candy orders in Treat Town's sweet shop (below) |
+| GAME | verbal | HTO_SWEETS | मिठाई फ़ैक्टरी: sweet orders packed by the machine (below) |
 | CEL | s16 | CELEBRATION | “शाबाश! आपने कर दिखाया।” |
 
-## The game (our design, after Treat Town)
-The SME asked for it verbally: a game at the end that uses `F:\CG Game\Trouble-In-Treat_Town\LBD 1`'s layout, art,
-music and SFX. Nothing else was specified, so the design is ours and **needs the SME's review**.
+## The game: मिठाई फ़ैक्टरी (build 6, reworked in builds 7–10)
+The SME asked for a game at the end, after Treat Town (`F:\CG Game\Trouble-In-Treat_Town\LBD 1`). The user compared five
+demos (now only in `F:\CG Game\FLN\Game_Demos_Place_Value_HTO\`) and chose the sweet factory. Module `HTO_SWEETS`.
 
-**Story.** Swiftie's sweet machine has many orders today. Each order ticket shows a number; fill the tray with that many
-hundreds, tens and ones and pack it - the machine turns the blocks into candies (build 4: Swiftie took the chef's place).
+**Story.** Swiftie's sweet factory has orders. Each order ticket shows a number; put that many sweets in the big box —
+boxes of 100 (सैकड़ा), packs of 10 (दहाई) and single sweets (इकाई) — and press pack.
 
 **Rounds.** 4 orders - two as numbers, two as number sentences:
 
@@ -83,23 +83,36 @@ hundreds, tens and ones and pack it - the machine turns the blocks into candies 
 | 4 | 100 + 50 + 8 |
 
 **Scenes:**
-- **Intro:** the front view: Swiftie (waving) on the left, clear of the machine, which is smaller on the right. Three speech bubbles.
-- **Rounds:** the top view: the order ticket on the left, the tray on the belt, the "+" box and the ✓ (pack) button under
-  it, Treat Town's question banner (Swiftie's head in his moods and a speaker button). While the child builds, the factory
-  behind is dimmed and blurred (`.tt-veil`). A block tapped in the tray goes back.
-- **Right answer:** the veil lifts; the blocks fly one by one into the machine, which chugs. Out come the candies, one per block
-  in its colour (hundreds blue, tens green, ones orange), onto a candy tray in a row per place. The ticket is stamped ✓,
-  and the tray and ticket slide away for the next order.
-- **End:** back to the front view; the machine smiles, Swiftie celebrates (his animated cheer), confetti.
+- **Intro (Treat Town's, about 13 s):** the front view - the belt, already running, goes into the machine on the right.
+  Swiftie peeks in from the left, steps in while the machine and belt slide aside, says hello (one line); Treat Town's
+  candy-swirl wipe takes it to the first table.
+- **Rounds:** the factory dark (`.sf-veil`, 86 %), no Swiftie, no speaker; the big mithai box (the table, three places),
+  the order ticket at the top, a card per sweet with − and + and the pack button under it, the progress pill top left.
+  A sweet tapped in the box also goes back.
+- **Order 1:** Swiftie peeks up at the bottom left and a hand puts the 3 boxes of 100 in on «एक, दो, तीन», then «अब आपकी
+  बारी!» - the child does the tens and ones.
+- **Right answer:** the ticket is stamped; the box closes and shrinks back onto the belt as the factory lights up; the belt
+  (slats and rollers moving with it) takes it in behind the machine; through the round window the ribbon goes round it and
+  the bow pops on; it comes out of the other side, chime, confetti, «शाबाश! आपने एक ऑर्डर पूरा कर लिया!», and rides off.
+  The next empty box rides in and grows into the table.
+- **End:** back to the first view; the four packed boxes drop onto the belt; Swiftie cheers; confetti.
 
-**Help.** First wrong: the machine shakes, a "look again" line, the wrong columns wiggle. Second: the order's places said
-one by one, the ticket's part and its column lit together. Third: only the place to put right is live, with the hand.
+**Help.** First wrong: the wrong places wiggle, «ऑर्डर फिर से देखिए…». Second: the order's places said one by one, the ticket
+digit and its place lit together. Third: only the sweet to fix is live, the hand on its + or −. Idle 12 s: the hand again.
 
-The game has no header band or Swiftie (`no_head`), and its background is Treat Town's (`bg: "treat"`).
+**Testing a level:** the dev menu's «मिठाई फ़ैक्टरी · लेवल» group, or `index.html?slide=13&sf=1..4` / `&sf=end`.
 
-**Assets.** `tools/make_game_assets.py` cuts the art from Treat Town (`assets/game/`, build 4: plus `candy_h/t/o` and
-`candy_tray`), copies its 13 SFX (`assets/sfx/tt_*.ogg`) and its music (`assets/sfx/bgm_game.ogg`). Swiftie's art is the
-lesson's own (`assets/gif/`, `assets/sw_head_*`). The chef's files in `assets/game/chef*.webp` are no longer shown.
+The game has no header band (`no_head`); the wall is Treat Town's (`bg_front`). GSAP is loaded from `assets/lib/gsap.min.js`.
+A test hook `window.__sf.s` reports the game's state.
+
+**Art.** Codex's, since build 9 (`assets/game/*.webp`; the PNG originals, its prompts' record and its preview in
+`art_source/codex/`; the prompts in `CODEX_ASSETS.md`): the machine (`sf_machine` and its dark inside `sf_machine_inside` -
+the round window is see-through, so the box really goes in), the belt's slat strip / roller / leg (the belt is still built in
+CSS, `.sf-bl`; `--o` / `--r` move the slats and turn the rollers with the box), the three sweets, the box open / closed /
+ribbon, the order ticket and the gift icon. The compartments are placed on the box art by CSS (`.sf-c-*`); the face, lamps'
+glow, steam and sparkles are drawn over the art. Sounds: Treat Town's files plus WebAudio ones made in the module (`SND`).
+From Treat Town: the wall, the bubble, the candy swirl (`assets/game/swirl.webp`). `tools/make_factory_art.py` (build 6)
+is no longer used. The old game (`HTO_ORDERS`) is still in `app.js`, unused.
 
 ## Voice-over
 All 100 lines are in `tools/vo_script.json`:

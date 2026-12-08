@@ -192,17 +192,27 @@ slides.append(pick_sent("G9", 853, ["8 + 5 + 3", "300 + 50 + 8", "800 + 50 + 3"]
 # place to put right is live and the hand shows it. Right: the blocks go into the machine and candies come out (build 4).
 HI_D = ["शून्य", "एक", "दो", "तीन", "चार", "पाँच", "छः", "सात", "आठ", "नौ"]
 ROUNDS = [{"n": 342, "show": "num", "word": "तीन सौ बयालीस"},
-          {"n": 405, "show": "exp", "word": "चार सौ पाँच"},
+          {"n": 405, "show": "num", "word": "चार सौ पाँच"},
           {"n": 260, "show": "num", "word": "दो सौ साठ"},
-          {"n": 158, "show": "exp", "word": "एक सौ अट्ठावन"}]
-# (user build 4: Swiftie in the chef's place - the two lines that were the chef's own reworded for him; Edge stand-ins)
-game_au = {"intro1": vo("vo_gm_intro1s", "नमस्ते! आज मिठाई की मशीन पर बहुत सारे ऑर्डर आए हैं।"),
-           "intro2": vo("vo_gm_intro2", "हर ऑर्डर पर एक संख्या लिखी है। ट्रे में उतने सैकड़े, दहाइयाँ और इकाइयाँ रखिए।"),
-           "intro3": vo("vo_gm_intro3", "फिर पैक कीजिए, और मशीन मिठाइयाँ बना देगी!"),
-           "ask": vo("vo_gm_ask", "ऑर्डर देखिए, और ट्रे में उतने ब्लॉक्स रखिए। फिर पैक कीजिए।"),
-           "w1": vo("vo_gm_w1", "ऑर्डर फिर से देखिए। ट्रे में कितने सैकड़े, दहाइयाँ और इकाइयाँ चाहिए?"),
+          {"n": 158, "show": "num", "word": "एक सौ अट्ठावन"}]
+# (build 10, user 2026-12-08: "In all the levels the question should simple number 342 not in 300+40+2" - every order as digits)
+# (build 6, user 2026-12-08: "we're going ahead with मिठाई फ़ैक्टरी" - the demo, made simple: a clean factory, the order's
+# number built in a big sweet box with sweets instead of blocks - a box of 100 = सैकड़ा, a pack of 10 = दहाई, one sweet =
+# इकाई; then the belt takes the box through the machine, it comes out packed, «शाबाश! आपने एक ऑर्डर पूरा कर लिया!»)
+# New lines are Edge stand-ins; the place-by-place hints (vo_gm_hint*) and the hand line (vo_gm_w3) are the old game's.
+# (build 8, user 2026-12-08: "trim the introduction" and "in the first level Swiftie fills the hundreds row, showing how
+# to add": one short hello, then on the first order Swiftie puts the 3 boxes of 100 in himself, counting, and hands over.
+# vo_gs_intro1/2/3 are no longer used.)
+game_au = {"intro": vo("vo_gs_hi", "नमस्ते! मिठाई फ़ैक्टरी में ऑर्डर आए हैं। चलिए, ऑर्डर पैक करते हैं!"),
+           "demo": vo("vo_gs_demo", "ऑर्डर है, तीन सौ बयालीस। सौ मिठाइयों का एक डिब्बा, सैकड़ा। तीन सौ के लिए, तीन डिब्बे — एक, दो, तीन!"),
+           "demo2": vo("vo_gs_demo2", "अब आपकी बारी! दस मिठाइयों के पैकेट, और एक-एक मिठाई रखिए।"),
+           "ask": vo("vo_gs_ask", "ऑर्डर देखिए, और बड़े डिब्बे में उतनी मिठाइयाँ रखिए।"),
+           "next": vo("vo_gs_next", "अगला ऑर्डर आ गया! डिब्बे में उतनी मिठाइयाँ रखिए।"),
+           "w1": vo("vo_gs_w1", "ऑर्डर फिर से देखिए। कितने डिब्बे, कितने पैकेट, और कितनी मिठाइयाँ चाहिए?"),
            "w3": vo("vo_gm_w3", "हाथ जहाँ दिखा रहा है, वहाँ टैप कीजिए।"),
-           "end": vo("vo_gm_end_s", "वाह! सारे ऑर्डर तैयार हो गए। आपकी मदद से मशीन ने खूब मिठाइयाँ बनाईं!")}
+           "ok": vo("vo_gs_ok", "शाबाश! आपने एक ऑर्डर पूरा कर लिया!"),
+           "end": vo("vo_gs_end", "वाह! आपने सारे ऑर्डर पूरे कर लिए। आप तो मिठाई फ़ैक्टरी के स्टार हैं!")}
+game_au["ok_late"] = late(game_au["ok"])
 GAME_HINT_WORDS = {}
 for i, r in enumerate(ROUNDS, 1):
     d = split3(r["n"])
@@ -211,14 +221,12 @@ for i, r in enumerate(ROUNDS, 1):
     ow = f"{HI_D[d['o']]} {'इकाई' if d['o'] == 1 else 'इकाइयाँ'}"
     game_au[f"hint{i}"] = vo(f"vo_gm_hint{i}", f"{r['word']} में, {hw}, {tw} और {ow} हैं।")
     GAME_HINT_WORDS[f"hint{i}"] = (hw, tw, ow)
-    game_au[f"ok{i}"] = vo(f"vo_gm_ok{i}", f"शाबाश! {r['word']} का ऑर्डर तैयार है!")
-    game_au[f"ok{i}_late"] = late(game_au[f"ok{i}"])
-slides.append({"id": "GAME", "phase": "practice", "eis": "symbolic", "type": "HTO_ORDERS", "prompt_hi": "ऑर्डर जितने ब्लॉक्स ट्रे में रखिए।",
+slides.append({"id": "GAME", "phase": "practice", "eis": "symbolic", "type": "HTO_SWEETS", "prompt_hi": "ऑर्डर जितनी मिठाइयाँ डिब्बे में रखिए।",
                "audio": game_au,
-               # no_head: the game has Treat Town's own question banner (with the page's speaker in it), no header band /
-               # Swiftie; bg "treat": the orange factory floor behind the stage (its bleed bands); lines: the chef's bubbles
+               # no_head: the game has its own Swiftie and speaker, no header band; bg "treat": the orange bleed bands;
+               # lines: Swiftie's bubbles
                "data": {"rounds": [{"n": r["n"], "show": r["show"]} for r in ROUNDS], "no_head": True, "bg": "treat",
-                        "lines": {k: VO[game_au[k]] for k in ("intro1", "intro2", "intro3", "end")}}})
+                        "lines": {k: VO[game_au[k]] for k in ("intro", "end")}}})
 
 slides.append({"id": "CEL", "phase": "practice", "eis": "enactive", "type": "CELEBRATION", "prompt_hi": "", "audio": {"prompt": CEL_VO}, "data": {}})
 
@@ -350,6 +358,8 @@ for sid in ("G5", "G6", "G7", "G8", "G9"):
 CUES["GAME"] = {k: {p: F(A("GAME", k), w) for p, w in zip("hto", ws)} for k, ws in GAME_HINT_WORDS.items()}
 for k, (hw, tw, ow) in GAME_HINT_WORDS.items():
     CUES["GAME"][k]["t"] = F(A("GAME", k), tw, after=hw); CUES["GAME"][k]["o"] = F(A("GAME", k), ow, after=tw)
+CUES["GAME"]["demo"] = {"1": F(A("GAME", "demo"), "एक,", after="तीन डिब्बे"), "2": F(A("GAME", "demo"), "दो,", after="तीन डिब्बे"),
+                        "3": F(A("GAME", "demo"), "तीन!", after="तीन डिब्बे")}
 for sid, c in CUES.items():
     S[sid]["data"]["cues"] = c
 

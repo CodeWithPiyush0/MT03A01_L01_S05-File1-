@@ -1,0 +1,20 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "file": "sw_front.png",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-d9cacd1c-b0aa-4a4b-9f72-fd78c6316bf6.png",
+      "prompt": "Use case: identity-preserve. Create a NEW FRONT-FACING TALKING BASE pose for the EXACT Swiftie from supplied references. Image1 is exact outfit and character reference; image2 is exact FRONT LOOKING FACE. The bird must face the CAMERA DIRECTLY with BOTH EYES looking straight at viewer, symmetrical pupils and front-facing orange beak, no sideways gaze, no three-quarter head turn. Keep exact original white baby bird, blue-gray outlines, blue eyes, feather tuft, pink cheeks, yellow zipped hoodie with smiley badge, brown diagonal satchel, blue shorts, white glovehands, orangefeet, clean flat2D cartoon style not3D. Standing arms gently relaxed at sides, closed smiling beak. Whole body centered on800x1000 transparent canvas, feet baseline975, feather tip215, height760, generous top margin. No scene, no shadowbackdrop, no text. Pose will be used while teaching directly to child."
+    },
+    {
+      "file": "sw_front_talk1.png",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-eee7edb9-fc14-4fef-815e-9baaf5bd5cb9.png",
+      "prompt": "Use case: precise-object-edit. Edit target is exact800x1000 Swiftie camera-facing base sprite. Preserve EVERY pixel outside beak region x340..460 y420..540. Change ONLY beak to HALF OPEN talking, small dark cavity and little pink tongue. Camera-facing eyes, head, body, hands, outfit, feet, transparent background and registration remain EXACTLY identical. Do not move pupils or head. Keep upper beaknostrils fixed, lower beak opens down. Output full otherwise same800x1000 transparent sprite."
+    },
+    {
+      "file": "sw_front_talk2.png",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-e3f69df2-a08a-4482-9edd-e431fa4a5bcd.png",
+      "prompt": "Use case: precise-object-edit. Edit target is exact800x1000 Swiftie camera-facing base sprite. Preserve EVERY pixel outside beak region x340..460 y420..540. Change ONLY beak to WIDE OPEN talking, happy deep dark cavity and pink tongue. Camera-facing eyes, head, body, hands, outfit, feet, transparent background and registration remain EXACTLY identical. Do not move pupils or head. Keep upper beaknostrils fixed, lower beak opens down. Output full otherwise same800x1000 transparent sprite."
+    }
+  ]
+}

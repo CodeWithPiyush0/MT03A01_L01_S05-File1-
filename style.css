@@ -3052,6 +3052,164 @@ body.vo-busy #slideHost .pvh-srcbar .pv-src{pointer-events:none !important;}
 .tt-chip svg{width:100%;height:100%;display:block;}
 @media (prefers-reduced-motion:reduce){ .tt-mwrap,.tt-ticket{animation:none;} }
 
+/* ==================== [sweet factory] the game - «मिठाई फ़ैक्टरी» (app.js PVModules.HTO_SWEETS; build 6, reworked in builds 7-9; art by Codex since build 9) ====================
+   Treat Town's plain wall; the world (.sf-cam: the machine, the belt, the boxes, the veil) is stage px and only pans; the UI
+   (.sf-ui) stands over it; .sf-wipe is Treat Town's candy-swirl scene change. The sweets are CSS until their art is made. */
+html:has(.sf),body:has(.sf){overflow:clip;}
+.sf{left:0;top:0;width:1333px;height:750px;overflow:hidden;overflow:clip;font-family:var(--font-hi);color:#012F76;}
+.sf > *{position:absolute;}
+.sf-bg{left:0;top:0;width:1333px;height:750px;}
+.sf-bg img{width:100%;height:100%;object-fit:cover;display:block;}
+.sf-cam{left:0;top:0;width:1333px;height:750px;}
+.sf-cam > *{position:absolute;}
+/* the machine (Codex's art, build 9): its dark inside behind, its body in front with the round window see-through - the belt and
+   the boxes pass between them; lamps that blink and a glow inside while it works */
+.sf-mb,.sf-mf{left:880px;top:110px;width:660px;height:580px;}
+.sf-mb{z-index:1;} .sf-mf{z-index:5;pointer-events:none;}
+.sf-mb > img,.sf-mf > img{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.sf-m-glow{position:absolute;left:210px;top:312px;width:240px;height:200px;border-radius:50%;opacity:0;transition:opacity .5s;
+  background:radial-gradient(closest-side,rgba(255,233,168,.85),rgba(255,233,168,0));}
+.sf-working .sf-m-glow{opacity:1;animation:sfGlow .5s ease-in-out infinite alternate;}
+@keyframes sfGlow{to{opacity:.45;}}
+.sf-lamp{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;opacity:0;
+  background:radial-gradient(closest-side,rgba(255,255,230,.95),rgba(255,240,120,.5) 55%,rgba(255,240,120,0));}
+.sf-l1{left:158px;top:227px;} .sf-l2{left:158px;top:277px;} .sf-l3{left:508px;top:227px;} .sf-l4{left:508px;top:277px;}
+.sf-working .sf-lamp{animation:sfBlink .36s steps(2,jump-none) infinite;}
+.sf-working .sf-l2,.sf-working .sf-l3{animation-delay:.18s;}
+@keyframes sfBlink{50%{opacity:1;}}
+/* its face on the screen: idle, working, happy */
+.sf-face{position:absolute;left:210px;top:194px;width:240px;height:96px;}
+.sf-face svg{width:100%;height:100%;display:block;fill:none;stroke:#35E4EF;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 6px rgba(53,228,239,.6));}
+.sf-face g{display:none;}
+.sf-face[data-m="idle"] .f-idle,.sf-face[data-m="work"] .f-work,.sf-face[data-m="happy"] .f-happy{display:inline;}
+.sf-face[data-m="work"] .f-work circle{stroke-dasharray:22 10;animation:sfSpin .8s linear infinite;transform-box:fill-box;transform-origin:center;}
+@keyframes sfSpin{to{transform:rotate(360deg);}}
+.sf-steam{position:absolute;left:476px;top:80px;width:1px;height:1px;}
+.sf-steam i{position:absolute;left:-36px;top:-36px;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle,#fff 42%,rgba(255,255,255,0) 72%);}
+.sf-spk{position:absolute;left:0;top:0;margin:-18px 0 0 -14px;font-style:normal;font-size:34px;line-height:1;color:#FFE27A;text-shadow:0 0 8px #fff;}
+/* the belt (Treat Town's colours): slats on top (--o moves them), rollers (--r turns them), legs; it runs through the machine */
+.sf-bl{left:270px;top:548px;width:3300px;height:142px;z-index:2;--o:0px;--r:0deg;}
+.sf-bl-top{position:absolute;left:0;right:0;top:0;height:40px;border-radius:30px 0 0 0;background:url("assets/game/belt_slat.webp") var(--o) 0/108px 40px repeat-x;}
+.sf-bl-side{position:absolute;left:0;right:0;top:38px;height:50px;border-radius:0 0 0 30px;background:#12305A;border-top:5px solid #FFD04A;border-bottom:5px solid #E9A21A;
+  border-left:5px solid #FFD04A;box-sizing:border-box;}
+.sf-rl{position:absolute;top:1px;width:36px;height:36px;margin-left:-18px;background:url("assets/game/belt_roller.webp") 0 0/100% 100%;transform:rotate(var(--r));}
+.sf-lg{position:absolute;top:84px;width:32px;height:58px;margin-left:-16px;background:url("assets/game/belt_leg.webp") 0 0/100% 100%;}
+.sf-deco{left:0;top:0;width:1px;height:1px;z-index:3;}
+.sf-boxes{left:0;top:0;width:1px;height:1px;z-index:4;}
+.sf-boxes.sf-top{z-index:7;}
+.sf-veil{left:-3000px;top:-3000px;width:8000px;height:8000px;z-index:6;background:#170C26;opacity:0;pointer-events:none;}
+
+/* ---- the big sweet box (the table) - Codex's mithai box (build 9): the open box, three compartments in it (their places
+   measured on the art), ribbon tags on its rim, «मिठाई» on its plate; the closed box rises over it; the ribbon wraps it ---- */
+.sf-box{position:absolute;width:1040px;height:450px;}
+/* build 11: Codex's box in layers (box2_*, half size): the back (walls, floor, dividers) · the compartments with the sweets ·
+   the front wall (hides their feet) · the lid (drops on) · the ribbon · the number on the front wall's label */
+.sf-bk,.sf-fw,.sf-lid,.sf-ribbon,.sf-ribbon img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
+.sf-bk{z-index:0;filter:drop-shadow(0 20px 20px rgba(0,0,0,.38));}
+.sf-fw{z-index:2;filter:drop-shadow(0 16px 16px rgba(0,0,0,.32));pointer-events:none;}
+.sf-lid{z-index:3;opacity:0;pointer-events:none;}
+.sf-comp{position:absolute;top:110px;height:196px;border-radius:14px;z-index:1;}
+.sf-c-h{left:52px;width:268px;} .sf-c-t{left:350px;width:420px;} .sf-c-o{left:800px;width:190px;}
+.sf-tag{position:absolute;left:50%;top:-50px;transform:translateX(-50%);z-index:5;padding:0 30px;height:44px;line-height:46px;color:#fff;font-weight:800;font-size:26px;white-space:nowrap;
+  clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);}
+.sf-c-h .sf-tag{background:#1E56B8;} .sf-c-t .sf-tag{background:#2E7D0F;} .sf-c-o .sf-tag{background:#C46A00;}
+.sf-slots{position:absolute;inset:0;}
+.sf-box .sf-u{position:absolute;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px rgba(90,50,10,.24));}
+.sf-box .sf-u::before{content:"";position:absolute;left:8%;right:8%;bottom:-3px;height:9px;z-index:-1;
+  border-radius:50%;background:radial-gradient(ellipse,rgba(88,54,17,.30),transparent 72%);}
+.sf-box .sf-u-t,.sf-fly.sf-u-t{background-image:url("assets/game/sweet_tray_10.webp");}
+.sf-box .sf-u-t::after,.sf-fly.sf-u-t::after{content:"10";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:23px;height:19px;border:1px solid #c9aa42;border-radius:4px;background:#438b13;color:#fff;
+  font:800 12px/19px var(--font-hi);text-align:center;box-sizing:border-box;}
+.sf-tag{transition:opacity .3s;} .sf-closed .sf-tag{opacity:0;}
+.sf-shut .sf-comp{visibility:hidden;}
+.sf-comp.sf-lit{box-shadow:0 0 0 6px #FFD84A,0 0 24px 8px rgba(255,216,74,.85);}
+.sf-comp.sf-lit .sf-u{animation:sfPulse .9s ease-in-out infinite;}
+@keyframes sfPulse{50%{scale:1.08;}}
+.sf-ribbon{opacity:0;pointer-events:none;z-index:4;}
+.sf-num{position:absolute;left:410px;top:322px;width:220px;height:86px;opacity:0;z-index:5;
+  font-weight:800;font-size:74px;line-height:92px;text-align:center;color:#012F76;}
+
+/* ---- the sweets ---- */
+.sf-u{position:relative;flex:none;background:0 0/100% 100% no-repeat;}
+.sf-u-h{width:84px;height:84px;background-image:url("assets/game/sweet2_100.webp");}
+.sf-u-t{width:50px;height:200px;background-image:url("assets/game/sweet2_10.webp");}
+.sf-u-o{width:48px;height:48px;background-image:url("assets/game/sweet_1.webp");}
+.sf-u.sf-tap{cursor:pointer;}
+.sf-fly{position:absolute;z-index:40;pointer-events:none;}
+/* the end: the four packed orders on the belt */
+.sf-gift{position:absolute;top:452px;width:128px;height:128px;background:url("assets/game/gift_icon.webp") 0 0/100% 100%;}
+.sf-gift span{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);background:#fff;border-radius:14px;padding:4px 10px;font-weight:800;font-size:32px;line-height:1;
+  box-shadow:0 0 0 3px #FFD84A;}
+
+/* ---- the UI: the progress, the ticket, Swiftie and his speaker, the bubble, the + bar ---- */
+.sf-ui{left:0;top:0;width:1333px;height:750px;pointer-events:none;}
+.sf-ui > *{position:absolute;pointer-events:auto;}
+.sf-hide{display:none !important;}
+/* the progress (build 8): a white pill - «ऑर्डर», then four stops on a track; the order being made glows gold, a packed one
+   is a little pink gift; the track fills as orders are packed */
+.sf-prog{left:22px;top:18px;height:66px;padding:0 22px 0 18px;display:flex;align-items:center;gap:14px;border-radius:33px;
+  background:rgba(255,253,246,.96);box-shadow:0 6px 0 rgba(0,0,0,.08),0 10px 20px rgba(60,20,0,.2);}
+.sf-pg-lbl{font-weight:800;font-size:24px;color:#C2185B;}
+.sf-pg-track{position:relative;display:flex;gap:22px;align-items:center;}
+.sf-pg-track::before{content:"";position:absolute;left:20px;right:20px;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:#F3D9C4;}
+.sf-pg-fill{position:absolute;left:20px;top:50%;height:8px;margin-top:-4px;border-radius:4px;width:0;max-width:calc(100% - 40px);
+  background:linear-gradient(90deg,#FF7FB0,#E83E8C);}
+.sf-pg-s{position:relative;width:42px;height:42px;border-radius:50%;background:#FFF6EA;box-shadow:inset 0 0 0 3px #F0C9A8;display:flex;align-items:center;justify-content:center;}
+.sf-pg-s span{font-weight:800;font-size:20px;color:#C9A285;line-height:1;}
+.sf-pg-s.cur{background:#FFF3C4;box-shadow:inset 0 0 0 4px #F5B301,0 0 0 5px rgba(245,179,1,.28);animation:sfCur 1.2s ease-in-out infinite;}
+.sf-pg-s.cur span{color:#B07800;}
+@keyframes sfCur{50%{box-shadow:inset 0 0 0 4px #F5B301,0 0 0 10px rgba(245,179,1,.12);}}
+.sf-pg-gift{position:absolute;inset:-4px;opacity:0;transform:scale(.4);transition:opacity .3s,transform .4s cubic-bezier(.2,1.6,.4,1);
+  background:url("assets/game/gift_icon.webp") 0 0/100% 100%;}
+.sf-pg-s.done{background:none;box-shadow:none;}
+.sf-pg-s.done span{opacity:0;}
+.sf-pg-s.done .sf-pg-gift{opacity:1;transform:scale(1);}
+.sf-ticket{left:666px;top:6px;margin-left:-170px;width:340px;height:165px;background:url("assets/game/order_ticket.webp") 0 0/100% 100% no-repeat;transform-origin:50% 0;
+  filter:drop-shadow(0 10px 14px rgba(40,10,30,.3));text-align:center;}
+.sf-tk-head{margin-top:7px;height:34px;color:#fff;font-weight:800;font-size:24px;line-height:37px;}
+.sf-tk-body{display:flex;align-items:center;justify-content:center;font-weight:800;line-height:1;white-space:nowrap;padding:14px 10px 0;}
+.sf-tk-num{font-size:84px;gap:2px;}
+.sf-tk-exp{font-size:52px;gap:6px;padding-top:32px;}
+.sf-tk-exp i{font-style:normal;color:#012F76;}
+.sf-sw{left:0;top:232px;width:376px;height:470px;pointer-events:none;filter:drop-shadow(0 10px 12px rgba(80,30,0,.22));}   /* build 11: Codex's poses */
+.sf-sw img{position:absolute;inset:0;width:100%;height:100%;display:none;}
+.sf-sw img.on{display:block;}
+/* the demo (first order): Swiftie peeks up at the bottom left; a hand taps the सैकड़ा + */
+.sf-hand{left:0;top:0;width:86px;height:108px;pointer-events:none;z-index:45;transform-origin:40% 15%;}   /* NH: the engine hand's size, its fingertip at (34.2, 15.8) */
+.sf-hand img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3));}
+.sf-bubble{left:300px;top:90px;width:460px;height:282px;transform-origin:16% 96%;}   /* build 11: right of Swiftie, its tail at his head, clear of the progress */   /* build 10: its tail at Swiftie's head */
+.sf-bubble.sf-b-end{left:300px;top:80px;width:480px;height:294px;}
+.sf-bubble img{position:absolute;inset:0;width:100%;height:100%;}
+.sf-bubble p{position:absolute;left:12%;right:11%;top:8%;bottom:19%;margin:0;display:grid;place-items:center;text-align:center;
+  font-weight:800;font-size:31px;line-height:1.38;color:#7A3A0A;}
+.sf-bubble p span{display:block;width:100%;overflow-wrap:break-word;}
+.sf-bar{left:666px;top:610px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;}
+/* the sources (build 8): a card per sweet - its − on the left, the sweet and its name (tap = add), its + on the right */
+.sf-src{position:relative;width:236px;height:112px;border:4px solid #fff;border-radius:28px;background:#FFF8EC;display:flex;align-items:center;justify-content:space-between;
+  padding:0 8px;box-shadow:0 6px 0 #E8C9A0,0 10px 18px rgba(0,0,0,.3);}
+.sf-src.off{opacity:.55;filter:grayscale(.5);}
+.sf-src-face{border:0;background:none;padding:0;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;width:112px;}
+.sf-src-ic{height:70px;display:flex;align-items:center;justify-content:center;}
+.sf-src-h .sf-u{scale:.8;} .sf-src-t .sf-u{scale:.52;rotate:90deg;} .sf-src-o .sf-u{scale:1.05;}
+.sf-src-ic .sf-u{transform-origin:50% 50%;}
+.sf-src-lbl{font-weight:800;font-size:22px;line-height:1;}
+.sf-src-h .sf-src-lbl{color:#1E56B8;} .sf-src-t .sf-src-lbl{color:#2E7D0F;} .sf-src-o .sf-src-lbl{color:#C46A00;}
+.sf-pl,.sf-mi{width:50px;height:50px;border-radius:50%;border:0;padding:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:38px;line-height:50px;text-align:center;flex:none;}
+.sf-pl{background:#FCB717;color:#012F76;box-shadow:inset 0 -5px 0 #D98E00,0 3px 0 rgba(0,0,0,.12);}
+.sf-mi{background:#FFE1EC;color:#C2185B;box-shadow:inset 0 -5px 0 #F3A9C4,0 3px 0 rgba(0,0,0,.1);}
+.sf-pl.off,.sf-mi.off{opacity:.38;pointer-events:none;}
+.sf-pl.pulse,.sf-mi.pulse{animation:sfPulse 1s ease-in-out infinite;}
+.sf-src.off .sf-src-face{pointer-events:none;}
+.sf-pack.pvh-check{position:relative;margin-left:16px;}
+/* Treat Town's candy-swirl scene change */
+.sf-wipe{left:0;top:0;width:1333px;height:750px;z-index:60;display:none;overflow:hidden;pointer-events:none;}
+.sf-wipe.on{display:block;pointer-events:auto;}
+.sf-swirl{position:absolute;left:-184px;top:-475px;width:1700px;height:1700px;}
+.sf-swirl img{width:100%;height:100%;display:block;}
+@media (prefers-reduced-motion:reduce){ .sf-comp.sf-lit .sf-u,.sf-working .sf-lamp,.sf-working .sf-m-glow,.sf-pl.pulse,.sf-mi.pulse,.sf-pg-s.cur{animation:none;} }
+
 /* ===== TEMP (user 2026-12-07): everything OUTSIDE the 16:9 stage darkened, to see the usable room on any screen.
    An outer shadow is painted only outside its box, so the stage itself is untouched and taps pass through.
    REMOVE THIS BLOCK before hand-over. ===== */
@@ -3083,3 +3241,17 @@ body.vo-busy #slideHost .pvh-srcbar .pv-src{pointer-events:none !important;}
 @keyframes ttTrayIn{from{opacity:0;scale:.85;}to{opacity:1;scale:1;}}
 .tt-candy{filter:drop-shadow(0 5px 4px rgba(60,20,0,.3));}
 @media (prefers-reduced-motion:reduce){ .tt-veil{transition:none;} .tt-ctray{animation:none;} }
+
+/* Flat 2D cover: the fixed shell and all controls retain their existing geometry. */
+.sg-story .cb-scene{position:absolute;inset:0;overflow:hidden;border-radius:32px;pointer-events:none;isolation:isolate;background:#fff0d8;}
+.cb-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.sg-story .sg-content{top:29px;}
+.sg-story #sgTitle,.sg-story #sgTitle.compact{font-size:66px;line-height:1.35;letter-spacing:0;max-width:1080px;
+  color:#49316e;text-shadow:0 3px 0 #fff9;animation:none;}
+.cb-group{position:absolute;inset:0;}
+.cb-slab,.cb-rod,.cb-one{position:absolute;overflow:visible;filter:drop-shadow(0 3px 0 #55371824);}
+.cb-slab{width:176px;height:176px;}.cb-rod{width:24px;height:176px;}.cb-one{width:26px;height:26px;}
+.cb-piece{transform-box:fill-box;transform-origin:center;}
+.cb-ground{position:absolute;top:469px;height:12px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse,#653b1926,transparent 70%);}
+@media(prefers-reduced-motion:reduce){.cb-piece{animation:none!important;}}

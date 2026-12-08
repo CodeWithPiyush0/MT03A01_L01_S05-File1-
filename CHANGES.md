@@ -1,3 +1,159 @@
+# MT03A01_L01_S05 — build 14 (2D cover and larger blocks only, 2026-12-08)
+
+- Converted the cover illustration to flat 2D cartoon art. Both children have empty hands.
+- Removed the number, expanded values and plus signs from the cover DOM and styles. The title remains.
+- Replaced the small shaded block images with larger cover-only 2D graphics: hundred grids and ten rods are 176 px
+  tall; individual units are 26 px. Each hundred contains exactly 100 cells and each ten contains exactly 10 cells.
+- Blue strips assemble into hundred grids, green cubes form ten rods, and orange units drop into place. The first
+  formation follows the greeting, then repeats gently. Reduced-motion mode shows the completed blocks.
+- Runtime background: `assets/cover_number_workshop_2d.webp`. ImageGen source/prompt and review images are in
+  `art_source/codex5/`. The fixed controls, rectangle and outside layout are preserved.
+
+Validation: protected layout matched the earlier baseline; no numeral/equation overlay nodes or text remain in the
+cover scene; block cell counts, formation animation and Play-to-lesson transition passed with zero page errors.
+Review: `art_source/codex5/review/index.html`.
+
+# MT03A01_L01_S05 — build 13 (gates removed, illustrated cover, 2026-12-08)
+
+- Removed both gate overlays, dark gate interiors, machine-body masks and gate movement hooks. The machine keeps
+  its original body and centre wrapping window; the parcel sequence is unchanged.
+- Replaced the sparse cover cards with a generated sunny number-building illustration. Real lesson blocks gather
+  into 243, then spread into 200 + 40 + 3. The first sequence follows the existing greeting cues, followed by a quiet
+  repeating demonstration. Reduced-motion mode shows the final place-value arrangement without animation.
+- The entire new scene is clipped inside the existing rectangle. Swifty, speaker, play button, card geometry and
+  outside background retain their previous layout values. The title stays still.
+- New art: `assets/cover_number_workshop.webp`; source and ImageGen prompt: `art_source/codex4/`.
+  `tools/qa_cover.cjs` compares the protected geometry with the saved baseline and checks play-through from the cover.
+
+Validation: fixed cover geometry and outside background matched the saved baseline; both animation states rendered;
+Play entered the lesson. The game passed add/remove, full-box layout, VO mouth timing, pause closure and parcel packing,
+with zero gate/curtain elements and zero page errors. Review: `art_source/codex4/review/index.html`.
+
+# MT03A01_L01_S05 — build 12 (conveyor tunnels, VO timing and box placement, 2026-12-08)
+
+- Replaced the separate gold-sill arches and curtains with pink-rimmed conveyor tunnels cut into the machine body.
+  Belt and parcel layers pass through the openings; the centre wrapping window stays transparent.
+- Swiftie addresses the camera during narration using a new front-facing closed/half/open beak set. The three WebPs
+  are lossless and share the same body pixels. Source PNGs and ImageGen prompts are in `art_source/codex3/`.
+- Replaced the random 115 ms mouth loop with 25 ms cues measured from the actual game voice recordings. The active
+  clip's `currentTime` selects each frame. Silence, pause, buffering and completion close the mouth.
+- Hundreds use larger crates for small sets and perspective rows for larger sets. Tens lie flat in rows on the box
+  floor, with upright number labels and contact shadows. The front wall hides the feet of the standing crates.
+  Ones keep their existing placement. Add, remove, count and pack behaviour are preserved.
+
+After replacing a game VO, run `node tools/build_factory_lipsync.cjs` to regenerate
+`assets/game/factory-speech-cues.js`. The builder uses Playwright/Chromium's Ogg decoder. `PLAYWRIGHT_MODULE` can
+point to an installed Playwright package; `CHROME_PATH` can select Chrome. No online service is used for audio cues.
+Run `node tools/qa_factory_visual.cjs` for muted browser checks and screenshots under `art_source/codex3/review/`.
+
+Validation: muted headless Chrome passed add/remove, nine items per place with no compartment overflow, narration
+mouth changes and pause closure, and parcel packing through both tunnels, with zero page errors. Direct `file://`
+opening also passed; the SVG body mask is embedded in CSS to avoid local-file CORS restrictions. The game viewport
+uses `overflow:clip` while active so button focus cannot scroll the fixed stage. Review: `art_source/codex3/review/index.html`.
+
+# MT03A01_L01_S05 — build 11 (Codex's round-2 art in the game, 2026-12-08)
+
+User: "codex has generated assets now use it and complete my game asap". All of round 2 is in (`assets/game/*.webp`;
+the PNGs, Codex's previews and its notes in `art_source/codex2/`):
+- **Swiftie** (12 poses): in the intro he peeks in from the left edge, walks in (4-step walk), waves and talks; his beak
+  moves with the voice (closed / half / open, swapped while the voice plays). At the end he walks in, jumps for joy,
+  talks, and jumps again. Still never on the table screen. His bubble sits to his right, its tail at his head, clear of
+  the progress pill.
+- **The box**, in layers, seen from the front: the sweets stand *in* it, in rows from the front wall back (a back row a
+  little smaller and higher), the front wall hiding their feet; they glide aside when one is added or taken out. Closing:
+  the lid drops on and lands with a bump, the order's number on the front label; inside the machine the ribbon and bow.
+  No word on the box.
+- **The sweets**, one family: a roll of 10 of the single swirl candy (दहाई) and a crate of 10 rolls (सैकड़ा).
+- **The gates**: Codex's arches, with the swinging strips and the dark tunnel.
+- The factory behind the table a little darker (0.92).
+- The five round-1 files no longer used (box_open / box_closed / box_ribbon / sweet_100 / sweet_10 .webp) removed from
+  `assets/game/` (their PNGs stay in `art_source/codex/`); ASSET_SIZES regenerated.
+
+Test: headless Chrome, muted, the whole game: the intro, the demo, a wrong answer put right with −, all 4 orders packed
+through both gates, the end - 0 console errors.
+
+# MT03A01_L01_S05 — build 10 (the game, 7 points, 2026-12-08)
+
+| # | Point (user's words, short) | Done | Proof |
+|---|---|---|---|
+| G1 | "The machine should have gate from both side … visually its not visible" | ✅ | A gate on each side of the machine, drawn in code: a mint hood with a gold rim and sill, dark inside, plastic strips. The box goes in through the left gate and out of the right one, seen through the opening; the strips swing as it pushes through. (Codex art optional - CODEX_ASSETS.md, round 2, D) |
+| G2 | "the speech bubble should be near swifty" + new Swiftie poses by Codex | ✅ / ⏳ | The bubble moved next to Swiftie, its tail at his head (intro and end). The prompts for 12 poses are in CODEX_ASSETS.md, round 2, A (stand, talk ×2, wave, wave-talk ×2, peek, walk ×4, cheer); reference stills in `art_source/swiftie_ref/`. Wired in when they arrive |
+| G3 | The open box "looks pasted from top"; no «मिठाई» on the box; the tens block | ✅ / ⏳ | «मिठाई» removed (the plate is blank). A new box in layers seen from the front (back, front wall, lid, ribbon) and a matching sweet family (a roll of 10 swirl candies, a crate of 10 rolls) - prompts in CODEX_ASSETS.md, round 2, B and C; wired in when they arrive |
+| G4 | "Remove swifty from the screen when we need to add blocks" | ✅ | Swiftie no longer peeks up on the table screen; the first order's demo is the hand alone, with his voice |
+| G5 | "the hand nudge should be on the buttons, currently its slightly left" | ✅ | The game places the hand itself: its fingertip on the button's middle (the engine's "under the button" spot was pushed up by the stage's foot). Measured: fingertip (391, 668), button centre (391, 666) |
+| G6 | "In all the levels the question should simple number 342 not 300+40+2" | ✅ | All four orders show digits (405 and 158 were number sentences) |
+| G7 | "we don't need tick icon on the box" | ✅ | The green tick on the order ticket removed (the stamp sound stays) |
+
+Tests: headless Chrome, muted: the intro, the demo, a wrong answer put right, the first packing through both gates, the
+second order's ticket, the idle hand - 0 console errors.
+
+# MT03A01_L01_S05 — build 9 (Codex's art for the game, 2026-12-08)
+
+| # | Point (user's words) | Done | Proof |
+|---|---|---|---|
+| L1 | "codex has generated assets now use it" | ✅ | All 13 pieces are in the game: the machine and its inside, the belt's slat strip, roller and leg, the box of 100, the pack of 10, the single sweet, the box open / closed / ribbon, the gift icon (progress and the end), the order ticket. Converted to WebP for the lesson (about 0.55 MB in all, from about 10 MB of PNG); the PNGs, Codex's prompt record and its preview moved to `art_source/codex/`. The coded machine (`sfMachine`) and the CSS sweets / box are removed. The compartments are placed on the box art; the place tags sit on its rim (hidden once it is closed); «मिठाई» on its plate; the ribbon wraps the box from the bottom up in the window, then a little boing |
+| L2 | "remove extra games folder from this file as we've already copy it in the other folder" | ✅ | `_game_demos/` deleted from the lesson folder. Checked first: all 51 of its files are in `F:\CG Game\FLN\Game_Demos_Place_Value_HTO\` (its `_src/` voice sources were the only thing missing there and were copied over first) |
+
+Tests: headless Chrome, muted, 1333 × 750: the intro, Swiftie's demo, a wrong answer put right with −, the first packing, the next box - 0 console errors.
+
+# MT03A01_L01_S05 — build 8 (the game, the user's 12 points on build 7, 2026-12-08)
+
+The table below has build 8's rows; build 7's follows it, and every row there still holds unless a point here changed it.
+
+| # | Point (user's words, shortened) | Done | Proof |
+|---|---|---|---|
+| K1 | Simplify the machine: remove the two windows at its ends, keep only the round one | ✅ | The tunnels, flaps and rims are gone (`sfMachine`). The box now goes in behind the machine's body and is seen only through the round window, where it is wrapped |
+| K2 | Remove the speaker button; darker behind the table | ✅ | No speaker in the game. The veil goes to 86 % (was 74 %) |
+| K3 | Both a plus and a minus button | ✅ | Each sweet's card has a − (left) and a + (right); tapping the sweet itself also adds. − takes the last one out (it flies back). Off when it can do nothing (− at 0, + at 9). On the third wrong try the hand shows the + or the − as needed |
+| K4 | On the first level Swiftie fills the hundreds row himself, showing how | ✅ | On order 1 (342) Swiftie peeks up at the bottom left and a hand taps the सैकड़ा + three times on «एक, दो, तीन» (new line `vo_gs_demo`), then «अब आपकी बारी!…» (`vo_gs_demo2`) and the child does the tens and ones |
+| K5 | Fix the speech bubble's position or remove it; its text centred | ✅ | Smaller (500 × 306), beside Swiftie, clear of the machine; its text centred in the bubble's body (the art's body, not its tail) |
+| K6 | Trim the intro; the sweets on the belt only if needed | ✅ | The intro is one line now (`vo_gs_hi`, 7 s): Swiftie peeks, steps in, says hello, then the swirl. About 13 s to the first table (was about 28 s). No sweets on the belt; the sweets are shown in Swiftie's demo instead. `vo_gs_intro1/2/3` are no longer used |
+| K7 | A new box design; the current one is too basic | ✅ | A mithai gift box: pink with white dots, a gold line inside its rim, gold rivets at its corners, cream liners with a stitched edge and a gold border, ribbon-shaped place tags, a gold «मिठाई» plaque; the lid matches |
+| K8 | No tick icon on the box | ✅ | Removed |
+| K9 | A new progress bar | ✅ | A white pill top left: «ऑर्डर» and four stops on a track; the order being made glows gold, a packed one turns into a little pink gift, and the track fills |
+| K10 | More cool sounds | ✅ | Made in code (WebAudio, `SND` in the module, quieter under the voice): a soft click for every roller the box passes, Swiftie's boing, the lights going down and up, the ticket stamp, the lid, the machine's motor, the ribbon zip, the bow pop, a bell when it is wrapped, a fanfare when an order is done. Plus Treat Town's files as before |
+| K11 | A submenu in the dev menu to test every level | ✅ | Dev menu (`?dev=1`): «मिठाई फ़ैक्टरी · लेवल» — intro, level 1–4, end. Also in the URL: `index.html?slide=13&sf=3` (or `sf=end`). A level started this way shows the earlier orders as packed |
+| K12 | Which art Codex should make, with prompts | ✅ | `CODEX_ASSETS.md`: the machine, three belt pieces, the three sweets, the box open / closed / ribbon, a gift icon, the ticket - each with its size and a prompt |
+
+Tests: headless Chrome, muted, 1333 × 750: the whole game (intro, Swiftie's demo, a wrong answer put right with −, 4 orders, end), 0 console errors; jumps to level 3 and to the end; screenshots of the intro, the demo and every second of the first packing.
+
+# MT03A01_L01_S05 — build 7 (the game, the user's review of build 6, 2026-12-08)
+
+The user's 4 points on मिठाई फ़ैक्टरी, with a Treat Town screenshot. Build 6's table follows below; every row still holds unless a point here changed it.
+
+| # | Point (user's words, shortened) | Done | Proof |
+|---|---|---|---|
+| H1 | When the table appears the focus is on the table and the things to add: no Swiftie on that screen, the background goes dark | ✅ | While the child builds, a dark veil (`.sf-veil`, 74 %) covers the wall, belt and machine; only the box (the table), the order ticket, the + buttons, the pack button, the speaker and the progress icons are above it. Swiftie is not on this screen |
+| H2 | The intro like Treat Town: Swiftie peeks from the left, then comes in and introduces the game; the machine view the same; a similar or better transition to the table | ✅ | Treat Town's front view: the belt runs into the machine on the right and is already moving. Swiftie leans in from the left edge (line 1), then steps in with a hop while the machine and belt slide aside (Treat Town's beat). The three sweets drop onto the belt on their words (line 2); the order 342 swings down (line 3). Then Treat Town's candy-swirl wipe (its own `candy_swirl` art, now `assets/game/swirl.webp`) takes it to the first table |
+| H3 | Use the moving conveyor belt; if it doesn't work, make a new machine and belt | ✅ | A new belt in Treat Town's colours (navy slats, yellow trim, rollers, legs), drawn in CSS. Its slats slide and its rollers turn exactly as far as the box on it moves, so the box never slides on a still belt. Treat Town's animated belt plays at one fixed speed, so it could not stay in step with the box |
+| H4 | The box passing through the machine doesn't look good, nor the machine; new assets if needed, all working; the belt, the pass and the packing a little slower so it is clear how things work | ✅ | A new machine, drawn in SVG in Treat Town's colours (`sfMachine` in `app.js`): a tunnel in (left) and a tunnel out (right), each with flaps that swing as the box pushes through; a round window in the middle; a face screen, blinking lights and a steaming chimney while it works. The box goes behind the machine's front, so it really goes in. Through the window the child sees the ribbon go round the box and the bow pop on, with sparkles; then it comes out of the other side packed. Slower: close 1.5 s, back to the belt 1.4 s, into the machine 3.6 s, wrapping 2.6 s, out 3 s, off 2.4 s |
+
+**One box, two sizes.** The table and the parcel on the belt are the same element: when the order is right it closes and shrinks back onto the belt as the factory lights up; for the next order an empty box rides in on the belt and grows into the table as the factory goes dark.
+
+**Art.** All of it is code (CSS / SVG), so it can be swapped for Codex art later without changing the game: the machine (`sfMachine`), the belt (`.sf-bl`), the sweets (`.sf-u-*`), the box (`.sf-box`). `machine_full.webp` and `belt_front.webp` (build 6, `tools/make_factory_art.py`) are no longer used.
+
+Tests: headless Chrome, muted, 1333 × 750: the whole game (intro, 4 orders with one wrong answer, end), 0 console errors; the help ladder (w1, w2 lit digit and place, w3 hand on the सैकड़ा button, idle hand) checked again. Screenshots of every second of the first packing.
+
+# MT03A01_L01_S05 — build 6 (the game: मिठाई फ़ैक्टरी, 2026-12-08)
+
+The user compared five demo games and chose **मिठाई फ़ैक्टरी** (sweet factory), with 3 changes. Build 5's table follows below; every row still holds.
+
+| # | Point (user's words, shortened) | Done | Proof |
+|---|---|---|---|
+| G0 | Put मिठाई फ़ैक्टरी in the main file; don't delete the other games; copy all of them to `F:\CG Game\FLN` with new file names | ✅ | New module `HTO_SWEETS` in `app.js`; the GAME slide uses it. The old `HTO_ORDERS` code is still in `app.js`, unused. The five demos are in `F:\CG Game\FLN\Game_Demos_Place_Value_HTO\` as `PV_Game_A_Candy_Factory.html`, `…_B_Rocket_Launch`, `…_C_Number_Express`, `…_D_Ocean_Treasure`, `…_E_Number_Studio` (+ `compare.html`, `index.html`, their own `assets/`); each opened in Chrome, 0 errors, no broken images. (Build 9: `_game_demos/` removed from this folder; the copy is the one to use.) |
+| G1 | The background is too busy; keep it minimal like Treat Town; remove the candy, windows, candy bottles and anything distracting | ✅ | The background is Treat Town's plain wall (`bg_front`) only, a little out of focus. On it: the belt, the machine, the box, the order ticket, Swiftie and the speaker. No props |
+| G2 | Simple flow: intro to the concept (make a number, e.g. 342); after it is made the belt moves, the box goes into the machine and comes out the other side packed, with a success SFX, confetti and «शाबाश आपने एक ऑर्डर पूरा कर लिया», and moves on | ✅ | Intro: Swiftie says what the factory does, then 100 / 10 / 1 sweets are shown one by one as the line names them, then the order 342 appears big and goes to its place. Right answer: ticket stamped, the box's front and lid close, the camera pulls back, the belt runs, the box goes into the machine (it shakes and steams), comes out the other side wrapped with a bow, success chime + confetti + «शाबाश! आपने एक ऑर्डर पूरा कर लिया!», then rides off. 4 orders, then the end screen (the four packed boxes, Swiftie cheering) |
+| G3 | The table takes more space; sweet boxes instead of blocks | ✅ | The box (the table) is 980 × 390 with three compartments, सैकड़ा / दहाई / इकाई. Hundreds are a box of 100 sweets, tens a pack of 10, ones a single sweet. No blocks anywhere in the game |
+| G4 | "make this game the best" | ✅ | GSAP (local, `assets/lib/gsap.min.js`) for the arcs, camera and squash; slight parallax; sweets fly from the + buttons in an arc; a sweet tapped in the box goes back; the machine's face changes (idle / working / happy); progress icons fill per order |
+
+**Help (as before):** wrong 1 — the box wiggles and «ऑर्डर फिर से देखिए…»; wrong 2 — the order's places said one by one, with the ticket digit and its compartment lit; wrong 3 — only the right source is live, with the hand. Idle 12 s brings the hand back.
+
+**Voice:** new Edge stand-ins `vo_gs_intro1/2/3`, `vo_gs_ask`, `vo_gs_next`, `vo_gs_w1`, `vo_gs_ok`, `vo_gs_ok_late`, `vo_gs_end`. Reused: `vo_gm_w3`, `vo_gm_hint1–4`. The old game's `vo_gm_intro*`, `vo_gm_ask`, `vo_gm_ok*` clips are now unused (kept).
+
+**Art:** CSS stand-ins for the sweets (box of 100, pack of 10, single sweet are built in CSS around the existing `candy_h/t/o`) and the order box. `tools/make_factory_art.py` makes `assets/game/machine_full.webp` (the machine, mirrored to a full front) and `assets/game/belt_front.webp`. Final art to come from Codex.
+
+Tests: headless Chrome, muted, 1333 × 750: the whole game (intro, 4 orders with one wrong answer, end) runs in about 125 s, 0 console errors; the help ladder (w1, w2, w3, idle hand) checked separately.
+
 # MT03A01_L01_S05 — build 5 (the user's review of build 4, 2026-12-07)
 
 The user's 5 points, in their order. Build 4's table follows below; every row still holds unless a point here changed it.

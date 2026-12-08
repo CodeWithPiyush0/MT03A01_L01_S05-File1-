@@ -1,0 +1,268 @@
+{
+  "assets": [
+    {
+      "file": "sw_stand.png",
+      "width": 800,
+      "height": 1000,
+      "transparentPixels": 576452,
+      "bounds": {
+        "left": 166,
+        "top": 215,
+        "width": 452,
+        "height": 760
+      }
+    },
+    {
+      "file": "sw_wave.png",
+      "width": 800,
+      "height": 1000,
+      "transparentPixels": 562727,
+      "bounds": {
+        "left": 89,
+        "top": 215,
+        "width": 555,
+        "height": 760
+      }
+    },
+    {
+      "file": "sw_peek.png",
+      "width": 800,
+      "height": 1000,
+      "transparentPixels": 656687,
+      "bounds": {
+        "left": 2,
+        "top": 206,
+        "width": 374,
+        "height": 597
+      }
+    },
+    {
+      "file": "sw_walk1.png",
+      "width": 800,
+      "height": 1000,
+      "transparentPixels": 564727,
+      "bounds": {
+        "left": 118,
+        "top": 215,
+        "width": 560,
+        "height": 760
+      }
+    },
+    {
+      "file": "sw_walk2.png",
+      "width": 800,
+      "height": 1000,
+      "transparentPixels": 584237,
+      "bounds": {
+        "left": 133,
+        "top": 215,
+        "width": 497,
+        "height": 760
+      }
+    },
+    {
+      "file": "sw_walk3.png",
+      "width": 800,
+      "height": 1000,
+      "transparentPixels": 574159,
+      "bounds": {
+        "left": 137,
+        "top": 215,
+        "width": 484,
+        "height": 760
+      }
+    },
+    {
+      "file": "sw_walk4.png",
+      "width": 800,
+      "height": 1000,
+      "transparentPixels": 577834,
+      "bounds": {
+        "left": 86,
+        "top": 215,
+        "width": 478,
+        "height": 760
+      }
+    },
+    {
+      "file": "sw_cheer.png",
+      "width": 800,
+      "height": 1000,
+      "transparentPixels": 538344,
+      "bounds": {
+        "left": 104,
+        "top": 155,
+        "width": 622,
+        "height": 760
+      }
+    },
+    {
+      "file": "box2_back.png",
+      "width": 2080,
+      "height": 900,
+      "transparentPixels": 867212,
+      "bounds": {
+        "left": 21,
+        "top": 180,
+        "width": 2039,
+        "height": 520
+      }
+    },
+    {
+      "file": "box2_front.png",
+      "width": 2080,
+      "height": 900,
+      "transparentPixels": 1354915,
+      "bounds": {
+        "left": 21,
+        "top": 600,
+        "width": 2039,
+        "height": 260
+      }
+    },
+    {
+      "file": "box2_lid.png",
+      "width": 2080,
+      "height": 900,
+      "transparentPixels": 962320,
+      "bounds": {
+        "left": 10,
+        "top": 165,
+        "width": 2060,
+        "height": 475
+      }
+    },
+    {
+      "file": "box2_ribbon.png",
+      "width": 2080,
+      "height": 900,
+      "transparentPixels": 1428796,
+      "bounds": {
+        "left": 20,
+        "top": 165,
+        "width": 2040,
+        "height": 695
+      }
+    },
+    {
+      "file": "sweet2_10.png",
+      "width": 140,
+      "height": 560,
+      "transparentPixels": 44466,
+      "bounds": {
+        "left": 37,
+        "top": 0,
+        "width": 65,
+        "height": 560
+      }
+    },
+    {
+      "file": "sweet2_100.png",
+      "width": 300,
+      "height": 300,
+      "transparentPixels": 4878,
+      "bounds": {
+        "left": 0,
+        "top": 0,
+        "width": 300,
+        "height": 299
+      }
+    },
+    {
+      "file": "sf_gate.png",
+      "width": 200,
+      "height": 360,
+      "transparentPixels": 40896,
+      "bounds": {
+        "left": 0,
+        "top": 14,
+        "width": 200,
+        "height": 331
+      }
+    },
+    {
+      "file": "sw_stand_talk1.png",
+      "width": 800,
+      "height": 1000,
+      "transparentPixels": 576452,
+      "bounds": {
+        "left": 166,
+        "top": 215,
+        "width": 452,
+        "height": 760
+      }
+    },
+    {
+      "file": "sw_stand_talk2.png",
+      "width": 800,
+      "height": 1000,
+      "transparentPixels": 576452,
+      "bounds": {
+        "left": 166,
+        "top": 215,
+        "width": 452,
+        "height": 760
+      }
+    },
+    {
+      "file": "sw_wave_talk1.png",
+      "width": 800,
+      "height": 1000,
+      "transparentPixels": 562727,
+      "bounds": {
+        "left": 89,
+        "top": 215,
+        "width": 555,
+        "height": 760
+      }
+    },
+    {
+      "file": "sw_wave_talk2.png",
+      "width": 800,
+      "height": 1000,
+      "transparentPixels": 562727,
+      "bounds": {
+        "left": 89,
+        "top": 215,
+        "width": 555,
+        "height": 760
+      }
+    }
+  ],
+  "lipSync": [
+    {
+      "file": "sw_stand_talk1.png",
+      "base": "sw_stand.png",
+      "changedPixels": 7858,
+      "changedPixelsOutsideBeak": 0
+    },
+    {
+      "file": "sw_stand_talk2.png",
+      "base": "sw_stand.png",
+      "changedPixels": 9868,
+      "changedPixelsOutsideBeak": 0
+    },
+    {
+      "file": "sw_wave_talk1.png",
+      "base": "sw_wave.png",
+      "changedPixels": 7445,
+      "changedPixelsOutsideBeak": 0
+    },
+    {
+      "file": "sw_wave_talk2.png",
+      "base": "sw_wave.png",
+      "changedPixels": 9183,
+      "changedPixelsOutsideBeak": 0
+    }
+  ],
+  "layers": [
+    {
+      "file": "box2_front.png",
+      "clearRegionErrors": 0
+    },
+    {
+      "file": "box2_ribbon.png",
+      "clearRegionErrors": 0
+    }
+  ]
+}

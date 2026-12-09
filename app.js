@@ -5377,6 +5377,16 @@ const Assets = (function(){
   return { CRIT: CRIT, GATE: GATE, UI: UI, REST: REST, start: start, critical: critical, whenSlide: whenSlide,
            ready: ready, blob: src => blobs.get(src) || null, blobOf: blobOf, url: url, fresh: fresh };
 })();
+/* (user 2026-12-09: "why machine's assets are not loading in live version") a picture whose file fails - a stale cached "not found"
+   of its path, kept by the browser / CDN from before the file shipped (vercel.json lets /assets/ be kept a day) - asks again,
+   twice, at a fresh address no cache holds. Any <img> in the page; a blob: copy's own fallback (Assets.swap) goes first */
+document.addEventListener("error", e =>{
+  const im = e.target; if(!im || im.tagName !== "IMG") return;
+  const now = im.getAttribute("src") || ""; if(!now || /^(blob|data):/.test(now)) return;
+  const path = im._retryPath || (im._retryPath = now.split("?")[0]), n = im._retries = (im._retries || 0) + 1;
+  if(n > 2 || !/^assets\//.test(path)) return;
+  setTimeout(()=>{ if(im.isConnected && (im.getAttribute("src") || "").split("?")[0] === path) im.setAttribute("src", path + "?r=" + Date.now() + n); }, 150 * n);
+}, true);
 /* srcOf(el): the file an element shows - its path, even while it plays a blob: URL of it (Assets) */
 function srcOf(el){ return el ? (el.getAttribute("data-asset") || el.getAttribute("src") || "") : ""; }
 

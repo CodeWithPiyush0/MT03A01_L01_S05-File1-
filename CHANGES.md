@@ -1,3 +1,16 @@
+# MT03A01_L01_S05 — live: machine pictures that failed to load now recover (2026-12-09)
+
+User (screenshot of G9 live, the blue and amber funnels broken): "why machine's assets are not loading in live version, fix it asap".
+
+Found: the code and the files are right - all five machine files are in the pushed commit (GitHub serves them, sizes match), and
+over a local HTTP server (the live path: prefetch + blob: copies) all six machine pictures load. What breaks a picture there is a
+stale cached "not found" of its path: vercel.json lets browsers keep /assets/ responses a day (+ a week stale), so a browser that
+asked for a file before it shipped can keep the miss.
+
+Fix: any <img> under assets/ whose file fails asks again, twice, at a fresh address no cache holds (?r=…), after the blob: copy's
+own fallback. Proven with a local server that refuses the first request of the blue and amber funnels (as a cached miss would):
+both load on the retry; normal serving unchanged. Cache ?v=20261209ze.
+
 # MT03A01_L01_S05 — number machine: the + signs go, the parts stay gone, the machine grows (2026-12-09)
 
 User: "why the plus icon still remain after going inside the funnel, and after going inside the funnel no need to show the

@@ -1,0 +1,31 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "file": "number_machine_body.png",
+      "prompt": "Use case: stylized-concept. Transparent game sprite for a simple child-friendly place-value NUMBER MACHINE, front orthographic view. Only the main machine BODY, wide landscape width:height about2.78:1. Soft glossy mint/turquoise cabinet with large rounded corners, a thin warm gold base strip, small navy feet integrated into lower corners, warm top-left lighting. One large completely EMPTY dark navy rectangular display, rounded gold rim, horizontally centred: display x17%..83%, y20%..76% of body. Display contains NO digits, symbols or face; game draws3 digit windows over it. Cabinet top has a clean smooth edge where3 external funnels will connect (do not draw funnels or pipes). Side panels quiet; tiny screw detail at most. No gears or handles or text, no toys or candy, no decorative clutter. Polished 2.5D cartoon plastic, inviting for grade3 children. Entire body including feet visible on genuine transparent background, small safe margins, no floor or backdrop, no glow. Clear simple silhouette, generous readable screen.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-835ce116-a3e0-443f-8aa0-35efc9dd54e0.png"
+    },
+    {
+      "file": "number_funnel_blue.png",
+      "prompt": "Use case: stylized-concept. Transparent game sprite: ONE toy number-machine funnel, front orthographic view, softly glossy 2.5D cartoon plastic, child-friendly and simple. Wide shallow oval opening at top with thin gold rim, a rounded trapezoid cone tapering to short straight outlet tube bottom. Complete silhouette width:height1.3:1. Royal blue body with light blue face, dark navy hollow opening. Warm top-left lighting and gentle bevels. No text, numbers, labels, sweets, machine body, no extra objects. Genuine transparent background with safe margins. Clean engineered toy part, not busy.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-31b93a27-725f-4b34-b6ee-302bf2d90db7.png"
+    },
+    {
+      "file": "number_funnel_green.png",
+      "prompt": "Use case: stylized-concept. Transparent game sprite: ONE toy number-machine funnel, front orthographic view, softly glossy 2.5D cartoon plastic, child-friendly and simple. Wide shallow oval opening at top with thin gold rim, a rounded trapezoid cone tapering to short straight outlet tube bottom. Complete silhouette width:height1.3:1. Fresh green body with light mint-green face, dark navy hollow opening. Warm top-left lighting and gentle bevels. No text, numbers, labels, sweets, machine body, no extra objects. Genuine transparent background with safe margins. Clean engineered toy part, not busy.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-bee03e2e-35da-49ef-a5b1-9f235966c48e.png"
+    },
+    {
+      "file": "number_funnel_amber.png",
+      "prompt": "Use case: stylized-concept. Transparent game sprite: ONE toy number-machine funnel, front orthographic view, softly glossy 2.5D cartoon plastic, child-friendly and simple. Wide shallow oval opening at top with thin gold rim, a rounded trapezoid cone tapering to short straight outlet tube bottom. Complete silhouette width:height1.3:1. Sunny orange/amber body with light golden face, dark navy hollow opening. Warm top-left lighting and gentle bevels. No text, numbers, labels, sweets, machine body, no extra objects. Genuine transparent background with safe margins. Clean engineered toy part, not busy.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-aea26e7e-88ce-4578-83c9-76939306f60e.png"
+    },
+    {
+      "file": "number_gear.png",
+      "prompt": "Use case: stylized-concept. Transparent game animation sprite. ONE round eight-tooth toy machine gear, viewed exactly front-on, centred on square canvas, rotationally symmetric silhouette, circular navy centre socket with small mint hub. Rounded chunky gold teeth and warm yellow face, soft 2.5D glossy plastic, top-left soft lighting, clean simple shape for primary-school number machine. No perspective tilt, no text or symbols or face or other objects, no floor or external shadow. Genuine transparent background, entire gear with safe margin. Designed to rotate smoothly around exact image centre.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-39aeff1a-53a0-47de-8c1d-64f5c0f6ee78.png"
+    }
+  ],
+  "runtime": "assets/number_machine/"
+}

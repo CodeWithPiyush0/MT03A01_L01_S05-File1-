@@ -1,0 +1,281 @@
+{
+  "errors": [],
+  "mouthSamples": [],
+  "scrolled": [],
+  "table": {
+    "state": {
+      "live": true,
+      "busy": false,
+      "fin": false,
+      "ri": 0,
+      "wr": 0,
+      "guided": null,
+      "last": "ask",
+      "n": [
+        3,
+        2,
+        2
+      ],
+      "box": true,
+      "alive": true
+    },
+    "items": [
+      {
+        "kind": "h",
+        "x": 16,
+        "y": 68,
+        "w": 148,
+        "h": 120
+      },
+      {
+        "kind": "h",
+        "x": 176,
+        "y": 68,
+        "w": 148,
+        "h": 120
+      },
+      {
+        "kind": "h",
+        "x": 336,
+        "y": 68,
+        "w": 148,
+        "h": 120
+      },
+      {
+        "kind": "t",
+        "x": 11,
+        "y": 38,
+        "w": 22,
+        "h": 150
+      },
+      {
+        "kind": "t",
+        "x": 36,
+        "y": 38,
+        "w": 22,
+        "h": 150
+      },
+      {
+        "kind": "o",
+        "x": 5,
+        "y": 63,
+        "w": 60,
+        "h": 53
+      },
+      {
+        "kind": "o",
+        "x": 5,
+        "y": 2,
+        "w": 60,
+        "h": 53
+      }
+    ],
+    "mask": "none"
+  },
+  "fullBox": {
+    "counts": [
+      9,
+      9,
+      9
+    ],
+    "overflow": []
+  },
+  "trays": {
+    "hundreds": [
+      {
+        "x": 90,
+        "foot": 188,
+        "z": 1,
+        "count": 100,
+        "label": "100"
+      },
+      {
+        "x": 250,
+        "foot": 188,
+        "z": 1,
+        "count": 100,
+        "label": "100"
+      },
+      {
+        "x": 410,
+        "foot": 188,
+        "z": 1,
+        "count": 100,
+        "label": "100"
+      },
+      {
+        "x": 90,
+        "foot": 159,
+        "z": 2,
+        "count": 100,
+        "label": "100"
+      },
+      {
+        "x": 250,
+        "foot": 159,
+        "z": 2,
+        "count": 100,
+        "label": "100"
+      },
+      {
+        "x": 410,
+        "foot": 159,
+        "z": 2,
+        "count": 100,
+        "label": "100"
+      },
+      {
+        "x": 90,
+        "foot": 130,
+        "z": 3,
+        "count": 100,
+        "label": "100"
+      },
+      {
+        "x": 250,
+        "foot": 130,
+        "z": 3,
+        "count": 100,
+        "label": "100"
+      },
+      {
+        "x": 410,
+        "foot": 130,
+        "z": 3,
+        "count": 100,
+        "label": "100"
+      }
+    ],
+    "tens": [
+      {
+        "x": 22,
+        "y": 38,
+        "count": 10
+      },
+      {
+        "x": 47,
+        "y": 38,
+        "count": 10
+      },
+      {
+        "x": 72,
+        "y": 38,
+        "count": 10
+      },
+      {
+        "x": 97,
+        "y": 38,
+        "count": 10
+      },
+      {
+        "x": 122,
+        "y": 38,
+        "count": 10
+      },
+      {
+        "x": 147,
+        "y": 38,
+        "count": 10
+      },
+      {
+        "x": 172,
+        "y": 38,
+        "count": 10
+      },
+      {
+        "x": 197,
+        "y": 38,
+        "count": 10
+      },
+      {
+        "x": 222,
+        "y": 38,
+        "count": 10
+      }
+    ],
+    "tabsVisible": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "onesLane": {
+    "client": 122,
+    "total": 549,
+    "pieces": [
+      {
+        "w": 60,
+        "h": 53,
+        "x": 5
+      },
+      {
+        "w": 60,
+        "h": 53,
+        "x": 5
+      },
+      {
+        "w": 60,
+        "h": 53,
+        "x": 5
+      },
+      {
+        "w": 60,
+        "h": 53,
+        "x": 5
+      },
+      {
+        "w": 60,
+        "h": 53,
+        "x": 5
+      },
+      {
+        "w": 60,
+        "h": 53,
+        "x": 5
+      },
+      {
+        "w": 60,
+        "h": 53,
+        "x": 5
+      },
+      {
+        "w": 60,
+        "h": 53,
+        "x": 5
+      },
+      {
+        "w": 60,
+        "h": 53,
+        "x": 5
+      }
+    ],
+    "scrolled": 427
+  },
+  "stableSlots": true,
+  "sourceShapes": [
+    {
+      "kind": "h",
+      "w": 74,
+      "h": 60,
+      "asset": "url(\"http://127.0.0.1:64944/assets/game/hundred_tray_empty.webp\")"
+    },
+    {
+      "kind": "t",
+      "w": 14,
+      "h": 66,
+      "asset": "none"
+    },
+    {
+      "kind": "o",
+      "w": 60,
+      "h": 53,
+      "asset": "url(\"http://127.0.0.1:64944/assets/game/mithai_one_cup.webp\")"
+    }
+  ]
+}

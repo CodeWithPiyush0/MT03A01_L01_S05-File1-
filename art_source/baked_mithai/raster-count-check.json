@@ -1,0 +1,8 @@
+{
+  "file": "hundred-tray-final.png",
+  "method": "Connected orange regions inside the generated floor: R>225, 140<G<220, B<90, alpha>200; minimum region area 500 px; ROI x=80..1049, y=95..996. Row centres grouped within 20 px.",
+  "sweetRegions": 100,
+  "rows": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
+  "horizontalTenVisuallyChecked": 10,
+  "verticalTenVisuallyChecked": 10
+}

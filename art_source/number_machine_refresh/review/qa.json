@@ -1,0 +1,251 @@
+{
+  "errors": [],
+  "pages": [
+    {
+      "id": "G5",
+      "initial": {
+        "digits": "???",
+        "images": [
+          {
+            "src": "assets/number_machine/number_funnel_blue.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_funnel_green.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_funnel_amber.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_machine_body.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_gear.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_gear.webp",
+            "loaded": true
+          }
+        ],
+        "svg": 0,
+        "rect": {
+          "x": 400,
+          "y": 277,
+          "w": 533,
+          "h": 325
+        },
+        "labels": [
+          "सैकड़ा",
+          "दहाई",
+          "इकाई"
+        ]
+      },
+      "final": {
+        "digits": "462",
+        "sfx": 10,
+        "images": true
+      }
+    },
+    {
+      "id": "G6",
+      "initial": {
+        "digits": "???",
+        "images": [
+          {
+            "src": "assets/number_machine/number_funnel_blue.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_funnel_green.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_funnel_amber.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_machine_body.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_gear.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_gear.webp",
+            "loaded": true
+          }
+        ],
+        "svg": 0,
+        "rect": {
+          "x": 400,
+          "y": 277,
+          "w": 533,
+          "h": 325
+        },
+        "labels": [
+          "सैकड़ा",
+          "दहाई",
+          "इकाई"
+        ]
+      },
+      "final": {
+        "digits": "308",
+        "sfx": 10,
+        "images": true
+      }
+    },
+    {
+      "id": "G7",
+      "initial": {
+        "digits": "???",
+        "images": [
+          {
+            "src": "assets/number_machine/number_funnel_blue.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_funnel_green.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_funnel_amber.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_machine_body.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_gear.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_gear.webp",
+            "loaded": true
+          }
+        ],
+        "svg": 0,
+        "rect": {
+          "x": 400,
+          "y": 277,
+          "w": 533,
+          "h": 325
+        },
+        "labels": [
+          "सैकड़ा",
+          "दहाई",
+          "इकाई"
+        ]
+      },
+      "final": {
+        "digits": "240",
+        "sfx": 10,
+        "images": true
+      }
+    },
+    {
+      "id": "G8",
+      "initial": {
+        "digits": "607",
+        "images": [
+          {
+            "src": "assets/number_machine/number_funnel_blue.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_funnel_green.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_funnel_amber.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_machine_body.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_gear.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_gear.webp",
+            "loaded": true
+          }
+        ],
+        "svg": 0,
+        "rect": {
+          "x": 71.5,
+          "y": 282,
+          "w": 520,
+          "h": 317
+        },
+        "labels": [
+          "सैकड़ा",
+          "दहाई",
+          "इकाई"
+        ]
+      },
+      "final": {
+        "digits": "607",
+        "sfx": 4,
+        "images": true
+      }
+    },
+    {
+      "id": "G9",
+      "initial": {
+        "digits": "853",
+        "images": [
+          {
+            "src": "assets/number_machine/number_funnel_blue.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_funnel_green.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_funnel_amber.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_machine_body.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_gear.webp",
+            "loaded": true
+          },
+          {
+            "src": "assets/number_machine/number_gear.webp",
+            "loaded": true
+          }
+        ],
+        "svg": 0,
+        "rect": {
+          "x": 71.5,
+          "y": 282,
+          "w": 520,
+          "h": 317
+        },
+        "labels": [
+          "सैकड़ा",
+          "दहाई",
+          "इकाई"
+        ]
+      },
+      "final": {
+        "digits": "853",
+        "sfx": 4,
+        "images": true
+      }
+    }
+  ],
+  "reducedMotion": true
+}

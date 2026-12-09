@@ -1,0 +1,22 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "file": "box4_back.png",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-26fbceb6-9fb0-4926-9302-b0e197a88606.png",
+      "prompt": "Use case: precise-object-edit. Production transparent game asset. Image1 is the user's desired finished layout, image2 is the current empty back/floor layer, image3 is the separate front wall overlay. Generate ONLY a new EMPTY back/floor layer that matches IMAGE1's compartment shape and view, to replace image2. No sweets or trays or labels or headings or front wall.\nKeep pink/white polka-dot outer rim, rich gold rounded trim, cream floor, soft glossy child-friendly 2.5D cartoon. Match image1's shallow upper inside walls and broad clear floors; the box is nearly straight-on from above, NOT a deeply receding box with tall slanted side walls. Left hundreds section largest about55% of usable width, middle tens about29%, right ones about16% wide (enough for two staggered columns). Two gold dividers nearly vertical, matching image1. Only very slight overall trapezoid: top outer edge at x5%..95%, bottom at x1%..99%. Inner rear walls are a SHALLOW strip, about10% of object's visible height; cream floors begin immediately below that strip and extend to the bottom open front. Largest left floor broad enough for3hundred trays side by side; middle floor a simple rectangular lane for9upright strips side by side; right floor broad rectangular area for9loose sweets in2staggeredcolumns.\nProduction canvas 2080x900 with same layer registration as image2: visible box from roughly x20,y180 to2060,y700, everything else transparent, the front wall is absent so image3 will be overlaid later. Preserve external pink rim silhouette/style. Completely empty floors, no text, no badges, no symbols. Entire object with margins, genuine transparent background, no external glow/shadow."
+    }
+  ],
+  "runtime": "assets/game/box4_back.webp",
+  "registration": {
+    "canvas": [
+      2080,
+      900
+    ],
+    "left": 20,
+    "top": 140,
+    "width": 2040,
+    "height": 520
+  },
+  "notes": "Empty box layer follows the supplied reference. Complete existing generated pack images are reused; no procedural mithai added."
+}

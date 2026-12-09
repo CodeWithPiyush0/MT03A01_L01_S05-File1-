@@ -1,0 +1,31 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "file": "hundred_counted.png",
+      "refs": [
+        "F:/CG Game/FLN/Grade3/MT03A01_L01_S05_Compose and Decompose/assets/game/mithai_one.webp",
+        "F:/CG Game/FLN/Grade3/MT03A01_L01_S05_Compose and Decompose/assets/game/hundred_tray_empty.webp"
+      ],
+      "prompt": "Use case: scientific-educational. Create a COMPLETE raster mithai tray with an ACCURATE HUNDRED CHART of golden round pedas. Exact count essential. Use externally labelled row and column guides to guarantee count.\nCamera top-down. Square cream tray floor, blue gold border and blue bottom front face labelled100. OUTSIDE the tray, LEFT margin has row guide labels 1 2 3 4 5 6 7 8 9 10. OUTSIDE the tray, TOP margin has column guides 1 2 3 4 5 6 7 8 9 10. Each row guide maps to one horizontal row of sweets, each column guide maps to one column. Each of the100 intersections of those numbered rows and columns contains ONE golden peda. TEN sweet rows, TEN sweet columns. Each peda small to leave room for all ten rows. Exterior row/column guides will be cropped out; keep them completely separate outside tray with generous gap. There are100 pedas inside, NOT81 or90. Do not simplify to9x9.\nSoft glossy cartoon kesar peda like reference1, royal blue/gold tray style reference2. No wrappers or swirls. Everything baked into a single illustration. Transparent background outside tray and outside guide characters. Entire tray and all guides visible. Portrait canvas allows square10x10floor plus bottom100label. Inside tray no text except100frontlabel.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-e57d0f28-5069-4965-830a-4bf57912e326.png"
+    },
+    {
+      "file": "ten_horizontal.png",
+      "refs": [
+        "F:/CG Game/FLN/Grade3/MT03A01_L01_S05_Compose and Decompose/assets/game/mithai_ten.webp"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: complete transparent raster game sprite. Generate a HORIZONTAL shallow green-and-gold Indian mithai tray containing EXACTLY TEN golden kesar peda, in ONE long horizontal row of10. Each sweet is a small round saffron-yellow milk sweet with tiny green pistachio speck and central depression, no candy swirls or plastic wrappers. Reference1 defines materials, palette and sweet identity but replace its2rows of5 with1row of10. Frame is long low landscape width:height about5.5:1. Viewed front and55degrees above, so full row clearly visible. Green side walls, gold rim, tiny ivory front label centred with \"10\", creamy paper liner, soft glossy children's game art, warm top-left lighting. Complete image with sweets already inside; no empty areas reserved for later overlays. True transparent background with safe small margins. Nothing cropped, no scene, no external glow. Exactly10 sweets in a single horizontal line.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-c7d95ec4-90ad-40a8-8ffe-e16142202f2d.png"
+    },
+    {
+      "file": "ten_vertical.png",
+      "refs": [
+        "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-c7d95ec4-90ad-40a8-8ffe-e16142202f2d.png"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: COMPLETE independent transparent game sprite for inside the box. Reference1 is the horizontal ten-peda pack used in plus control. Generate a SEPARATE VERTICAL version viewed from above about55degrees: long narrow green-and-gold tray runs TOP TO BOTTOM, its length vertically aligned in the image, width:height1:6.5. Exactly TEN matching golden kesar pedas in ONE VERTICAL COLUMN, countable separately from top to bottom. Same golden round milk sweets with pistachio/saffron in cream fluted cups. Keep green walls, gold rim, warm top-left lighting and polished children's cartoon material. At bottom short end a small ivory label reading \"10\" UPRIGHT to viewer (not rotated sideways). Tray perspective: broad end at bottom, very slightly narrower top, all10 sweets visible. All sweets, tray and label baked into a single image, not empty art, no separate overlays. Actual tall narrow sprite with clear margins and real transparent background. No external glow, no scene or floor, no objects outside tray.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-84b8e97c-e327-401c-8cd7-e55963774b35.png"
+    }
+  ],
+  "notes": "Complete raster assets: all sweets and labels are generated inside the images. The hundred-tray's exterior counting guides are cropped off during export; no sweets are added procedurally."
+}

@@ -12,7 +12,7 @@
      request, so without this the very first paint is unstyled. This inline rule
      lands the loader's own colour on the first frame. -->
 <style>html,body{background:#FFFFFF;margin:0;}</style>
-<link rel="stylesheet" href="style.css?v=20261209p">
+<link rel="stylesheet" href="style.css?v=20261209zd">
 <!-- [loading] the landing's own files start downloading with the page, alongside style.css - not only once app.js has
      arrived and asked for them (the boot loader waits for exactly these: app.js Assets, CRIT). http(s) only: on
      file:// a preload of a fetch() fails, and local files need no head start. -->
@@ -219,9 +219,7 @@
    "vo_g1_w2_t": "assets/voiceover/vo_g1_w2_t.ogg",
    "vo_g2_correct": "assets/voiceover/vo_g2_correct.ogg",
    "vo_g2_correct_late": "assets/voiceover/vo_g2_correct_late.ogg",
-   "vo_g2_go_o": "assets/voiceover/vo_g2_go_o.ogg",
-   "vo_g2_go_t": "assets/voiceover/vo_g2_go_t.ogg",
-   "vo_g2_prompt": "assets/voiceover/vo_g2_prompt.ogg",
+   "vo_g2_prompt2": "assets/voiceover/vo_g2_prompt2.ogg",
    "vo_g2_wr1": "assets/voiceover/vo_g2_wr1.ogg",
    "vo_g3_correct": "assets/voiceover/vo_g3_correct.ogg",
    "vo_g3_correct_late": "assets/voiceover/vo_g3_correct_late.ogg",
@@ -265,6 +263,12 @@
    "vo_gs_ok": "assets/voiceover/vo_gs_ok.ogg",
    "vo_gs_ok_late": "assets/voiceover/vo_gs_ok_late.ogg",
    "vo_gs_w1": "assets/voiceover/vo_gs_w1.ogg",
+   "vo_hto_h_less": "assets/voiceover/vo_hto_h_less.ogg",
+   "vo_hto_h_more": "assets/voiceover/vo_hto_h_more.ogg",
+   "vo_hto_o_less": "assets/voiceover/vo_hto_o_less.ogg",
+   "vo_hto_o_more": "assets/voiceover/vo_hto_o_more.ogg",
+   "vo_hto_t_less": "assets/voiceover/vo_hto_t_less.ogg",
+   "vo_hto_t_more": "assets/voiceover/vo_hto_t_more.ogg",
    "vo_landing": "assets/voiceover/vo_landing.ogg",
    "vo_look": "assets/voiceover/vo_look.ogg",
    "vo_look_htu": "assets/voiceover/vo_look_htu.ogg",
@@ -317,12 +321,10 @@
    "vo_g1_w2_t": "यहाँ पाँच बंडल हैं।",
    "vo_g2_correct": "शाबाश! तीन सैकड़े, पाँच दहाइयाँ और छः इकाइयाँ — तीन सौ छप्पन।",
    "vo_g2_correct_late": "तीन सैकड़े, पाँच दहाइयाँ और छः इकाइयाँ — तीन सौ छप्पन।",
-   "vo_g2_go_o": "और फिर इकाइयाँ रखिए।",
-   "vo_g2_go_t": "फिर दहाइयाँ रखिए।",
-   "vo_g2_prompt": "ब्लॉक्स से तीन सौ छप्पन बनाइए। पहले सैकड़ा रखिए।",
+   "vo_g2_prompt2": "ब्लॉक्स से तीन सौ छप्पन बनाइए — तीन सैकड़े, पाँच दहाइयाँ और छः इकाइयाँ।",
    "vo_g2_wr1": "ध्यान से देखिए, तीन सैकड़े हैं, पाँच दहाइयाँ, और छः इकाइयाँ हैं।",
-   "vo_g3_correct": "शाबाश! तीन सौ पाँच यानी तीन सैकड़े, पाँच इकाइयाँ और दहाई एक भी नहीं।",
-   "vo_g3_correct_late": "तीन सौ पाँच यानी तीन सैकड़े, पाँच इकाइयाँ और दहाई एक भी नहीं।",
+   "vo_g3_correct": "शाबाश! तीन सौ पाँच यानी तीन सैकड़े, शून्य दहाइयाँ और पाँच इकाइयाँ।",
+   "vo_g3_correct_late": "तीन सौ पाँच यानी तीन सैकड़े, शून्य दहाइयाँ और पाँच इकाइयाँ।",
    "vo_g3_prompt": "दिए हुए ब्लॉक्स को गिनिए। इनसे कौन-सी संख्या बनती है? सही संख्या चुनिए।",
    "vo_g3_wr2": "इसमें तीन सैकड़े, शून्य दहाइयाँ, और पाँच इकाइयाँ हैं।",
    "vo_g3_wr3": "कुल 305 ब्लॉक्स हैं।",
@@ -363,6 +365,12 @@
    "vo_gs_ok": "शाबाश! आपने एक ऑर्डर पूरा कर लिया!",
    "vo_gs_ok_late": "आपने एक ऑर्डर पूरा कर लिया!",
    "vo_gs_w1": "ऑर्डर फिर से देखिए। कितने डिब्बे, कितने पैकेट, और कितनी मिठाइयाँ चाहिए?",
+   "vo_hto_h_less": "इसमें सैकड़ा कम है।",
+   "vo_hto_h_more": "इसमें सैकड़ा ज़्यादा है।",
+   "vo_hto_o_less": "इसमें इकाई कम है।",
+   "vo_hto_o_more": "इसमें इकाई ज़्यादा है।",
+   "vo_hto_t_less": "इसमें दहाई कम है।",
+   "vo_hto_t_more": "इसमें दहाई ज़्यादा है।",
    "vo_landing": "नमस्ते दोस्त! मैं हूँ स्विफ्टी! आज हम सैकड़ा, दहाई और इकाई से संख्याएँ बनाना और तोड़ना सीखेंगे।",
    "vo_look": "ध्यान से देखिए।",
    "vo_look_htu": "ध्यान से देखिए — सैकड़ा, दहाई, इकाई।",
@@ -646,12 +654,16 @@
    "type": "HTO_MAT",
    "prompt_hi": "356 बनाइए।",
    "audio": {
-    "prompt": "vo_g2_prompt",
-    "go_t": "vo_g2_go_t",
-    "go_o": "vo_g2_go_o",
+    "prompt": "vo_g2_prompt2",
     "correct": "vo_g2_correct",
     "wr1": "vo_g2_wr1",
-    "correct_late": "vo_g2_correct_late"
+    "correct_late": "vo_g2_correct_late",
+    "h_less": "vo_hto_h_less",
+    "h_more": "vo_hto_h_more",
+    "t_less": "vo_hto_t_less",
+    "t_more": "vo_hto_t_more",
+    "o_less": "vo_hto_o_less",
+    "o_more": "vo_hto_o_more"
    },
    "data": {
     "n": 356,
@@ -673,6 +685,11 @@
       "h": 0.268,
       "t": 0.494,
       "o": 0.732
+     },
+     "prompt": {
+      "h": 0.466,
+      "t": 0.618,
+      "o": 0.806
      }
     }
    }
@@ -713,16 +730,16 @@
       "o": 0.648
      },
      "correct": {
-      "n": 0.236,
-      "h": 0.429,
-      "t": 0.759,
-      "o": 0.577
+      "n": 0.247,
+      "h": 0.443,
+      "t": 0.593,
+      "o": 0.788
      },
      "correct_late": {
-      "n": 0.047,
-      "h": 0.288,
-      "t": 0.699,
-      "o": 0.472
+      "n": 0.049,
+      "h": 0.296,
+      "t": 0.486,
+      "o": 0.733
      }
     }
    }
@@ -1003,6 +1020,12 @@
     "ok": "vo_gs_ok",
     "end": "vo_gs_end",
     "ok_late": "vo_gs_ok_late",
+    "h_less": "vo_hto_h_less",
+    "h_more": "vo_hto_h_more",
+    "t_less": "vo_hto_t_less",
+    "t_more": "vo_hto_t_more",
+    "o_less": "vo_hto_o_less",
+    "o_more": "vo_hto_o_more",
     "hint1": "vo_gm_hint1",
     "hint2": "vo_gm_hint2",
     "hint3": "vo_gm_hint3",
@@ -1191,7 +1214,7 @@
 <!-- ============ ENGINE ============ -->
 <script src="swiftpal-bridge.js"></script>   <!-- [QA 01] host bridge: Android / iOS / web - must load before app.js -->
 <script src="assets/lib/gsap.min.js"></script>   <!-- (build 6) GSAP 3.12.5, local: the sweet factory game's motion -->
-<script src="assets/game/factory-speech-cues.js?v=20261209p"></script>
-<script src="app.js?v=20261209p"></script>
+<script src="assets/game/factory-speech-cues.js?v=20261209zd"></script>
+<script src="app.js?v=20261209zd"></script>
 </body>
 </html>

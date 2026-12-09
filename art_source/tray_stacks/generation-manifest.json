@@ -1,0 +1,23 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "file": "hundred_tray_empty.png",
+      "refs": [
+        "F:/CG Game/FLN/Grade3/MT03A01_L01_S05_Compose and Decompose/assets/game/mithai_hundred_deep.webp",
+        "F:/CG Game/FLN/Grade3/MT03A01_L01_S05_Compose and Decompose/assets/game/mithai_ten.webp"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: empty transparent game tray sprite to receive exactly100 separately rendered mithai in a10x10 grid. Generate ONE open shallow ROYAL BLUE and gold Indian mithai tray, viewed straight from front and about55degrees ABOVE so its broad empty cream paper floor is clearly visible. Silhouette nearly square but landscape, width:height1.23:1. Blue low walls, gold rim and tiny restrained Indian corner flourishes, soft glossy children's factory cartoon matching references. Reference1 blue/gold colour family, reference2 open tray material style. The usable empty cream floor occupies x7%..93%, y9%..82%; low front blue wall at y82%..100%. Small ivory BLANK label centred on front wall, no text at all (game will write100). No lid or sweets or paper cups or compartments or handle, absolutely empty unobstructed floor. Transparent background, safe small margins, no external shadow or glow. Keep simple readable silhouette for148x120px display. Front wall must be substantial enough to remain visible when trays stack above one another.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-4749a7fe-698b-46cb-98d3-9aacd9397565.png"
+    },
+    {
+      "file": "ten_tray_empty.png",
+      "refs": [
+        "F:/CG Game/FLN/Grade3/MT03A01_L01_S05_Compose and Decompose/assets/game/mithai_ten.webp"
+      ],
+      "prompt": "Use case: precise-object-edit. Asset type: empty transparent game tray sprite for TEN mithai. Reference1 style and colours. Make a much LONGER and NARROWER version of the green-and-gold open tray with only ONE horizontal row of sweets' space. NO SWEETS and no paper cups in output; completely EMPTY cream floor, because game separately renders exactly10 mithai in a single horizontal line. Tray width:height about4.5:1, front and55degrees above, little cream floor seen clearly. Low deep-green front wall and gold rim, small blank ivory centre label (NO text or numbers; game writes10). Floor occupies x4%..96%, y9%..75%. Transparent background, full tray, tiny safe margins, no objects outside, no shadow or glow. Match royal-green/gold soft glossy children's Indian mithai game.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-44d8bb9b-9453-4cd5-a4c0-ba80c7e42416.png"
+    }
+  ],
+  "assembly": "The game places the existing mithai_one_cup sprite in a 10x10 grid or one row of ten inside the generated empty trays. Counts are exact DOM sprite counts."
+}

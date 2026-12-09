@@ -21,7 +21,7 @@
   --font-hi:"Baloo 2","Noto Sans Devanagari",system-ui,sans-serif;
   --band-top:46px; --band-left:76.5px; --band-w:1214.59px; --band-h:84px;   /* r4/F6 DS header spec */
   --band-pad-l:150px; --band-pad-r:150px; --band-radius:999px; --band-border:3px;
-  --band-font:30px;
+  --band-font:36px;   /* (SME 2026-12-09, point 12: 36 px, as Prashant's HI03H11_L01_S01) */
   --sw-hdr-left:16.5px; --sw-hdr-top:12px; --sw-hdr-w:132px;   /* r4/F6 DS: 132px circular avatar on the pill's left end */
   --chip-size:70px; --chip-left:100px; --chip-top:84px;        /* r4/F6 DS: 70px chip at the avatar's bottom-right SHOULDER (pill right stays clean) */
   --hint-top:33px; --hint-right:126px; --hint-size:60px;   /* hint sits just left of the volume chip */
@@ -3133,16 +3133,22 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-fw{z-index:2;filter:drop-shadow(0 16px 16px rgba(0,0,0,.32));pointer-events:none;}
 .sf-lid{z-index:3;opacity:0;pointer-events:none;}
 .sf-comp{position:absolute;top:110px;height:196px;border-radius:14px;z-index:1;}
-.sf-c-h{left:52px;width:500px;} .sf-c-t{left:590px;width:270px;} .sf-c-o{left:880px;width:110px;}
+.sf-c-h{left:52px;width:500px;} .sf-c-t{left:575px;width:260px;} .sf-c-o{left:860px;width:140px;}
 .sf-tag{position:absolute;left:50%;top:-50px;transform:translateX(-50%);z-index:5;padding:0 30px;height:44px;line-height:46px;color:#fff;font-weight:800;font-size:26px;white-space:nowrap;
   clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);}
 .sf-c-h .sf-tag{background:#1E56B8;} .sf-c-t .sf-tag{background:#2E7D0F;} .sf-c-o .sf-tag{background:#C46A00;}
+.sf-tag{font-size:24px;padding:0 20px;top:-70px;}
+.sf-c-o .sf-tag{left:70px;}
 .sf-slots{position:absolute;inset:0;}
 .sf-box .sf-u{position:absolute;transform-origin:50% 100%;filter:drop-shadow(0 2px 1px rgba(90,50,10,.22));}
 .sf-box .sf-u::before{content:"";position:absolute;left:7%;right:7%;bottom:-2px;height:5px;z-index:-1;
   border-radius:50%;background:radial-gradient(ellipse,rgba(88,54,17,.27),transparent 72%);}
+.sf-box .sf-u{background-size:0 0;filter:none;}
+.sf-seat-art{position:absolute;inset:0;display:block;background-image:inherit;background-size:100% 100%;background-repeat:no-repeat;
+  transform-origin:50% 100%;filter:drop-shadow(0 3px 2px rgba(80,48,16,.26));pointer-events:none;}
 .sf-tag{transition:opacity .3s;} .sf-closed .sf-tag{opacity:0;}
 .sf-shut .sf-comp{visibility:hidden;}
+.sf-shut .sf-bk{visibility:hidden;}
 .sf-comp.sf-lit{box-shadow:0 0 0 6px #FFD84A,0 0 24px 8px rgba(255,216,74,.85);}
 .sf-comp.sf-lit .sf-u{animation:sfPulse .9s ease-in-out infinite;}
 @keyframes sfPulse{50%{scale:1.08;}}
@@ -3152,9 +3158,10 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 
 /* ---- the sweets ---- */
 .sf-u{position:relative;flex:none;background:0 0/100% 100% no-repeat;}
-.sf-u-h{width:68px;height:75px;background-image:url("assets/game/mithai_hundred_deep.webp");}
-.sf-u-t{width:60px;height:23px;background-image:url("assets/game/mithai_ten.webp");}
-.sf-u-o{width:26px;height:23px;background-image:url("assets/game/mithai_one_cup.webp");}
+.sf-u-h{width:74px;height:60px;background-image:url("assets/game/sweet_hundred_baked.webp");}
+.sf-u-t{width:78px;height:15px;background-image:url("assets/game/sweet_ten_horizontal.webp");}
+.sf-box .sf-u-t,.sf-fly.sf-u-t{background-image:url("assets/game/sweet_ten_vertical.webp");}
+.sf-u-o{width:60px;height:50px;background-image:url("assets/game/mithai_one.webp");}
 .sf-u.sf-tap{cursor:pointer;}
 .sf-fly{position:absolute;z-index:40;pointer-events:none;}
 /* the end: the four packed orders on the belt */
@@ -3282,3 +3289,122 @@ html.dev-frame169 .stage-wrap::after{content:"";position:absolute;inset:0;pointe
 .cb-foot{position:absolute;left:0;top:0;height:22px;border-radius:50%;background:radial-gradient(closest-side,#4a2a0e99 0%,#4a2a0e55 55%,#4a2a0e00);opacity:0;z-index:6;pointer-events:none;}
 .cb-ring{position:absolute;left:0;top:0;width:200px;height:140px;border:3px solid #fff6c9;border-radius:50%;opacity:0;z-index:60;}
 .cb-glint{position:absolute;left:0;top:0;width:9px;height:9px;background:#fff8cf;border-radius:2px;opacity:0;z-index:61;box-shadow:0 0 5px #ffcf6280;}
+
+/* (SME 2026-12-09, point 12) a page being built takes no transition - what it hides at mount is hidden at once (app.js mountSlide) */
+#slideHost.pv-mounting, #slideHost.pv-mounting *{transition:none !important;}
+
+/* (SME 2026-12-09, point 12: "play button will be same as Prashant file" - HI03H11_L01_S01) the same round play art; his colour
+   (saturate / contrast) and soft navy shadow, and his place: 9.8 px above the card's foot (ours stood 17.5 px up) */
+.sg-card .sg-btn.sg-btn--art.sg-btn--play{bottom:4.3px;}
+.sg-card .sg-btn.sg-btn--art.sg-btn--play:not(.sg-waiting){filter:saturate(1.45) contrast(1.12) drop-shadow(0 4px 8px rgba(11,61,140,.25));}
+.sg-card .sg-btn.sg-btn--art.sg-btn--play:not(.sg-waiting) img{filter:none;}
+/* (SME 2026-12-09, point 4) T4's empty column: no box - it tints a moment as the line says «कोई … नहीं» */
+.pvh-col.pvh-col-lit{background:rgba(245,179,1,.16);}
+/* (SME 2026-12-09, point 6) G2's + box with a − on each half: [− block +], the two of the same make; each its own button */
+.pv-src-bar.pvh-srcbar.pvh-pm .pv-src{padding:0 16px;gap:12px;cursor:default;}
+.pv-src-bar.pvh-srcbar.pvh-pm .pv-src:active{translate:none;}
+.pv-src-bar.pvh-srcbar.pvh-pm .pv-plus{width:60px;height:60px;font-size:50px;line-height:60px;border:none;padding:0;cursor:pointer;
+  font-family:var(--font-hi);-webkit-tap-highlight-color:transparent;transition:opacity .2s,filter .2s;}
+.pv-src-bar.pvh-srcbar.pvh-pm .pv-plus:active{translate:0 2px;}
+.pv-src-bar.pvh-srcbar.pvh-pm .pv-plus.off{opacity:.35;filter:grayscale(.85);pointer-events:none;}
+.pv-src-bar.pvh-srcbar.pvh-pm .pv-plus.pulse{animation:pvBtnPulse 1.15s cubic-bezier(.34,.62,.3,1) infinite;}
+.pv-src-bar.pvh-srcbar.pvh-pm .pv-src.done{opacity:.45;filter:grayscale(.7);}
+@media (prefers-reduced-motion:reduce){ .pv-src-bar.pvh-srcbar.pvh-pm .pv-plus.pulse{animation:none;} }
+/* (SME 2026-12-09, point 10: "the box made in each digit … should have either pulse and glow effect") a digit being said no longer
+   gets a yellow box: it glows (a warm halo round the figure itself) and breathes while it is lit */
+.pvh-n.pvh-lit,.pvh-dg.pvh-lit,.tt-tk-body .pvh-n.pvh-lit{background:none;box-shadow:none;border-radius:0;
+  text-shadow:0 0 .1em #fff,0 0 .2em rgba(255,196,30,.95),0 0 .42em rgba(255,170,0,.75);
+  animation:pvhDigitGlow 1s cubic-bezier(.45,0,.55,1) infinite;will-change:transform;}
+@keyframes pvhDigitGlow{0%,100%{transform:scale(1.04);}50%{transform:scale(1.16);}}
+@media (prefers-reduced-motion:reduce){ .pvh-n.pvh-lit,.pvh-dg.pvh-lit,.tt-tk-body .pvh-n.pvh-lit{animation:none;} }
+/* (SME 2026-12-09, point 8: "when block have hover animation (pulse animation) its not smooth its jittery, and ones blocks hover is not
+   visible") the pulse runs on the compositor (its own layer - no re-drawing the shadow each frame), one shared rhythm for a column
+   (app.js sets each block's phase), a gentler curve; the small ones cubes swell more so it shows */
+.pvh-blk.pvh-lc:not(.pv-pop),.pvh-blk.pvh-glow:not(.pv-pop){animation:pvhPulse 1.2s cubic-bezier(.45,0,.55,1) var(--ph,0ms) infinite;will-change:transform;backface-visibility:hidden;}
+.pvh-blk.pvh-o.pvh-lc:not(.pv-pop),.pvh-blk.pvh-o.pvh-glow:not(.pv-pop){animation-name:pvhPulseO;}
+@keyframes pvhPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+@keyframes pvhPulseO{0%,100%{transform:scale(1);}50%{transform:scale(1.24);}}
+.pvh-n.pvh-fly{position:absolute;transform:translate(-50%,-50%);font-family:var(--font-hi);font-weight:800;z-index:12;pointer-events:none !important;}
+/* (SME 2026-12-09, point 13) the end scene's boxes: the game's own packed box, lid on, ribbon round it, its number showing */
+.sf-endbox .sf-lid,.sf-endbox .sf-num,.sf-endbox .sf-ribbon{opacity:1;}
+/* (user 2026-12-09: "the complete pages feels empty" - chose the NUMBER MACHINE; then "I've added the new assets … add some cool sfx …
+   remove ikai, dahai and saikra text and add some cool animation") G5-G9: the generated machine art (body, three funnels, gears) -
+   no words on it. Idle: the gears turn, the lights chase, the ? ? ? twinkle. A place lit: its funnel glows. Fed: the funnel's rim flashes, an orb in the place's colour runs down into the window, the window lands its digit with a
+   sparkle. The run: gears race, lights flash, the screen sweeps, the body jumps, steam puffs */
+.pvm{position:absolute;z-index:5;pointer-events:none;}
+.pvm-fun{position:absolute;top:0;z-index:3;}
+/* (user 2026-12-09: the funnel's movement "makes it look fake … remove the hover animation") the funnels stand still - lit, a glow;
+   swallowing, a glow flash at the rim; the art itself never moves */
+.pvm-funnel-art{position:absolute;left:-10%;width:120%;height:auto;aspect-ratio:4/3;bottom:-6%;transition:filter .25s;}
+.pvm-fun.pvh-lit .pvm-funnel-art{filter:drop-shadow(0 0 5px #FFE27A) drop-shadow(0 0 14px #FFC21A) brightness(1.08);}
+.pvm-fun.gulp .pvm-funnel-art{animation:pvmGulp .45s ease-out;}
+@keyframes pvmGulp{0%{filter:none;}30%{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 16px #FFE27A) brightness(1.15);}100%{filter:none;}}
+.pvm-bit{z-index:14;text-shadow:0 2px 0 #fff;}
+.pvm-body{position:absolute;left:0;right:0;box-sizing:border-box;z-index:2;}
+.pvm-body-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;filter:drop-shadow(0 5px 3px #183b5826);}
+.pvm-bulbs{position:absolute;z-index:2;top:5%;left:42%;right:42%;display:flex;justify-content:space-between;}
+.pvm-bulbs i{width:calc(var(--W) * .016);height:calc(var(--W) * .016);border-radius:50%;border:1px solid #B88A00;background:#FFF1C4;
+  animation:pvmBlink 1.8s ease-in-out infinite;animation-delay:calc(var(--i) * .3s);}
+@keyframes pvmBlink{0%,100%{background:#FFF1C4;box-shadow:none;}40%{background:#FFC21A;box-shadow:0 0 8px #FFC21A,0 0 2px #fff inset;}}
+.pvm.run .pvm-bulbs i{animation-duration:.4s;animation-delay:calc(var(--i) * .1s);}
+.pvm-screen{position:absolute;box-sizing:border-box;z-index:2;overflow:hidden;border-radius:14px;transition:box-shadow .2s;}
+.pvm-screen.pvh-lit{box-shadow:0 0 0 3px #F5CB54,0 0 18px 4px rgba(255,214,90,.7);}
+.pvm-screen::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent 20%,#baffef66 48%,transparent 76%);transform:translateX(-110%);}
+.pvm.run .pvm-screen::after{opacity:1;animation:pvmScan .85s ease-out 2;}
+@keyframes pvmScan{to{transform:translateX(110%);}}
+.pvm-win{position:absolute;top:11%;bottom:11%;border-radius:10px;background:#081a3e66;border:1px solid #ffffff18;display:flex;align-items:center;justify-content:center;transition:box-shadow .2s;}
+.pvm-win.pvh-lit{box-shadow:inset 0 0 0 2px #F5CB54,0 0 14px 2px rgba(255,214,90,.65);}
+.pvm-win.land{animation:pvmLand .5s ease-out;}
+@keyframes pvmLand{0%{background:#ffffff55;}100%{background:#081a3e66;}}
+.pvm-dg{display:inline-block;font-family:var(--font-hi);font-weight:800;line-height:1;color:#6F8CC0;font-size:calc(var(--W) * .105);}
+.pvm-win:not(.on) .pvm-dg{animation:pvmQ 2.4s ease-in-out infinite;animation-delay:calc(var(--i) * .4s);}
+@keyframes pvmQ{0%,100%{opacity:.55;scale:1;}50%{opacity:1;scale:1.1;text-shadow:0 0 10px #9CC0FF;}}
+.pvm-win-h.on .pvm-dg{color:#8DBBFF;text-shadow:0 0 12px rgba(141,187,255,.65);}
+.pvm-win-t.on .pvm-dg{color:#8FE36A;text-shadow:0 0 12px rgba(143,227,106,.6);}
+.pvm-win-o.on .pvm-dg{color:#FFB54D;text-shadow:0 0 12px rgba(255,181,77,.6);}
+.pvm-win.rolling .pvm-dg{filter:blur(1.2px);translate:0 -2px;}
+.pvm-gear{position:absolute;z-index:1;filter:drop-shadow(0 2px 1px #14344c30);animation:pvmSpin 7s linear infinite;}
+.pvm-gear.rev{animation-direction:reverse;}
+@keyframes pvmSpin{to{rotate:360deg;}}
+.pvm.run .pvm-gear{animation-duration:.8s;}
+.pvm.rumble .pvm-body{animation:pvmJump .6s cubic-bezier(.3,1.5,.5,1);}
+@keyframes pvmJump{0%{translate:0 0;scale:1;}25%{translate:0 2px;scale:1.03 .96;}55%{translate:0 -7px;scale:.98 1.03;}100%{translate:0 0;scale:1;}}
+.pvm-orb{position:absolute;z-index:4;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 18%,var(--c) 55%,transparent 72%);
+  box-shadow:0 0 12px 4px var(--c);pointer-events:none;}
+.pvm-spark{position:absolute;z-index:4;width:0;height:0;pointer-events:none;}
+.pvm-spark i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c);
+  animation:pvmSpark .7s ease-out forwards;}
+@keyframes pvmSpark{0%{transform:rotate(var(--a)) translateX(10px) scale(1);opacity:1;}100%{transform:rotate(var(--a)) translateX(calc(var(--W) * .11)) scale(.3);opacity:0;}}
+.pvm-puff{position:absolute;z-index:0;width:calc(var(--W) * .07);height:calc(var(--W) * .07);margin-left:calc(var(--W) * -.035);border-radius:50%;
+  background:radial-gradient(circle,#fff 0 45%,#eef6ff 60%,transparent 72%);opacity:0;animation:pvmPuff 1.2s ease-out forwards;}
+@keyframes pvmPuff{0%{opacity:0;translate:0 0;scale:.4;}20%{opacity:.95;}100%{opacity:0;translate:var(--dx) calc(var(--W) * -.16);scale:1.6;}}
+/* (user 2026-12-09: "the card also should be broken down, also the number does not feels like its going inside the funnel") the
+   funnel's opening (what drops into it is cut off by the front rim) and the card's pieces */
+.pvm-hole{position:absolute;z-index:4;overflow:hidden;pointer-events:none;}
+.pvm-hole > *{position:absolute;}
+.pvm-shard{z-index:13;pointer-events:none;}
+/* (user 2026-12-09: "in case of wrong attempt the machine will shake … like tom and jerry cartoon") the machine's fit: a jump, a
+   squash, a side-to-side wobble that dies down; gears backwards, amber lights, the ? ? ? rattling; grey smoke */
+.pvm.tantrum{animation:pvmTantrum 1.1s cubic-bezier(.3,.6,.4,1);transform-origin:50% 100%;}
+@keyframes pvmTantrum{
+  0%{translate:0 0;rotate:0deg;scale:1;}
+  8%{translate:0 4px;scale:1.1 .86;}
+  18%{translate:0 -26px;rotate:-5deg;scale:.92 1.1;}
+  28%{translate:-14px 0;rotate:6deg;scale:1.06 .94;}
+  38%{translate:12px -8px;rotate:-6deg;scale:.97 1.04;}
+  48%{translate:-10px 0;rotate:4.5deg;scale:1.03 .97;}
+  58%{translate:8px -3px;rotate:-3.5deg;scale:1;}
+  68%{translate:-5px 0;rotate:2.2deg;}
+  78%{translate:3px 0;rotate:-1.2deg;}
+  88%{translate:-1px 0;rotate:.5deg;}
+  100%{translate:0 0;rotate:0deg;scale:1;}}
+.pvm.tantrum .pvm-gear{animation-duration:.35s;animation-direction:reverse;}
+.pvm.tantrum .pvm-gear.rev{animation-direction:normal;}
+.pvm.tantrum .pvm-bulbs i{animation:pvmAmber .18s steps(2) infinite;}
+@keyframes pvmAmber{0%{background:#FFB020;box-shadow:0 0 10px #FF9A00;}100%{background:#FFF1C4;box-shadow:none;}}
+.pvm.tantrum .pvm-dg{animation:pvmRattle .12s linear infinite;}
+@keyframes pvmRattle{0%{translate:-3px 1px;rotate:-8deg;}50%{translate:3px -2px;rotate:8deg;}100%{translate:-3px 1px;rotate:-8deg;}}
+.pvm-puff.pvm-smoke{background:radial-gradient(circle,#B9C2CE 0 42%,#D9DEE6 60%,transparent 72%);}
+@media (prefers-reduced-motion:reduce){.pvm-gear,.pvm-bulbs i,.pvm-fun.gulp .pvm-funnel-art,
+  .pvm.rumble .pvm-body,.pvm-win.land,.pvm-win:not(.on) .pvm-dg,.pvm.run .pvm-screen::after{animation:none;}}

@@ -1,3 +1,261 @@
+# MT03A01_L01_S05 — number machine: the + signs go, the parts stay gone, the machine grows (2026-12-09)
+
+User: "why the plus icon still remain after going inside the funnel, and after going inside the funnel no need to show the
+equation above as we're already showing the number inside the machine, and machine will get little bigger".
+
+G5-G7, right answer:
+1. Each + pops away (a quick swell and shrink, a soft pop sound) as the card before it breaks: the first + with 400, the
+   second with 60.
+2. The parts no longer come back after going into the funnels - the number is shown on the machine's screen only.
+3. As the machine runs at the end it grows to 1.25x (a soft overshoot) and moves to the middle of the page; the burst is
+   sized to it.
+
+How: app.js - G5-G7 breakIn() (the + after the card), the end of feed() (no pop-back; MC.grow + G.centre on the machine);
+HTO.machine() grow(). Cache ?v=20261209zd.
+
+Validation (muted headless Chrome): G5 and G7 after a wrong answer - the + signs gone with their cards, nothing above the machine
+at the end, the machine bigger and centred showing 4 6 2 / 2 4 0; no errors.
+
+# MT03A01_L01_S05 — number machine: cartoon fit on a wrong answer, the card breaks, things really go IN (2026-12-09)
+
+User: "in case of wrong attempt the machine will shake with some animation, (like tom and jerry cartoon) and when the number goes
+inside the funnel the card also should be broken down, also the number does not feels like its going inside the funnel so fix it".
+
+1. Wrong answer (G5-G9, every wrong try): the machine throws a cartoon fit - it squashes, jumps, tilts and wobbles side to side,
+   dying down; its gears spin backwards fast, its lights flash amber, the ? ? ? rattle in their windows and grey smoke puffs out
+   of the top; sound: the game's sad-machine, a wobbling "boing" and a rattle of loose parts. (Amber, never red - the QA rule.)
+   The hint lines run as before.
+2. G5-G7, right answer: the card shakes, cracks and SHATTERS into five pieces (a snap + a glassy shatter); its digits jump out;
+   the digits and then the pieces (smaller, tumbling) drop one after another into the place's funnel, a ping for a digit and a
+   crunch for a piece; the funnel swallows. The cards pop back in once the machine has made the number.
+3. Going in: the funnel's opening is now a real hole over the dark oval of the art - a digit / piece comes over the opening and
+   sinks down INTO it, cut off by the front rim (darkening as it goes). G8-G9 the same in reverse: each part comes UP out of the
+   opening, small, then flies to its place.
+
+How: app.js - HTO.machine(): hole / above / sink / rise, tantrum(), shatter / crunch / tantrum sounds, smoke puffs; G5-G7
+breakIn() with the card's pieces; both ladders start with MC.tantrum(). style.css - .pvm-hole, .pvm-shard, .pvm.tantrum (+ its
+gears / lights / digits), .pvm-smoke. Cache ?v=20261209zc.
+
+Validation (muted headless Chrome): G5 and G8, a wrong answer then the right one - the fit seen frame by frame (tilts, jump,
+smoke, settles); the card's pieces and digits seen half-way into the opening behind the rim; 4 6 2 and 600 + 0 + 7 made; no errors.
+
+# MT03A01_L01_S05 — number machine: still funnels, the number breaks in, machine sounds (2026-12-09)
+
+User: "you added animation on the funnel which makes it look fake … remove the hover animation, when the number goes inside the
+funnel, not the complete card, only the number be broke and goes inside the funnel and add some cool sfx there as well also add
+sfx for machine".
+
+1. The funnels never move now: the bobbing, the hop when lit and the squash when swallowing are removed. A lit funnel only glows
+   (the hint lights no longer swell it); a swallow is a glow flash at its rim.
+2. G5-G7, right answer: the card stays; its NUMBER cracks out of it - the digits jump free (a snap and a pop), then drop one after
+   another into the place's funnel, spinning, each with a ping (a note up the scale), and the funnel swallows (a low gulp). The
+   card's digits fade back in when the machine has made the number.
+3. The machine's own sound: while it works (G5-G7 from the first part to the end of the run; G8-G9 while it splits the number)
+   a low motor hum with a wobble and gears clanking, revving up for the run, fading out at the end (it stops by itself if the
+   page goes). The earlier sounds stay (windows ticking and dinging, the happy-machine run).
+
+How: app.js - HTO.machine(): glow(), motor() / rev(), crack / plink / swallow / clank sounds; G5-G7 breakIn(). style.css - the
+funnel rules (no animation; pvmGulp is a glow). Cache ?v=20261209zb.
+
+Validation (muted headless Chrome): G5 after a wrong answer - the funnels glow in turn without moving (animation: none), the
+digits of 400 / 60 / 2 break out and drop in, the windows read 4 6 2, the card digits come back; G8 splits into 600 + 0 + 7;
+no page errors.
+
+# MT03A01_L01_S05 — number machine: no words, its own sounds and moves (2026-12-09)
+
+User: "I've added the new assets for the machine in the page g5 to g9, now add some cool sfx that works well for that, and
+remove "ikai, dahai and saikra" text and add some cool animation that will look better".
+
+1. The words सैकड़ा / दहाई / इकाई on the funnels are removed. Where a hint used to light a word, the place's FUNNEL now glows
+   gold and hops (G5-G7: with its part, as the line says it; G8-G9: with its window).
+2. Animation (the new art kept as it is): while the child thinks the gears turn, the three lights chase, the funnels bob gently
+   (each at its own beat) and the ? ? ? twinkle. A part fed in (G5-G7): the funnel squashes as it swallows, a glowing orb in the
+   place's colour runs down into that place's window, the window spins like a slot machine and lands its digit with a flash
+   and a sparkle. The run: the gears race, the lights flash, the screen sweeps, the body jumps and steam puffs from its top.
+   G8-G9: each orb rises from its window up its funnel and the part pops out of it. Reduced motion: all of it off.
+3. Sounds: the machine appearing - the game's panel-open; a card flying in - the game's tray whoosh; the swallow - the game's
+   bubble pop with a low gulp; the orb - a falling (G8-G9 rising) whistle; the window - quick slot ticks, slowing, then a ding
+   (a higher note for each place); the run - the game's happy-machine sound with a gear rattle. Softer while a line plays.
+   The maths, the VO, the options and the hint ladders are unchanged.
+
+How: app.js - HTO.machine() (no labels; lab(k) is the funnel; orb / sparkle / puff; sfx(kind) with the tt_* files and WebAudio);
+G5-G9 feed / split use them. style.css - the .pvm block rewritten (old SVG-machine rules gone). Cache ?v=20261209za.
+
+Validation (muted headless Chrome): G5 - a wrong answer (the funnels glow in turn with the hint), then the right one: 4, 6, 2
+roll up, run, 34 machine sound events; G8 - 607 splits into 600 + 0 + 7 out of the funnels; no labels on the page; no errors.
+
+# MT03A01_L01_S05 — aligned ones columns (2026-12-09)
+
+- Both ones columns now start at the same bottom level and fill upward in paired rows. Equal sweet sizes,
+  perspective alignment and the nine-sweet capacity are preserved.
+
+# MT03A01_L01_S05 — arrangement matched to supplied box reference (2026-12-09)
+
+- Generated a shallower box interior with broad floors, nearly upright dividers and a wider ones compartment,
+  matching the supplied reference. Runtime layer: `assets/game/box4_back.webp`; original PNG and prompt:
+  `art_source/reference_fit/generation-manifest.json`.
+- Three larger hundred-trays fit side by side and stack into three countable piles. Nine enlarged ten-packs fill
+  the middle compartment's width and depth. Existing complete raster pack images and baked labels are retained.
+- Singles now match the reference's two staggered columns: nine equal 42 × 34 px mithai, with gentle perspective
+  alignment. They no longer shrink with count or require scrolling. Adjusted headings to the new rear rim.
+- Hide the open back layer once the lid is shut, retaining the existing closed lid, front face, ribbon and order label.
+- Validation: partial/full placement, equal single sizes, no pairwise single overlap, visible hundred labels,
+  stable slots, capacity and removal passed with no page errors. Preview: `art_source/reference_fit/review/index.html`.
+
+# MT03A01_L01_S05 — illustrated G5–G9 machines and fitted mithai (2026-12-09)
+
+- Preserved the updated page data, voice cues and answer flow. The shared G5–G9 number machine now uses
+  generated mint cabinet, three colour-coded funnel and gold gear sprites in `assets/number_machine/`.
+  Original PNGs and exact built-in ImageGen prompts are in `art_source/number_machine_refresh/`.
+- Retained the live digit windows and existing feed/split paths. Added funnel intake, rolling digits, two processing
+  gears, a brief screen sweep and cabinet settle. Short synthesized intake, roll, processing and result sounds
+  replace repeated ticks and duplicate feed chimes. Reduced-motion mode suppresses the moving effects.
+- Hundred-trays now sit with more clearance and floor-aligned perspective, including inward offsets for higher
+  corner stacks. Tens are slightly larger and follow the floor direction. Singles follow the ones liner without
+  rotating their artwork. Complete generated pack images, countable stacks and all-nine-visible singles remain.
+- Full Hindi headings fit at a slightly smaller size; the इकाई heading is moved right to align with its compartment.
+
+Validation: G5–G9 initial/correct states, G5 wrong-answer retry, zero digits, sound events and reduced motion
+passed with no page errors. Game partial/full capacity, stacked label visibility, removal, packing, machine
+return and wide-screen backgrounds also passed. Preview: `art_source/number_machine_refresh/review/index.html`.
+
+# MT03A01_L01_S05 — G5-G9 number machine (2026-12-09)
+
+User: "apart from the question and options the complete pages feels empty … g5 to g9 have too much empty spaces" - chose the
+NUMBER MACHINE; the arrow cards (built and shown just before) were not liked and are removed (G5-G9 are back to their earlier
+cards, the machine added).
+
+1. G5-G7 - under «400 + 60 + 2» stands a number machine: three funnels सैकड़ा | दहाई | इकाई (the places' colours), a screen with
+   a window for each place showing ? ? ?, gold gears turning and lights blinking while the child thinks. As the line says each
+   part, the part and its funnel's label light together (WR1 / WR2 too). Right answer: the options go, a copy of each part flies
+   into its own funnel (the question stays as it is), the funnel gulps, and that place's window rolls up to its digit - 4, 6, 2
+   (G6: 0 in the tens window) - then the machine whirs (gears fast, lights racing, a shake), stars over the screen; «शाबाश» with
+   the three windows lit.
+2. G8-G9 - the machine on the left with the number in its windows (607), the sentences one under the other on its right. The
+   hint lines light the window and the funnel label of the place said. Right answer: the chosen sentence stays (level with the
+   machine's middle), the machine whirs and each place comes out of its own funnel as its part, lining up above the machine
+   with its + signs: «600 + 0 + 7», matching the sentence.
+   The VO, the options, their order and the hint ladders are unchanged. G5-G7's row keeps 12 px clear of the page's clip (as G3/G4).
+
+How: app.js - HTO.machine() (HTML + SVG gears; mouth / roll / show / run / gulp); HTO_PICK expand / sentence use it; the arrow
+cards' helper and styles removed. style.css - .pvm*. Cache ?v=20261209w.
+
+Validation (muted headless Chrome, G5-G9): each page to its options and the right answer (G5 and G9 after a wrong one first);
+the screens read 4 6 2 / 3 0 8 / 2 4 0, the parts read 600 + 0 + 7 / 800 + 50 + 3; no page errors; G9 goes on to the game.
+
+# MT03A01_L01_S05 — follow-up on the SME round (2026-12-09)
+
+1. T4 - the three one-at-a-time screens (402, 420, 42) are back as they were (number above its table, the empty column's
+   box as before); only the last screen keeps the change: the three tables one above the other, each number on its right.
+2. G1 - on the right answer the three digit boxes under the table slide together and BECOME the number card (it now stands on
+   their row); nothing is left under the table.
+3. G5-G7 - the blocks (trays) are removed: «400 + 60 + 2» and the options only; the right answer still flies the leading digits
+   together into the number. Ideas for something more fun on G5-G9 were given in chat, not built.
+
+Validation (muted headless Chrome): T4 402 screen as before; G1 1-5-3 typed → «153» formed, the digit row gone (opacity 0);
+G5 no blocks, merge to 462; no page errors. Cache ?v=20261209u.
+
+# MT03A01_L01_S05 — SME feedback, 14 points (2026-12-09)
+
+The SME's list, point by point (how each is read, where it is not literal, in brackets):
+
+1. Cover - the blocks stand hundred, ten, one from the left; the animation still starts with the one cube (now from the
+   boy's hand, on the right), then the ten, then the hundred.
+2. T1 - the same: hundred | ten | one from the left at the end; built one -> ten -> hundred.
+3. T2 - the three digit boxes under the table come together into ONE number (352), not separate boxes plus a card.
+4. T4 - no empty (dashed) box in a column; the number on the RIGHT of its table (as G1's keypad side); the last screen's three
+   tables one above the other, each number on its right.
+5. G1 (keypad) - each box is checked as soon as its digit is typed: a wrong hundreds digit gets its feedback at once and the
+   tens wait until the hundreds are right; three levels per column (look, how many, only the right key lit).
+6. G2 - no hand while the reminder line plays; every + stays live while blocks are added (no hand-over from hundreds to tens);
+   a − for each kind; at most one block more than needed of each kind (4 hundreds for 356); the idle reminder repeats the line
+   and lights the number's digits above the table in sync (3 सैकड़े, 5 दहाइयाँ, 6 इकाइयाँ) - no block wiggle / pulse; the
+   wrong-check help as File8's game (1st: the wrong columns wiggle with the look line; then column by column «इसमें सैकड़ा
+   कम है।» with only that column's − or + live, the hand on it; then the check button).
+7. G3 - right answer: «तीन सौ पाँच यानी तीन सैकड़े, शून्य दहाइयाँ और पाँच इकाइयाँ।» (with «शाबाश!» before it on a first try,
+   as every page); the chosen card stays and becomes the 305 of «305 = 300 + 0 + 5», each part built as it is said (G4 the
+   same, its line unchanged). G4 - the table no longer cut off at the top.
+8. Every page - the block pulse is smooth (no jitter) and the ones' pulse can be seen.
+9. G5-G7 - no «= ?»; each part's blocks stand under it (the screen no longer empty); on the right answer the parts come
+   together into the number.
+10. The box drawn round a digit being said is replaced by a pulse and a glow of the digit itself.
+11. A block added with + pops into its column as in File8 (it no longer flies out of the + button).
+12. The next page's table no longer shows for a moment as a page opens; the instruction text 36 px and the Play button as in
+    Prashant's file (HI03H11_L01_S01).
+13. Game - the wrong-pack help as File8's game (as point 6); at the end the four packed boxes (the same box) on the belt, not
+    gift boxes.
+14. End screen - the lesson's music, not the game's.
+
+How it was done (app.js / style.css / tools/lessons.py; cache ?v=20261209t in both HTML files):
+- New VO (Edge stand-ins): vo_g2_prompt2 «ब्लॉक्स से तीन सौ छप्पन बनाइए — तीन सैकड़े, पाँच दहाइयाँ और छः इकाइयाँ।» (so the idle line
+  names the places the digits light for), vo_hto_{h,t,o}_{less,more} «इसमें सैकड़ा / दहाई / इकाई कम / ज़्यादा है।» (G2 and the
+  game's column help), vo_g3_correct / _late (point 7's line).
+- G2: maximum per kind = target + 1 (4 / 6 / 7); the check button is live once any block is in; after every column is put right
+  the idle line goes back to the prompt.
+- G3 / G4: the chosen card slides into the equation's first place (it stays green) and «= 300 + 0 + 5» builds after it; these
+  pages keep 16 px clear of the page's clip (it starts at y 150; the area began at 146).
+- Pulse (point 8): runs on transform with its own layer, one shared phase per column, no extra beat on a pulsing block; ones 1.24.
+- Digits (point 10): no yellow box - a warm glow round the figure and a gentle breathing scale while lit.
+- G5-G7: trays in the column colours under 400 / 60 / 2 (a 0 part's tray stays empty); right answer: the leading digits fly
+  into the number, the rest of the row fades, the trays close up into one little table under it, then «शाबाश! …».
+- Game end: the game's own box art (box3_back / front, box2_lid, ribbon, number) at the parcel's scale, two stacks of two.
+
+Validation (muted headless Chrome, 1349 x 850):
+- G2: all + live at the start, − off at 0; the 5th hundred refused (stops at 4), ones stop at 7; during wr1 and the column lines
+  every button off and no hand; 2nd wrong check: only दहाई + live and pulsing with the hand, then only इकाई −, then the check
+  button; right: the table grows, digits fill. No page errors.
+- G1: a wrong hundreds digit is caught at once and the tens box waits; after the right hundreds, a wrong tens digit is caught.
+- G3: the 305 card stays, moves left, «= 300 + 0 + 5» builds after it. G4: the table's head fully visible.
+- G5 / G6 / G7: trays apart (24 px), digits fly together (308: 3 0 8), trays close up.
+- Game (order 405): wrong 1 «w1»; wrong 2: h_less, only सैकड़ा + live → o_less, only इकाई + → pack pulses with the hand.
+  End scene: four packed boxes on the belt.
+- Page change: no table of the next page visible before its own pop-in (G1→G2, G2→G3, G3→G4, T2→T3, T4→G1, G4→G5).
+- Cover end: hundred | ten | one from the left. T2: one number 352. T4: stacked tables, numbers on the right, no dashed box.
+
+# MT03A01_L01_S05 — complete mithai raster assets, no scrolling (2026-12-09)
+
+- Generated complete filled hundred and ten images, including the sweets and labels. Removed all procedural
+  sweet grids, overlaid pack labels and rotated empty tray shells. Hundred stacks retain the three-column layout
+  and expose the labels already baked into each image.
+- The add control uses `sweet_ten_horizontal.webp`; placed/flying tens use the separately generated
+  `sweet_ten_vertical.webp`. Add/remove animations turn between the two orientations with independent width
+  and height scaling, avoiding an oversized vertical sprite when leaving a horizontal control.
+- Removed the ones scroll viewport, inner content, snap rules and scrolling handlers. All singles stay visible
+  in the lane; their size is equal within the column and adjusts uniformly with count to fit all nine. Bare peda
+  artwork matches the reference, with larger singles for partly filled lanes.
+- New runtime images: `assets/game/sweet_hundred_baked.webp`, `sweet_ten_horizontal.webp`, `sweet_ten_vertical.webp`.
+  Built-in ImageGen originals, exact prompts and cropped hundred-tray PNG: `art_source/baked_mithai/`.
+- Validation: no procedural pack layers/children, horizontal control versus upright placed assets, bounded ten
+  flight size, visible hundred labels, nine equal-size singles, zero scroll range, full capacity and removal passed
+  with no page errors. Review: `art_source/baked_mithai/review/index.html`.
+
+The generated hundred raster also passed a colour-region count: 100 sweet regions grouped into ten rows of ten
+(`art_source/baked_mithai/raster-count-check.json`). Packing, machine return and wide-screen backgrounds passed.
+
+# MT03A01_L01_S05 — upright tens and large equal-size ones (2026-12-09)
+
+- Ten-packs now run front to back as long upright strips and fill side by side across the middle compartment,
+  matching the user's sketch. Each strip shows exactly ten mithai sprites and an upright “10” tab.
+- Singles are all 60 × 53 px, with no perspective-based shrinking. As explicitly selected by the user, the ones
+  lane scrolls to reach all nine rather than shrinking nine large sweets into the existing floor depth.
+- The ones lane supports mouse wheel, touch panning and keyboard focus, snaps between complete sweets, and
+  reveals each newly added sweet. Existing hundreds artwork and three-column stacks are unchanged.
+- Validation: upright pack geometry, exact counts, nine visible hundred-tabs, equal single sizes, capacity,
+  removal and native wheel scrolling passed with zero page errors. Review: `art_source/tens_ones_refinement/review/index.html`.
+
+# MT03A01_L01_S05 — three hundred-trays with countable stacks, vertical tens (2026-12-09)
+
+- Replaced the closed hundred-pack with an open blue/gold tray containing an exact 10 × 10 grid of the existing
+  mithai sprite. The first three trays sit side by side; each next group of three stacks above the existing three.
+  Raised stack layers expose each tray's front “100” tab so all nine trays can be counted.
+- Tens now use narrow green/gold trays containing ten actual mithai sprites in one horizontal row. Up to nine
+  trays form a single vertical line, largest at the front and progressively smaller behind. Singles retain their line.
+- Generated empty tray artwork is preserved in `art_source/tray_stacks/`; exact sweet counts and labels are drawn
+  in the DOM. Runtime assets: `assets/game/hundred_tray_empty.webp`, `ten_tray_empty.webp`.
+- Validation: three-column stacks, stack depth ordering, all nine exposed hundred-tabs, exact sprite counts,
+  vertical tens/ones, stable slots, capacity and removal passed with no page errors.
+  Review: `art_source/tray_stacks/review/index.html`.
+
 # MT03A01_L01_S05 — compartment hierarchy and front-to-back perspective (2026-12-09)
 
 - Generated new box back/front layers: the left hundreds compartment is largest, centre tens medium and right ones

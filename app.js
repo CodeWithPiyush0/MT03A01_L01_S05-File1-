@@ -1830,6 +1830,19 @@ Object.assign(PVK, (function(){
         await cfg.ladder(wrong, P);
         if(C.alive() && !over){ busy = false; setSwMood("point"); render(); arm(); if(SPLIT) cuePlace(); }
       }
+      /* [colCheck] a wrong digit in box j: the wrong sound, the box shakes, it empties; cfg.ladder(that column's wrong count, P, j) -
+         its help (three levels a column); then the same box again */
+      const colW = [];
+      async function colWrong(j){
+        busy = true; clearTimeout(idleT); stopNudge(); colW[j] = (colW[j] || 0) + 1; wrong++;
+        const v = vals.map((x, i)=> i === j ? x : (x == null ? "?" : x)).join("");
+        try{ XAPI.send("question_answered", { slide_id: slide.id, type: slide.type, phase: slide.phase }, { is_correct: false, attempt: wrong, score: 0, response: v }); }catch(e){}
+        GameBus.emit("answer_wrong", { slide_id: slide.id, phase: slide.phase, attempts: wrong, column: j });
+        sfxWrongSoft(); setSwMood("tryagain"); const bx = boxes()[j]; if(bx) shake(bx, 9);
+        await C.wait(700); vals[j] = undefined; cur = j; render(); P.last = v; P.col = j;
+        await cfg.ladder(colW[j], P, j);
+        if(C.alive() && !over){ busy = false; setSwMood("point"); render(); arm(); cuePlace(); }
+      }
       Object.values(keys).forEach(b => b.addEventListener("click", ()=>{
         if(!C.alive() || busy || over || !open || b.classList.contains("locked")) return;
         stopNudge(); arm(); PVSFX.tap();
@@ -1838,7 +1851,13 @@ Object.assign(PVK, (function(){
           Object.values(keys).forEach(x => x.classList.remove("hint-on"));
           if(guide != null){ guide++; if(P.onGuide) P.onGuide(guide); }
           setTimeout(()=>{ if(!C.alive() || over) return; open = false; pad.classList.add("pv-hide"); ans.classList.remove("open");
-            setTimeout(()=>{ stepping = false; if(!C.alive() || over) return; if(nextBox() >= 0) cuePlace(); else check().catch(()=>{}); }, 380); }, 300);
+            setTimeout(()=>{ stepping = false; if(!C.alive() || over) return;
+              /* [colCheck] (MT03A01_L01_S05 G1, SME 2026-12-09 point 5) the box is checked at once: wrong - its own feedback now, the
+                 next box waits; right - it goes green and the next box comes (a 3rd-help key light ends with its column) */
+              if(cfg.colCheck){ const j = cur; if(vals[j] !== digits[N - nb() + j]){ colWrong(j).catch(()=>{}); return; }
+                boxes()[j].classList.add("pv-okc"); P.reask = null;   // (its help line was for that column)
+                if(guide != null){ guide = null; Object.values(keys).forEach(x => x.classList.remove("locked", "hint-on")); } }
+              if(nextBox() >= 0) cuePlace(); else check().catch(()=>{}); }, 380); }, 300);
           return; }
         if(b._k === "⌫"){ typed.pop(); render(); return; }
         if(b._k === "✓"){ if(!typed.length) return; K.knock(); check().catch(()=>{}); return; }   // the answer goes in on the tick only
@@ -4541,7 +4560,8 @@ function mountSlideNow(idx){
   state.ownsAudio = false;    // a module that drives its OWN audio sequence sets this → skip autoPlayChain
                               // (else the auto prompt-chain stomps/truncates the module's timed VO)
   const slide = CARD.slides[idx];
-  bgmFor(slide.phase);        // QA checklist 2026-10-05: the practice game gets its own music (when shipped)
+  bgmFor(slide.type === "CELEBRATION" ? "end" : slide.phase);   // QA checklist 2026-10-05: the practice game gets its own music (when shipped);
+                              // (SME 2026-12-09, point 14: the end screen is the lesson's - its music, not the game's)
   /* [14] question_started - only on slides that actually ask something */
   try{ if(XAPI_ANSWERABLE.indexOf(slide.type) >= 0)
          XAPI.send("question_started", { slide_id: slide.id, type: slide.type, phase: slide.phase }); }catch(e){}
@@ -4601,6 +4621,11 @@ function mountSlideNow(idx){
     $("slideHost").appendChild(card);
     mountHost = inner;
   }
+  /* (SME 2026-12-09, point 12: "the next screen's table appears for a fraction of second") a page's pieces are made, measured
+     (a layout read) and only then hidden - with .pv-table's opacity transition they FADED out over .35s. No transitions while
+     the page is being built: what is hidden at mount is hidden at once */
+  const _mh = $("slideHost"); _mh.classList.add("pv-mounting");
+  requestAnimationFrame(()=> requestAnimationFrame(()=> _mh.classList.remove("pv-mounting")));
   mod.mount(mountHost, slide);
   // game-feel: animate the slide content in on every mount
   { const _sh = $("slideHost"), qi = !!window.__qIn; window.__qIn = false; _sh.classList.remove("slide-in", "q-in"); void _sh.offsetWidth; _sh.classList.add(qi ? "q-in" : "slide-in"); }
@@ -4893,6 +4918,7 @@ const ASSET_SIZES = {
   "assets/game/box2_ribbon.webp": 119366,
   "assets/game/box3_back.webp": 130444,
   "assets/game/box3_front.webp": 65414,
+  "assets/game/box4_back.webp": 106164,
   "assets/game/bubble.webp": 64450,
   "assets/game/candy_h.webp": 7724,
   "assets/game/candy_o.webp": 7056,
@@ -4905,6 +4931,7 @@ const ASSET_SIZES = {
   "assets/game/chef_talking.webp": 117400,
   "assets/game/factory-speech-cues.js": 4696,
   "assets/game/gift_icon.webp": 4038,
+  "assets/game/hundred_tray_empty.webp": 39440,
   "assets/game/machine-tunnels-mask.svg": 418,
   "assets/game/machine_front.webp": 60218,
   "assets/game/machine_full.webp": 64924,
@@ -4937,8 +4964,12 @@ const ASSET_SIZES = {
   "assets/game/sweet2_10.webp": 23162,
   "assets/game/sweet2_100.webp": 22470,
   "assets/game/sweet_1.webp": 4616,
+  "assets/game/sweet_hundred_baked.webp": 133732,
+  "assets/game/sweet_ten_horizontal.webp": 31838,
+  "assets/game/sweet_ten_vertical.webp": 32300,
   "assets/game/sweet_tray_10.webp": 27034,
   "assets/game/swirl.webp": 68310,
+  "assets/game/ten_tray_empty.webp": 13210,
   "assets/game/tray.webp": 13366,
   "assets/gif/loader.webp": 137428,
   "assets/gif/new_landing_swiftee_anim.webp": 641710,
@@ -4953,6 +4984,11 @@ const ASSET_SIZES = {
   "assets/nudge_fx_ring_outer.svg": 769,
   "assets/nudge_fx_sparks.svg": 2476,
   "assets/nudge_hand_new.svg": 6860,
+  "assets/number_machine/number_funnel_amber.webp": 11080,
+  "assets/number_machine/number_funnel_blue.webp": 11344,
+  "assets/number_machine/number_funnel_green.webp": 11270,
+  "assets/number_machine/number_gear.webp": 12812,
+  "assets/number_machine/number_machine_body.webp": 55526,
   "assets/pv_cube10.webp": 15724,
   "assets/pv_cube4.webp": 9352,
   "assets/pv_flat_b.webp": 186408,
@@ -5008,9 +5044,10 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_g2_go_o.ogg": 7797,
   "assets/voiceover/vo_g2_go_t.ogg": 6602,
   "assets/voiceover/vo_g2_prompt.ogg": 21383,
+  "assets/voiceover/vo_g2_prompt2.ogg": 26169,
   "assets/voiceover/vo_g2_wr1.ogg": 24334,
-  "assets/voiceover/vo_g3_correct.ogg": 28319,
-  "assets/voiceover/vo_g3_correct_late.ogg": 23012,
+  "assets/voiceover/vo_g3_correct.ogg": 26797,
+  "assets/voiceover/vo_g3_correct_late.ogg": 21874,
   "assets/voiceover/vo_g3_prompt.ogg": 27834,
   "assets/voiceover/vo_g3_wr2.ogg": 18990,
   "assets/voiceover/vo_g3_wr3.ogg": 10088,
@@ -5070,6 +5107,12 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_gs_ok.ogg": 15174,
   "assets/voiceover/vo_gs_ok_late.ogg": 10128,
   "assets/voiceover/vo_gs_w1.ogg": 26418,
+  "assets/voiceover/vo_hto_h_less.ogg": 7346,
+  "assets/voiceover/vo_hto_h_more.ogg": 8134,
+  "assets/voiceover/vo_hto_o_less.ogg": 6808,
+  "assets/voiceover/vo_hto_o_more.ogg": 7674,
+  "assets/voiceover/vo_hto_t_less.ogg": 6840,
+  "assets/voiceover/vo_hto_t_more.ogg": 7486,
   "assets/voiceover/vo_landing.ogg": 37450,
   "assets/voiceover/vo_look.ogg": 6720,
   "assets/voiceover/vo_look_htu.ogg": 17205,
@@ -5205,9 +5248,11 @@ const Assets = (function(){
     if(s.type === "CELEBRATION"){ img("end_screen"); out.push(art("sw_lg_celebrating_anim.webp")); out.push(vo("sfx_celebrate")); }
     if(s.phase === "tutorial" && s.type !== "CELEBRATION") img("start_mascot");      // the tutorial card's Swiftie
     if(/^HTO_/.test(s.type)) img("pv_flat_matched");                                        // the hundreds (build 4: the softer-edged flat)
+    if(s.type === "HTO_PICK" && ["expand","sentence"].includes(d.mode))
+      ["number_machine_body","number_funnel_blue","number_funnel_green","number_funnel_amber","number_gear"].forEach(f=>out.push("assets/number_machine/"+f+".webp"));
     if(s.type === "HTO_SWEETS"){                                                       // (build 6) the sweet factory: wall, belt, machine, sweets, Swiftie
-      ["bg_front", "swirl", "bubble", "sf_machine", "sf_machine_inside", "sf_pole", "belt_slat", "belt_roller", "belt_leg", "mithai_hundred_deep", "mithai_ten", "mithai_one_cup",
-       "box3_back", "box3_front", "box2_lid", "box2_ribbon", "gift_icon", "order_ticket",
+      ["bg_front", "swirl", "bubble", "sf_machine", "sf_machine_inside", "sf_pole", "belt_slat", "belt_roller", "belt_leg", "sweet_hundred_baked", "sweet_ten_horizontal", "sweet_ten_vertical", "mithai_one",
+       "box4_back", "box3_front", "box2_lid", "box2_ribbon", "gift_icon", "order_ticket",
        "sw_front", "sw_front_talk1", "sw_front_talk2", "sw_stand", "sw_stand_talk1", "sw_stand_talk2", "sw_wave", "sw_wave_talk1", "sw_wave_talk2", "sw_peek", "sw_walk1", "sw_walk2", "sw_walk3", "sw_walk4", "sw_cheer"]
         .forEach(f => out.push("assets/game/" + f + "." + IMG_EXT));
       out.push("assets/nudge_hand_new.svg"); }
@@ -6862,10 +6907,13 @@ const HTO = (function(){
     };
     M.relayout = (k, ms)=>{ const L = M.list[k]; L.forEach((b, i)=>{ const p = M.slot(k, i, L.length); ms ? glide(b, p, ms, false) : setXY(b, p.x, p.y); }); };
     /* a new block: it drops into its column (or flies in from `from`) and the column re-centres */
+    /* (SME 2026-12-09, point 11: "when we add the block it should be same as file8, currently it feels like its moving from plus
+       button") as File8's addBlock: the new block pops in AT its place in the column (no flight from the button); the others
+       close up around it. `from` is no longer used */
     M.add = (k, from, quiet)=>{ const L = M.list[k], p = M.slot(k, L.length, L.length + 1);
-      const b = blk(par, k, from ? from.x : p.x, from ? from.y : p.y - 10 * S.s, S); L.push(b);   // (build 5: a short settle, inside its column)
-      L.forEach((e, i)=>{ if(e !== b) glide(e, M.slot(k, i, L.length), 340, false); });   // (build 5: slower, smoother)
-      glide(b, M.slot(k, L.length - 1, L.length), from ? 520 : 420, !!from); pop(b); if(M._lit[k]) b.classList.add("pvh-lc"); if(!quiet) K.knock(); if(M.onAdd) M.onAdd(b); return b; };
+      const b = blk(par, k, p.x, p.y, S); L.push(b);
+      L.forEach((e, i)=>{ if(e !== b) glide(e, M.slot(k, i, L.length), 300, false); });
+      pop(b); if(M._lit[k]){ inStep(b); b.classList.add("pvh-lc"); } if(!quiet) K.knock(); if(M.onAdd) M.onAdd(b); return b; };
     /* a block goes (the last one, or the one tapped) and the column closes up */
     M.removeAt = b =>{ if(!b) return; const L = M.list[b._kind], i = L.indexOf(b); if(i < 0) return; L.splice(i, 1);
       b.classList.add("pvh-out"); setTimeout(()=> b.remove(), 420); M.relayout(b._kind, 240); };
@@ -6878,13 +6926,16 @@ const HTO = (function(){
     /* (user build 4: "the current highlight of blocks (table column) does not looks good … highlight only the blocks") the column's
        blocks glow softly (a block that comes while it is lit glows too); the head's word alone glows, no box, no tint */
     M._lit = {};
+    /* (SME 2026-12-09, point 8) every lit block on one shared beat (a block lit later joins it in step, no stagger) */
+    const inStep = b =>{ b.style.setProperty("--ph", -(performance.now() % 1200) + "ms"); };   // (the pulse's own delay - the pop keeps its own)
     M.lightCol = (k, on)=>{ on = on !== false; M._lit[k] = on; const h = M.th(k); if(h) h.classList.toggle("hl", on);
-      M.list[k].forEach(b => b.classList.toggle("pvh-lc", on)); };
+      M.list[k].forEach(b =>{ if(on && !b.classList.contains("pvh-lc")) inStep(b); b.classList.toggle("pvh-lc", on); }); };
     /* (user 2026-12-09: "when we highlight (pulse) the blocks the header of the table should also highlight just like File8") as File8's
        beatHead: the head's WORD glows and pops (.pv-hw-hl + a beat) - the strip stays as it is; a lit column's word stays up (.hl, above) */
     M.beatHead = k =>{ const h = M.th(k), w = h && h.querySelector(".pv-hw"); if(!w) return; w.classList.remove("pv-hw-hl"); void w.offsetWidth; w.classList.add("pv-hw-hl");
       if(K.beat) K.beat([w], 0); };
-    M.beatCol = (k, step)=>{ M.beatHead(k); return K.beat ? K.beat(M.list[k], step == null ? 90 : step) : null; };
+    /* (point 8) a block already pulsing is left to its pulse - a beat on top of it made it jump */
+    M.beatCol = (k, step)=>{ M.beatHead(k); return K.beat ? K.beat(M.list[k].filter(b => !b.classList.contains("pvh-lc")), step == null ? 90 : step) : null; };
     M.wiggleCol = k => M.list[k].forEach(b => K.shake(b, 7));   // (build 4: the blocks alone - no amber column)
     /* an empty column (T4): a dashed box in the column's colour, centred in what shows of the column (the table's 3px border and the
        3px dividers taken off - user build 4: "remove 0 number from the table column and the card made inside it should be in the center");
@@ -6932,6 +6983,159 @@ const HTO = (function(){
     Object.values(parts).forEach(e => e.classList.add("pv-hide"));
     row.parts = parts; return row;
   }
+  /* (user 2026-12-09: "apart from the question and options the complete pages feels empty" - chose the NUMBER MACHINE) G5-G9:
+     a machine with a funnel for each place (सैकड़ा | दहाई | इकाई, in the places' colours), a screen with a window for each place,
+     gold gears turning and lights blinking. W: its width; H = .61 W. mouth(k): the top of k's funnel (the group's px);
+     roll(k, v): k's window spins through digits and stops at v; show(n): n in the windows; run(ms): it whirs */
+  function machine(par, cx, y, W){
+    /* (user 2026-12-09: "remove ikai, dahai and saikra text and add some cool animation … add some cool sfx") the funnels carry no
+       words - a funnel lit for a place GLOWS and hops (lab(k) is the funnel now). While the child thinks: the gears turn, the
+       lights chase, the funnels bob and the ? ? ? twinkle. A part fed in: a glowing orb in its place's colour drops down the
+       pipe into its window, the window spins like a slot machine (ticks) and lands with a ding and a sparkle; the run: gears
+       race, lights flash, the screen sweeps, steam puffs and a happy machine sound. sfx(kind, i) - the machine's sounds: the
+       game's own files (tt_*) and short WebAudio ticks / dings / whistles */
+    const fH = Math.round(W * .22), bH = Math.round(W * .36), fT = Math.round(W * .03), H = fH + bH + fT, X = { h: .27, t: .5, o: .73 };
+    const m = add(par, "div", "pvm pvm-art", "width:" + px(W) + ";height:" + px(H) + ";--W:" + px(W)); setXY(m, cx - W / 2, y);
+    const art = "assets/number_machine/";
+    const gear = (gx, gy, r, rev)=> '<img alt="" class="pvm-gear' + (rev ? " rev" : "") + '" src="' + art + 'number_gear.webp" style="left:' + px(gx - r) + ';top:' + px(gy - r) + ';width:' + px(2 * r) + ';height:' + px(2 * r) + '">';
+    const sW = W * .66, sL = W * .17, wW = W * .17, sT = bH * .2, sH = bH * .56;
+    m.innerHTML = KINDS.map((k, i) => '<div class="pvm-fun pvm-fun-' + k + '" style="left:' + px(W * X[k] - W * .1) + ';width:' + px(W * .2) + ';height:' + px(fH) + ';--i:' + i + '">' +
+        '<img alt="" class="pvm-funnel-art" src="' + art + 'number_funnel_' + ({ h: "blue", t: "green", o: "amber" }[k]) + '.webp"></div>').join("") +
+      '<div class="pvm-body" style="top:' + px(fH) + ';height:' + px(bH) + ';border-radius:' + px(W * .05) + '">' +
+        '<img class="pvm-body-art" alt="" src="' + art + 'number_machine_body.webp">' +
+        '<div class="pvm-bulbs">' + [0, 1, 2].map(i => '<i style="--i:' + i + '"></i>').join("") + '</div>' +
+        '<div class="pvm-screen" style="left:' + px(sL) + ';width:' + px(sW) + ';top:' + px(sT) + ';height:' + px(sH) + '">' +
+          KINDS.map((k, i) => '<div class="pvm-win pvm-win-' + k + '" style="left:' + px((X[k] - .17) * W - wW / 2) + ';width:' + px(wW) + ';--i:' + i + '"><span class="pvm-dg">?</span></div>').join("") + '</div>' +
+        gear(W * .07, bH * .53, W * .04, false) + gear(W * .93, bH * .53, W * .04, true) + '</div>';
+    /* the funnel art (4:3) stands on the body, 120% of its box wide: its mouth (the gold rim) ~.075 W below the machine's top */
+    const fun = { w: W * .24, h: W * .18 }, fTop = fH * 1.06 - fun.h, mouthY = fTop + fun.h * .12, winY = fH + sT + sH / 2;
+    const COL = { h: "#4D9BFF", t: "#5BD13A", o: "#FF9F1C" };
+    const tone = (ac, f, to, delay, length, volume, type)=>{
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+      o.type = type || "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + length);
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(volume, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + length);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + length + .02); o.onended = ()=>{ o.disconnect(); g.disconnect(); }; };
+    const file = (nm, v)=>{ try{ playSfxFile(nm, v); }catch(e){} };
+    const noise = (ac, dur, f0, f1, vol)=>{ const t = ac.currentTime, n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+      for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; f.type = "bandpass"; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .2); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      s.connect(f).connect(g).connect(ac.destination); s.start(t); s.stop(t + dur + .02); s.onended = ()=>{ s.disconnect(); f.disconnect(); g.disconnect(); }; };
+    const sfx = (kind, i = 0)=>{
+      if(!m.isConnected || document.hidden || (typeof GamePause !== "undefined" && GamePause.paused)) return;
+      const ac = _ac(); if(!ac) return;
+      m.dataset.soundEvents = String(+(m.dataset.soundEvents || 0) + 1);
+      const lo = isPlaying ? .6 : 1;                                     // (under a line, a little softer)
+      if(kind === "appear"){ file("tt_panel_open", .45 * lo); }
+      if(kind === "fly"){ file("tt_tray_fly", .55 * lo); }
+      if(kind === "gulp"){ file("tt_bubble_pop", .6 * lo); tone(ac, 260 - i * 30, 120, .05, .18, .09 * lo, "sine"); }
+      if(kind === "drop"){ tone(ac, 1100 - i * 120, 330, 0, .3, .05 * lo, "sine"); }            // the orb down the pipe: a falling whistle
+      if(kind === "rise"){ tone(ac, 330, 1100 + i * 120, 0, .3, .05 * lo, "sine"); }
+      if(kind === "tick"){ tone(ac, 2100 + i * 60, 1500, 0, .035, .05 * lo, "square"); }        // the window's slot-machine tick
+      if(kind === "ding"){ const f = [1047, 1319, 1568][i] || 1319; tone(ac, f, f, 0, .45, .08 * lo, "sine"); tone(ac, f * 2, f * 2, .01, .25, .03 * lo, "sine"); }
+      if(kind === "run"){ file("tt_machine_happy", .7 * lo); [0, .12, .24, .36, .48, .6].forEach((d, j)=> tone(ac, 180 + j * 25, 120, d, .1, .045 * lo, "triangle")); }
+      if(kind === "pop"){ file("tt_bubble_pop", .55 * lo); file("tt_tray_fly", .4 * lo); }
+      /* (user 2026-12-09: "only the number be broke and goes inside the funnel and add some cool sfx there") the number cracks out of
+         its card (a snap and a pop), each digit pings as it drops into the funnel (a note up the scale), the funnel swallows */
+      if(kind === "crack"){ noise(ac, .07, 3800, 1600, .16 * lo); tone(ac, 950, 380, 0, .09, .09 * lo, "triangle"); tone(ac, 1600, 1200, .03, .05, .04 * lo, "square"); }
+      if(kind === "plink"){ const f = [1175, 1397, 1760][i % 3]; tone(ac, f * 1.5, f, 0, .09, .06 * lo, "sine"); tone(ac, f, f, .05, .22, .05 * lo, "sine"); tone(ac, 520, 170, .08, .14, .05 * lo, "sine"); }
+      if(kind === "swallow"){ tone(ac, 340, 90, 0, .26, .11 * lo, "sine"); noise(ac, .18, 900, 250, .05 * lo); }
+      if(kind === "shatter"){ noise(ac, .12, 4200, 2200, .14 * lo); [0, .03, .06, .1].forEach((d, j)=> tone(ac, 2400 + j * 380, 1900, d, .05, .035 * lo, "square")); tone(ac, 700, 240, 0, .12, .08 * lo, "triangle"); }
+      if(kind === "crunch"){ noise(ac, .07, 1500, 600, .07 * lo); tone(ac, 300 - i * 20, 140, 0, .07, .04 * lo, "triangle"); }
+      /* (user 2026-12-09: "in case of wrong attempt the machine will shake … like tom and jerry cartoon") a cartoon fit: the game's sad
+         machine, a wobbling boing and a rattle of loose parts */
+      if(kind === "tantrum"){ file("tt_machine_sad", .55 * lo);
+        const o = ac.createOscillator(), g = ac.createGain(), v = ac.createOscillator(), vg = ac.createGain(), t = ac.currentTime;
+        o.type = "triangle"; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(520, t + .18); o.frequency.exponentialRampToValueAtTime(150, t + .75);
+        v.frequency.value = 14; vg.gain.value = 40; v.connect(vg).connect(o.frequency);
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.09 * lo, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .8);
+        o.connect(g).connect(ac.destination); o.start(t); v.start(t); o.stop(t + .85); v.stop(t + .85); o.onended = ()=>{ o.disconnect(); g.disconnect(); v.disconnect(); vg.disconnect(); };
+        for(let j = 0; j < 12; j++) tone(ac, 260 + (j % 3) * 70, 150, .05 + j * .055, .04, .045 * lo, "square"); }
+      if(kind === "clank"){ tone(ac, 190 + (i % 2) * 40, 110, 0, .05, .05 * lo, "square"); noise(ac, .03, 2600, 1800, .04 * lo); }
+    };
+    const M = { el: m, W, H, fH, sfx };
+    m._numberMachine = M;
+    M.win = k => m.querySelector(".pvm-win-" + k);
+    M.fun = k => m.querySelector(".pvm-fun-" + k);
+    M.lab = k => M.fun(k);                                                // (the words are gone: the funnel itself lights)
+    /* (user 2026-12-09: the funnel's movement "makes it look fake") a lit funnel only GLOWS - it never moves (no beat, no hop):
+       glow(k, ms) for a while, glow(k, true / false) on / off */
+    M.glow = (k, v)=>{ const f = M.fun(k); if(!f) return; clearTimeout(f._gT); f.classList.toggle("pvh-lit", v !== false);
+      if(typeof v === "number") f._gT = setTimeout(()=> f.classList.remove("pvh-lit"), v); };
+    M.screen = ()=> m.querySelector(".pvm-screen");
+    M.mouth = k =>({ x: m._x + W * X[k], y: m._y + mouthY });
+    M.set = (k, v)=>{ const w = M.win(k); w.querySelector(".pvm-dg").textContent = String(v); w.classList.add("on"); };
+    M.show = n =>{ const d = split3(n); KINDS.forEach(k => M.set(k, d[k])); };
+    /* a glowing orb in k's colour down k's pipe into its window (up: from the window out of the funnel) */
+    M.orb = (k, up)=>{ const r = W * .035, x = W * X[k] - r, y0 = fH * .9 - r, y1 = winY - r;
+      sfx(up ? "rise" : "drop", KINDS.indexOf(k));
+      if(K.reduce()) return wait(60);
+      const o = add(m, "i", "pvm-orb", "width:" + px(2 * r) + ";height:" + px(2 * r) + ";left:" + px(x) + ";top:" + px(up ? y1 : y0) + ";--c:" + COL[k]);
+      const a = o.animate([{ translate: "0 0", scale: ".6", opacity: .2 }, { opacity: 1, scale: "1", offset: .2 }, { translate: "0 " + px(up ? y0 - y1 : y1 - y0), scale: ".7", opacity: .9 }],
+                          { duration: 340, easing: "cubic-bezier(.5,0,.75,.4)", fill: "forwards" });
+      return a.finished.catch(()=>{}).then(()=> o.remove()); };
+    M.sparkle = k =>{ if(K.reduce()) return; const w = M.win(k), b = add(m, "div", "pvm-spark", "left:" + px(W * X[k]) + ";top:" + px(winY) + ";--c:" + COL[k]);
+      for(let i = 0; i < 8; i++){ const s = add(b, "i", ""); s.style.setProperty("--a", (i * 45 + 20) + "deg"); }
+      w.classList.remove("land"); void w.offsetWidth; w.classList.add("land"); setTimeout(()=> b.remove(), 800); };
+    M.roll = async (k, v, ms)=>{ const w = M.win(k), g = w.querySelector(".pvm-dg"), i0 = KINDS.indexOf(k); w.classList.add("on", "rolling");
+      const t0 = performance.now(); let i = 0;
+      while(m.isConnected && !K.reduce() && performance.now() - t0 < (ms || 520)){ g.textContent = String((v + 3 + i * 7) % 10); sfx("tick", i); i++; await wait(60 + i * 4); }
+      g.textContent = String(v); w.classList.remove("rolling"); pop(g); sfx("ding", i0); M.sparkle(k); };
+    /* the funnel swallows: its rim flashes (the art does not squash) */
+    /* (user 2026-12-09: "the number does not feels like its going inside the funnel") the funnel's opening: a box over the dark oval of
+       the art (240 x 180: the oval x 10..229, y 6..34), its bottom rounded as the oval - what drops into it is cut off by the front
+       rim, so it goes IN; sink(el, k, c) - el (its middle at c, the group's px) drops into k's opening; rise(el, k) - el comes up
+       out of it (left in the opening; the page takes it out) */
+    const s1 = W / 1000, hrx = 106 * s1, hry = 13 * s1, hcy = fTop + 20 * s1, HOLE_UP = 600;
+    M.hole = k =>{ const h0 = m.querySelector(".pvm-hole-" + k); if(h0) return h0;
+      const h = add(m, "div", "pvm-hole pvm-hole-" + k, "width:" + px(2 * hrx) + ";height:" + px(HOLE_UP + hry) + ";border-radius:0 0 " + px(hrx) + " " + px(hrx) + " / 0 0 " + px(hry) + " " + px(hry));
+      h._l = W * X[k] - hrx; h._t = hcy - HOLE_UP; setXY(h, h._l, h._t); return h; };
+    M.above = (k, hh)=>({ x: m._x + W * X[k], y: m._y + hcy - hh / 2 - 2 });   // where a thing hh high stands, its bottom at the oval's middle
+    M.sink = async (el, k, c, ms)=>{ const h = M.hole(k), cs = getComputedStyle(el), rot = cs.rotate, scl = cs.scale;
+      el.getAnimations().forEach(a => a.cancel()); el.style.rotate = rot; el.style.scale = scl; el.style.zIndex = "1";
+      h.appendChild(el); const w = el.offsetWidth, hh = el.offsetHeight, lx = c.x - m._x - h._l, ly = c.y - m._y - h._t;
+      if(el.classList.contains("pvh-fly")) setXY(el, lx, ly); else setXY(el, lx - w / 2, ly - hh / 2);
+      const k1 = parseFloat(scl) || 1, drop = hh * k1 + 2 * hry + 8;
+      if(!K.reduce()) await el.animate([{ translate: "0 0", filter: "brightness(1)" }, { translate: "0 " + px(drop), filter: "brightness(.45)" }],
+                                        { duration: ms || 280, easing: "cubic-bezier(.55,0,.9,.45)", fill: "forwards" }).finished.catch(()=>{});
+      el.remove(); };
+    M.rise = async (el, k)=>{ const h = M.hole(k), w = el.offsetWidth, hh = el.offsetHeight;
+      el.getAnimations().forEach(a => a.cancel()); el.style.scale = ".5"; el.style.zIndex = "1"; h.appendChild(el);
+      setXY(el, hrx - w / 2, HOLE_UP + hry + 4);                                   // (under the front rim: out of sight)
+      if(!K.reduce()) await el.animate([{ translate: "0 0" }, { translate: "0 " + px(-(hh * .5 + 2 * hry + 30)) }], { duration: 320, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" }).finished.catch(()=>{}); };
+    /* (user 2026-12-09: "in case of wrong attempt the machine will shake with some animation, (like tom and jerry cartoon)") a cartoon
+       fit: it jumps, squashes and wobbles side to side, the gears spin backwards, the lights flash amber, the ? ? ? rattle in their
+       windows, smoke puffs out of the top - with its sounds; then it settles (wrong answers are never red - QA) */
+    M.tantrum = ()=>{ sfx("tantrum"); if(K.reduce()) return; m.classList.remove("tantrum"); void m.offsetWidth; m.classList.add("tantrum");
+      M.puff(true); clearTimeout(m._tT); m._tT = setTimeout(()=> m.classList.remove("tantrum"), 1150); };
+    /* the machine grows (k) about its middle - the page has room once what stood above it has gone */
+    M.grow = (k, ms)=>{ m.style.transformOrigin = "50% 50%"; if(!K.reduce()) m.animate([{ scale: "1" }, { scale: String(k) }], { duration: ms || 600, easing: "cubic-bezier(.3,1.25,.5,1)" }); m.style.scale = String(k); };
+    M.gulp = (k, quiet)=>{ const f = M.fun(k); f.classList.remove("gulp"); void f.offsetWidth; f.classList.add("gulp"); if(!quiet) sfx("gulp", KINDS.indexOf(k)); };
+    /* (user 2026-12-09: "add sfx for machine") the machine's motor while it works: a low hum with a wobble, the gears clanking;
+       rev() - it speeds up for the run; off with motor(false) (or by itself when the page goes) */
+    M.motor = on =>{ const ac = _ac();
+      if(on === false){ if(m._mot) m._mot.stop(); m._mot = null; return; }
+      if(!ac || m._mot || document.hidden || (typeof GamePause !== "undefined" && GamePause.paused)) return;
+      m.dataset.soundEvents = String(+(m.dataset.soundEvents || 0) + 1);
+      const t = ac.currentTime, out = ac.createGain(), lp = ac.createBiquadFilter(), o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+      lp.type = "lowpass"; lp.frequency.value = 380; o1.type = "sawtooth"; o1.frequency.value = 55; o2.type = "square"; o2.frequency.value = 82.5; g2.gain.value = .3;
+      lfo.frequency.value = 6; lg.gain.value = .012; out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(.045, t + .35);
+      lfo.connect(lg).connect(out.gain); o1.connect(lp); o2.connect(g2).connect(lp); lp.connect(out).connect(ac.destination);
+      [o1, o2, lfo].forEach(o => o.start(t));
+      let n = 0; const iv = setInterval(()=>{ if(!m.isConnected || document.hidden){ M.motor(false); return; } sfx("clank", n++); }, 240);
+      m._mot = { o1, lp, stop(){ clearInterval(iv); const e = ac.currentTime; try{ out.gain.cancelScheduledValues(e); out.gain.setValueAtTime(out.gain.value || .04, e); out.gain.exponentialRampToValueAtTime(.0001, e + .4);
+        [o1, o2, lfo].forEach(o => o.stop(e + .45)); }catch(err){} setTimeout(()=>{ try{ out.disconnect(); }catch(err){} }, 600); } }; };
+    M.rev = ()=>{ const ac = _ac(), mo = m._mot; if(!ac || !mo) return; const t = ac.currentTime;
+      mo.o1.frequency.cancelScheduledValues(t); mo.o1.frequency.setValueAtTime(55, t); mo.o1.frequency.exponentialRampToValueAtTime(95, t + .5); mo.o1.frequency.exponentialRampToValueAtTime(60, t + 1.4);
+      mo.lp.frequency.setValueAtTime(380, t); mo.lp.frequency.linearRampToValueAtTime(900, t + .5); mo.lp.frequency.linearRampToValueAtTime(400, t + 1.4); };
+    M.puff = smoke =>{ if(K.reduce()) return; [[.1, -1], [.9, 1], [.16, -1], [.84, 1]].forEach(([fx, dir], i)=>{
+      const p = add(m, "i", "pvm-puff" + (smoke ? " pvm-smoke" : ""), "left:" + px(W * fx) + ";top:" + px(fH + bH * .05) + ";--dx:" + px(dir * W * .05) + ";animation-delay:" + (i * 160) + "ms");
+      setTimeout(()=> p.remove(), 1400 + i * 160); }); };
+    M.run = ms =>{ m.classList.add("run"); m.classList.remove("rumble"); void m.offsetWidth; m.classList.add("rumble");
+      sfx("run"); M.rev(); M.puff(); clearTimeout(m._runT); m._runT = setTimeout(()=> m.classList.remove("run", "rumble"), ms || 1500); };
+    return M;
+  }
   /* ---- a screen's content in one layer that moves as a whole: centred on both axes, it moves aside (glides) when a
      new row comes in (user 2026-12-08). Its children are placed in its own px; local() turns stage px into them ---- */
   function group(par){ const G = add(par, "div", "pvh-grp"); setXY(G, 0, 0);
@@ -6973,13 +7177,18 @@ const HTO = (function(){
     setTimeout(()=> b.remove(), 1100); }
   /* the + box of the Grade 2 files (File6 / 7 / 8 / 10: ONE white box, halves [block +] with a thin line between, each half
      its own button) - here a half for each kind asked; h: its height */
-  function sources(par, kinds, h){
-    const bar = add(par, "div", "pv-src-bar pvh-srcbar pv-hide", "height:" + px(h)), S = {};
+  /* opt.minus (G2 - SME 2026-12-09, point 6: "add minus button which is missing"): each half is [− block +], two buttons of the
+     same make (b.mi, b.dot); the half itself is no button then */
+  function sources(par, kinds, h, opt){
+    const pm = !!(opt && opt.minus);
+    const bar = add(par, "div", "pv-src-bar pvh-srcbar pv-hide" + (pm ? " pvh-pm" : ""), "height:" + px(h)), S = {};
     kinds.forEach((k, i)=>{ if(i) add(bar, "i", "pv-src-div");
-      const b = add(bar, "button", "pv-src pvh-src-" + k); b.type = "button"; b._kind = k;
+      const b = add(bar, pm ? "div" : "button", "pv-src pvh-src-" + k); if(!pm) b.type = "button"; b._kind = k;
       const ih = k === "o" ? h * .36 : h * .7, iw = k === "h" ? ih / FLAT.ar : k === "t" ? ih / K.ROD.ar : ih / K.CUBE.ar;
-      b.innerHTML = '<span class="pv-src-blk" style="width:' + px(Math.max(iw, 26)) + '"><img alt="" src="' + SRC(k) + '" style="width:' + px(iw) + ';height:' + px(ih) + '"></span><span class="pv-plus">+</span>';
-      b.setAttribute("aria-label", WORD[k]); b.dot = b.querySelector(".pv-plus"); S[k] = b; });
+      const blkH = '<span class="pv-src-blk" style="width:' + px(Math.max(iw, 26)) + '"><img alt="" src="' + SRC(k) + '" style="width:' + px(iw) + ';height:' + px(ih) + '"></span>';
+      b.innerHTML = pm ? '<button type="button" class="pv-plus pvh-mi" aria-label="' + WORD[k] + ' हटाइए">−</button>' + blkH + '<button type="button" class="pv-plus pvh-pl" aria-label="' + WORD[k] + ' जोड़िए">+</button>'
+                       : blkH + '<span class="pv-plus">+</span>';
+      if(!pm) b.setAttribute("aria-label", WORD[k]); b.dot = b.querySelector(pm ? ".pvh-pl" : ".pv-plus"); b.mi = b.querySelector(".pvh-mi"); S[k] = b; });
     S.bar = bar; S.place = (cx, y)=> setXY(bar, cx - bar.offsetWidth / 2, y); return S;
   }
   /* the check button (user 2026-12-08: a new design) - the lesson's gold pill (as the → button) with a tick and its word */
@@ -6998,7 +7207,7 @@ const HTO = (function(){
     G.animate([{ scale: "1" }, { scale: String(k) }], { duration: ms, easing: "cubic-bezier(.45,.05,.35,1)" }); G.style.scale = String(k);   // (build 4: the move's own ease - no overshoot)
     PVSFX.move(); return glide(G, { x: cx - lc, y: A.cy - hC / 2 }, ms, false).catch(()=>{}); }
 
-  return { FLAT, WORD, KINDS, SRC, AREA, split3, placeVal, sizes, blk, geom, fit, mat, digitRow, num3, expansion, group, scene, waiting, cu, fx,
+  return { FLAT, WORD, KINDS, SRC, AREA, split3, placeVal, sizes, blk, geom, fit, mat, digitRow, num3, expansion, machine, group, scene, waiting, cu, fx,
            amber, lit, flash, pulse, note, fuseSfx, burst, sources, checkBtn, quiet, grow };
 })();
 const HTO_JOIN = HTO.FLAT.JOIN;
@@ -7027,9 +7236,12 @@ PVModules.HTO_MEET = {
     const spreadW = Math.max(S.flatW, Math.min(10 * S.rodW + 9 * gapS, room)), stepR = (spreadW - S.rodW) / 9;
     const base = A.y0 + (A.h - (rodH + LG + lh)) / 2 + rodH;
     const wOf = (i, wide)=> i === 0 ? Math.max(S.G, lw[0]) : i === 1 ? Math.max(S.rodW, lw[1]) : Math.max(wide ? spreadW : S.flatW, lw[2]);
+    /* (SME 2026-12-09, point 2: "swap the position of blocks (hundred, then tens, then ones), animation starting with ones") the
+       stations stand hundred | ten | one from the LEFT - item i (0 the one, 1 the ten, 2 the hundred) is laid out right to left;
+       the one still comes first, then the ten made beside it (on its left), then the hundred */
     const centres = (n, wide)=>{ const ws = Array.from({ length: n }, (_, i)=> wOf(i, wide)), tw = ws.reduce((a, b)=> a + b, 0) + (n - 1) * GAP;
       let x = A.cx - tw / 2; if(x < SW) x = Math.min(SW, A.x1 - tw);   /* centred; nudged right only as far as clears Swiftie */
-      return ws.map(w =>{ const c = x + w / 2; x += w + GAP; return c; }); };
+      const out = new Array(n); for(let i = n - 1; i >= 0; i--){ out[i] = x + ws[i] / 2; x += ws[i] + GAP; } return out; };
     let cube = null, rod = null, flat = null, X = centres(1).concat([A.cx, A.cx]);
     const ROOF = A.y0 - 8;   // (build 4) a flight's arc never rises past this - the card's inner top edge is ~18px above it
     const item = i => [[cube, L[0]], [rod, L[1]], [flat, L[2]]][i];
@@ -7103,19 +7315,23 @@ PVModules.HTO_MAT = {
     /* ---- deck slide 4: compose 352 - the table alone in the middle; its digit boxes come under it (all of it moving up to
        stay centred), then the number, then "352 = 300 + 50 + 2" ---- */
     if(mode === "compose"){
-      const dz = 76, gD = 18, cardH = 86, gC = 28;
-      const F = HTO.fit({ cap: D3 }, A.w, A.h - (gD + dz + gC + cardH), 2.6);
+      const dz = 76, gD = 18, cardH = 86;
+      const F = HTO.fit({ cap: D3 }, A.w, A.h - (gD + cardH + 8), 2.6);   // (one row under the table now - the digits, then the number in their place)
       const M = HTO.mat(G, { cx: A.cx, y: 0, s: F.s, hRow: F.hRow, cap: D3 });
-      const D = HTO.digitRow(G, M, M.H + gD, dz), yCard = M.H + gD + dz + gC;
+      /* (SME 2026-12-09, point 3: "the below number will form one number") the three digit boxes slide together and become ONE
+         number card where they stand; it then moves left to start "352 = 300 + 50 + 2" on the same row */
+      const D = HTO.digitRow(G, M, M.H + gD, dz), yCard = M.H + gD + (dz - cardH) / 2;
       const card = HTO.num3(G, n, A.cx, yCard, cardH, "pvh-answer");
       const E = HTO.expansion(G, n, A.cx, yCard, cardH, true);
       [M.el, D, card].forEach(e => e.classList.add("pv-hide"));
       G.centre(A, 0, M.H);
       const join = async ()=>{
-        const fl = HTO.KINDS.map(k =>{ const a = toLocal(D.box[k]), b = toLocal(card.digit(k));
-          const f = K.add(G, "div", "pvh-flyd pvh-n pvh-n" + k, "font-size:" + K.px(cardH * .7)); f.textContent = String(D3[k]); K.setXY(f, a.x, a.y);
-          return K.glide(f, b, 620, true).then(()=> f.remove()); });
-        PVSFX.move(); await Promise.all(fl); K.show(card); PVSFX.appear(); };
+        PVSFX.move();
+        const mv = HTO.KINDS.map(k =>{ const b = D.box[k], a = toLocal(b), c = toLocal(card.digit(k));
+          return b.animate([{ translate: "0px 0px" }, { translate: (c.x - a.x) + "px " + (c.y - a.y) + "px" }], { duration: 560, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" }).finished.catch(()=>{}); });
+        await Promise.all(mv);
+        K.show(card); card.classList.remove("pv-pop"); D.classList.add("pv-hide"); PVSFX.appear(); HTO.burst(G, A.cx, yCard + cardH / 2, 90);
+        card.animate([{ scale: ".9" }, { scale: "1.08", offset: .55 }, { scale: "1" }], { duration: 460, easing: "ease-out" }); };
       K.run(C, async ()=>{
         await C.wait(250);
         await cu("intro", { table: ()=> K.showTable({ el: M.el }) }, { table: .1 });
@@ -7129,12 +7345,11 @@ PVModules.HTO_MAT = {
           M.lightCol(k, false);
         }
         let joining = null;
-        await G.centre(A, 0, yCard + cardH, 520);
         await cu("num", { h: ()=> HTO.flash(D.box.h, 900), t: ()=> HTO.flash(D.box.t, 900), o: ()=> HTO.flash(D.box.o, 900), card: ()=>{ joining = join(); } }, { h: .1, t: .2, o: .3, card: .45 });
         if(joining) await joining; C.guard(); K.show(card); HTO.flash(card, 1200);
         /* the card moves left to its place in "352 = 300 + 50 + 2", which builds card by card, each lit as it is said */
         const P = E.parts, at = toLocal(P.n), cc = toLocal(card);
-        PVSFX.move(); await K.glide(card, { x: card._x + (at.x - cc.x), y: card._y }, 520, false); C.guard();
+        PVSFX.move(); await K.glide(card, { x: card._x + (at.x - cc.x), y: card._y + (at.y - cc.y) }, 520, false); C.guard();
         K.show(P.n); P.n.classList.remove("pv-pop"); card.remove();
         const say = k =>{ HTO.KINDS.forEach(x =>{ M.lightCol(x, x === k); HTO.lit(P[x], x === k); }); };
         await cu("expand", { h: ()=>{ K.show(P.eq); K.show(P.h); say("h"); }, t: ()=>{ K.show(P.p1); K.show(P.t); say("t"); }, o: ()=>{ K.show(P.p2); K.show(P.o); say("o"); } },
@@ -7233,7 +7448,10 @@ PVModules.HTO_MAT = {
       const dz = 80, gD = 18, cardH = 76, gC = 22;
       const F = HTO.fit({ cap: D3 }, L.x1 - L.x0, A.h - (gD + dz + gC + cardH), 2.8);
       const M = HTO.mat(G, { cx, y: 0, s: F.s, hRow: F.hRow, cap: D3 });
-      const D = HTO.digitRow(G, M, M.H + gD, dz), yCard = M.H + gD + dz + gC;
+      /* (user 2026-12-09: "after correct attempt, the number (digit) below should be forming the number, currently new number gets formed
+         using the digit but three digit still remain below the table") the card stands ON the digits' row: the three boxes slide
+         together into it and go (as T2) - nothing left under the table */
+      const D = HTO.digitRow(G, M, M.H + gD, dz), yCard = M.H + gD + (dz - cardH) / 2;
       const card = HTO.num3(G, n, cx, yCard, cardH, "pvh-answer"); card.classList.add("pv-hide");
       M.el.classList.add("pv-hide"); D.classList.add("pv-hide");
       G.centre(A, 0, M.H + gD + dz);
@@ -7255,10 +7473,13 @@ PVModules.HTO_MAT = {
         return { x: o[0] + (c.x - G._x - o[0]) / k, y: o[1] + (c.y - G._y - o[1]) / k }; };
       let joined = null;
       const join = ()=> joined || (joined = (async ()=>{
-        const fl = HTO.KINDS.map(k =>{ const a = toG(D.box[k]), b = toG(card.digit(k));
-          const f = K.add(G, "div", "pvh-flyd pvh-n pvh-n" + k, "font-size:" + K.px(cardH * .7)); f.textContent = String(D3[k]); K.setXY(f, a.x, a.y);
-          return K.glide(f, b, 620, true).then(()=> f.remove()); });
-        PVSFX.move(); await Promise.all(fl); K.show(card); HTO.flash(card, 1400); PVSFX.appear(); })());
+        const mv = HTO.KINDS.map(k =>{ const b = D.box[k], a = toG(b), c = toG(card.digit(k));
+          return b.animate([{ translate: "0px 0px" }, { translate: (c.x - a.x) + "px " + (c.y - a.y) + "px" }], { duration: 560, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" }).finished.catch(()=>{}); });
+        PVSFX.move(); await Promise.all(mv);
+        K.show(card); card.classList.remove("pv-pop"); D.classList.add("pv-hide"); PVSFX.appear();
+        const cc = toG(card); HTO.burst(G, cc.x, cc.y, 90);
+        card.animate([{ scale: ".9" }, { scale: "1.08", offset: .55 }, { scale: "1" }], { duration: 460, easing: "ease-out" });
+        HTO.flash(card, 1400); })());
       HTO.fx(C, "correct", { card: ()=> HTO.flash(card, 1400) }, { card: .45 });
       /* (user build 4: "first time we introduce the keypad … teach the kid what to do with hand nudge") the keypad opens for
          the first box and a hand shows the way as the line says it: the hundreds blocks (count them) -> the keypad -> the box.
@@ -7279,7 +7500,7 @@ PVModules.HTO_MAT = {
         } finally { M.lightCol("h", false); H.off(); setTimeout(()=> H.el.remove(), 400); } };
       K.run(C, async ()=>{
         await C.wait(200);
-        await K.numpad(C, { answer: n, target: D, split: true, ltr: true, keepRight: true, noShake: true, reask: "prompt",
+        await K.numpad(C, { answer: n, target: D, split: true, ltr: true, keepRight: true, noShake: true, colCheck: true, reask: "prompt",
           padAt: { x: padX, y: A.cy - PADH / 2 },
           onReady: P =>{ P.place(padX, A.cy - (P.pad.offsetHeight || PADH) / 2);
             cu("prompt", { show: ()=>{ K.showTable({ el: M.el }); M.fill(n, 120); }, boxes: ()=> K.show(D), h: ()=> pulse("h"), t: ()=> pulse("t"), o: ()=> pulse("o") },
@@ -7289,73 +7510,92 @@ PVModules.HTO_MAT = {
               .then(()=>{ if(C.alive()) P.ready(); }, ()=>{}); },
           onRight: async ()=>{ D.classList.add("ok"); },
           /* the keypad gone: the table, its digits and the number card centred in the whole area, grown into the room */
-          sayCorrect: ()=> HTO.grow(G, A, yCard + cardH, M.W, 560, cx, 1.25).then(()=> cu("correct", { card: join }, { card: .45 })).then(()=> join()),
-          ladder: async (w, P)=>{
-            const ks = wrongOf(P.last);
+          sayCorrect: ()=> HTO.grow(G, A, M.H + gD + dz, M.W, 560, cx, 1.25).then(()=> cu("correct", { card: join }, { card: .45 })).then(()=> join()),
+          /* (SME 2026-12-09, point 5) one column at a time: its own three levels - «ध्यान से देखिए, कितने …», then «यहाँ … है», then
+             that line with only the right key lit; the next column only once this one is right */
+          ladder: async (w, P, j)=>{
+            const ks = j != null ? [HTO.KINDS[j]] : wrongOf(P.last);
             if(w >= 3) P.guideKeys();
             await say(ks, w);
-            P.reask = ()=> say(wrongOf(P.last), w); } });
+            P.reask = ()=> say(ks, w); } });
       });
       return;
     }
 
-    /* ---- deck slide 8: build 356 with the Grade 2 + box (user 2026-12-08: "the same as file 6, 7, 8 and 10") - only the
-       hundreds half live at first, the tens once a hundred is in, the ones once a ten is in, then the check button; a block
-       tapped in the table goes back (the way to take one away). Wrong: WR1 the line, the wrong columns wiggling as it
-       names them; WR2 only the place being put right is live. Right: the box and the button go and the table grows into
-       the room they leave (user 2026-12-08) ---- */
+    /* ---- deck slide 8: build 356 with the Grade 2 + box (user 2026-12-08: "the same as file 6, 7, 8 and 10").
+       (SME 2026-12-09, point 6) every half live from the start, each [− block +]: + adds, − takes one away (a block tapped in the
+       table goes back too); a kind stops at its target + 1 (4 hundreds, 6 tens, 7 ones); nothing tappable and no hand while a
+       line plays - the hand only after it ends. Idle: the last line again, the top number's digits lighting as it names them
+       (no wiggle, no pulsing blocks). Wrong (File8's game): 1st - the wrong columns wiggle with «ध्यान से देखिए…»; from the 2nd -
+       one wrong column at a time, «इसमें सैकड़ा कम / ज़्यादा है।» with only the button that puts it right live, pulsing, the hand on
+       it; right, it locks and the next; then the check pulses. Right: the box and the button go and the table grows ---- */
     const tH = 78, gT = 18, gB = 22, barH = 104, dz = 76, gD = 16;
-    const cap = { h: Math.max(D3.h + 1, 2), t: Math.max(D3.t + 1, 2), o: Math.max(D3.o + 1, 2) };
+    const cap = { h: D3.h + 1, t: D3.t + 1, o: D3.o + 1 }, MAX = cap;
     const F = HTO.fit({ cap }, A.w, A.h - (tH + gT + gB + barH), 2.4);
     const top = HTO.num3(G, n, A.cx, 0, tH, "pvh-target");
     const M = HTO.mat(G, { cx: A.cx, y: tH + gT, s: F.s, hRow: F.hRow, cap });
     const yBar = M.y + M.H + gB;
-    const B = HTO.sources(G, HTO.KINDS, barH), chk = HTO.checkBtn(G, "जाँचें");
+    const B = HTO.sources(G, HTO.KINDS, barH, { minus: true }), chk = HTO.checkBtn(G, "जाँचें");
     const D = HTO.digitRow(G, M, M.y + M.H + gD, dz); D.classList.add("pv-hide");
     /* the + box and the button, side by side, centred */
     { const bw = B.bar.offsetWidth, cw = chk.offsetWidth || 170, gap = 28, x = A.cx - (bw + gap + cw) / 2;
       K.setXY(B.bar, x, yBar); K.setXY(chk, x + bw + gap, yBar + (barH - (chk.offsetHeight || 62)) / 2); }
-    [top, M.el, chk].forEach(e => e.classList.add("pv-hide")); HTO.KINDS.forEach(k => B[k].classList.add("off"));
+    [top, M.el, chk].forEach(e => e.classList.add("pv-hide"));
     G.centre(A, 0, yBar + barH);
-    const S = M.S, cnt = k => M.list[k].length;
-    const fromBtn = k =>{ const c = toLocal(B[k].dot); return { x: c.x - (k === "h" ? S.flatW / 2 : k === "t" ? S.rodW / 2 : S.G / 2), y: c.y - (k === "o" ? S.cH : S.rodH) / 2 }; };
-    let live = new Set(), guided = null, wrong = 0, fin = false, busy = true, idleT = 0, last = "prompt", checkOn = false;
+    const cnt = k => M.list[k].length;
+    let guided = null, solving = false, wrong = 0, fin = false, busy = true, idleT = 0, last = "prompt";
+    const locked = new Set();
     HTO.waiting(C, ()=> !fin, ()=> busy || isPlaying);
     const right = k => cnt(k) === D3[k];
-    const isOn = k => guided ? guided === k : live.has(k);
+    /* what a kind's buttons may do now */
+    const live = k => !busy && !fin && (guided ? guided === k : !solving && !locked.has(k));
+    const canAdd = k => live(k) && cnt(k) < (guided ? D3[k] : MAX[k]);
+    const canTake = k => live(k) && cnt(k) > (guided ? D3[k] : 0);
     const sync = ()=>{
-      HTO.KINDS.forEach(k =>{ const on = isOn(k), b = B[k];
-        /* (user 2026-12-08: nothing tappable while a line plays) - the halves look off while one does */
-        b.classList.toggle("off", !on || cnt(k) >= 9 || busy); b.classList.toggle("pulse", !busy && on && (guided ? cnt(k) < D3[k] : (k === [...live].pop() && cnt(k) === 0)));
-        M.lightCol(k, on && (guided ? true : k === [...live].pop()));
-        M.list[k].forEach(x => x.classList.toggle("pvh-tap", on && !fin)); });
-      const can = checkOn && !guided && !busy;
-      chk.classList.toggle("off", !can); chk.disabled = !can; chk.classList.toggle("pulse", can && HTO.KINDS.every(right)); };
+      HTO.KINDS.forEach(k =>{ const b = B[k];
+        b.dot.classList.toggle("off", !canAdd(k)); b.mi.classList.toggle("off", !canTake(k));
+        b.dot.disabled = !canAdd(k); b.mi.disabled = !canTake(k);
+        b.dot.classList.toggle("pulse", guided === k && canAdd(k)); b.mi.classList.toggle("pulse", guided === k && canTake(k));
+        b.classList.toggle("done", locked.has(k) && !fin);
+        M.lightCol(k, guided === k && !busy);
+        M.list[k].forEach(x => x.classList.toggle("pvh-tap", canTake(k))); });
+      const can = !busy && !fin && !guided && HTO.KINDS.some(k => cnt(k) > 0);
+      chk.classList.toggle("off", !can); chk.disabled = !can; chk.classList.toggle("pulse", can && solving); };
     M.onAdd = b => b.addEventListener("click", ()=> tapBlock(b));
-    /* the idle reminder: the last line again, the hand on what to press now */
-    const target = ()=>{ if(guided) return cnt(guided) < D3[guided] ? B[guided].dot : M.list[guided][M.list[guided].length - 1];
-      const k = [...live].pop(); if(k && cnt(k) === 0) return B[k].dot; if(checkOn) return chk; return B[k || "h"].dot; };
+    /* where the hand goes when the child waits */
+    const target = ()=>{ if(guided) return cnt(guided) < D3[guided] ? B[guided].dot : B[guided].mi;
+      if(solving) return chk;
+      const k = HTO.KINDS.find(x => !right(x)); if(!k) return chk;
+      return cnt(k) < D3[k] ? B[k].dot : B[k].mi; };
+    /* the top number's digits light as the line names its places (3 सैकड़े, 5 दहाइयाँ, 6 इकाइयाँ); wig: the wrong columns'
+       blocks shake too (the 1st wrong check only) */
+    const digits = (role, wig)=> HTO.cu(C, role, Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.flash(top.digit(k), 1100); if(wig && !right(k)) M.wiggleCol(k); }])),
+                                        { h: .25, t: .5, o: .75 });
+    const play = (role, wig)=> role === "prompt" || role === "wr1" ? digits(role, wig) : C.say(role);
+    HTO.fx(C, "prompt", ()=> digits("prompt").finally(()=> sync()));
+    HTO.fx(C, "wr1", ()=> digits("wr1").finally(()=> sync()));
+    /* a line: nothing takes a tap and no hand until it ends (SME 2026-12-09) */
+    const speak = async (role, wig)=>{ stopNudge(); clearTimeout(idleT); busy = true; sync(); last = role;
+      try{ await play(role, wig); } finally { busy = false; } if(!C.alive()) return; sync(); arm(); };
     const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || fin || busy) return;
-        if(pvIdleVisual()) placeNudge(target()); busy = true; sync();   // (checklist: the 1st reminder is the line only)
-        (last === "wr1" ? wr1() : C.say(last)).then(()=>{ busy = false; sync(); arm(); }, ()=>{}); }, IDLE_MS); };
-    const wr1 = ()=> HTO.cu(C, "wr1", Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.KINDS.forEach(x => M.lightCol(x, x === k)); if(!right(k)) M.wiggleCol(k); }])),
-                            { h: .25, t: .5, o: .75 }).then(()=> HTO.KINDS.forEach(x => M.lightCol(x, false)));
-    HTO.fx(C, "wr1", ()=> wr1().finally(()=> sync()));   // (user 2026-12-09: the speaker - the columns lit and wiggling again)
-    /* a line: nothing takes a tap until it ends (user 2026-12-08) */
-    const speak = async role =>{ busy = true; sync(); last = role; await C.say(role); busy = false; sync(); arm(); };
-    const changed = (k, dir)=>{
-      if(!guided && dir > 0){
-        if(k === "h" && !live.has("t")){ live.add("t"); speak("go_t").catch(()=>{}); return; }
-        if(k === "t" && !live.has("o")){ live.add("o"); speak("go_o").catch(()=>{}); return; }
-        if(k === "o" && !checkOn) checkOn = true;
-      }
-      if(guided && right(guided)){ const q = HTO.KINDS.filter(x => !right(x)); guided = q[0] || null; if(!guided) checkOn = true; }
-      sync(); arm(); };
-    const tapBlock = b =>{ if(!C.alive() || fin || busy || !HTO.quiet() || !isOn(b._kind)) return;
-      stopNudge(); PVSFX.unpop(); M.removeAt(b); changed(b._kind, -1); };
-    HTO.KINDS.forEach(k => B[k].addEventListener("click", ()=>{
-      if(!C.alive() || fin || busy || !HTO.quiet() || !isOn(k) || cnt(k) >= 9) return;
-      stopNudge(); PVSFX.plus(); M.add(k, fromBtn(k)); changed(k, 1); }));
+        const vis = pvIdleVisual();   // (checklist: the 1st reminder is the line only)
+        speak(last).then(()=>{ if(vis && C.alive() && !fin && !busy) placeNudge(target()); }, ()=>{}); }, IDLE_MS); };
+    /* File8's solve: the next wrong column, its line, only its helping button; none left - the check pulses */
+    const step = async ()=>{
+      guided = HTO.KINDS.find(k => !right(k) && !locked.has(k)) || null;
+      if(!guided){ last = "prompt"; sync(); placeNudge(chk); arm(); return; }
+      const k = guided; await speak(k + (cnt(k) < D3[k] ? "_less" : "_more"));
+      if(C.alive() && guided === k) placeNudge(target()); };
+    const changed = k =>{
+      if(guided === k && right(k)){ locked.add(k); stopNudge(); try{ _tone([660, 990], "sine", .25, .07); }catch(e){} guided = null; sync(); step().catch(()=>{}); return; }
+      sync(); arm(); if(guided) placeNudge(target()); };
+    const take = k =>{ const L = M.list[k]; if(!L.length) return; stopNudge(); PVSFX.unpop(); M.removeAt(L[L.length - 1]); changed(k); };
+    const tapBlock = b =>{ if(!C.alive() || !HTO.quiet() || !canTake(b._kind)) return;
+      stopNudge(); PVSFX.unpop(); M.removeAt(b); changed(b._kind); };
+    HTO.KINDS.forEach(k =>{
+      B[k].dot.addEventListener("click", ()=>{ if(!C.alive() || !HTO.quiet() || !canAdd(k)) return;
+        stopNudge(); PVSFX.plus(); M.add(k); changed(k); });
+      B[k].mi.addEventListener("click", ()=>{ if(!C.alive() || !HTO.quiet() || !canTake(k)) return; take(k); }); });
     chk.addEventListener("click", async ()=>{
       if(!C.alive() || fin || busy || chk.disabled || !HTO.quiet()) return;
       stopNudge(); clearTimeout(idleT); PVSFX.tap();
@@ -7368,7 +7608,7 @@ PVModules.HTO_MAT = {
         /* the box and the button go; the table grows into the room they leave */
         B.bar.classList.add("pv-gone"); chk.classList.add("pv-gone"); K.show(D);
         await HTO.grow(G, A, D._y + dz, M.W);
-        const say = (x, on)=>{ HTO.KINDS.forEach(j => M.lightCol(j, j === x)); D.set(x, D3[x]); HTO.flash(D.box[x], 1000); HTO.flash(top.digit(x), 1000); M.beatCol(x, 90); };
+        const say = x =>{ HTO.KINDS.forEach(j => M.lightCol(j, j === x)); D.set(x, D3[x]); HTO.flash(D.box[x], 1000); HTO.flash(top.digit(x), 1000); M.beatCol(x, 90); };
         await HTO.cu(C, "correct", { h: ()=> say("h"), t: ()=> say("t"), o: ()=> say("o"), n: ()=>{ M.lightCol("o", false); HTO.flash(top, 1400); } },
                      { h: .2, t: .4, o: .6, n: .8 }).catch(()=>{});
         HTO.KINDS.forEach(k =>{ M.lightCol(k, false); if(D.box[k].classList.contains("pv-qd")) D.set(k, D3[k]); });
@@ -7380,15 +7620,14 @@ PVModules.HTO_MAT = {
       sfxWrongSoft(); setSwMood("tryagain"); K.shake(chk, 7);
       await C.wait(350).catch(()=>{});
       if(!C.alive()) return;
-      if(wrong >= 2){ guided = HTO.KINDS.find(k => !right(k)) || null; sync(); }
-      last = "wr1"; await wr1().catch(()=>{});
-      if(!C.alive()) return;
-      busy = false; setSwMood("point"); sync(); arm();
-      if(guided) placeNudge(target());
+      setSwMood("point");
+      if(wrong === 1){ await speak("wr1", true).catch(()=>{}); return; }
+      /* the 2nd wrong check on: the columns put right one at a time; those already right are done */
+      solving = true; HTO.KINDS.forEach(k =>{ if(right(k)) locked.add(k); });
+      await step().catch(()=>{});
     });
     K.run(C, async ()=>{
       K.show(top); K.showTable({ el: M.el }); K.show(B.bar); K.show(chk); await C.wait(250);
-      live.add("h"); sync();
       await speak("prompt");
     });
   }
@@ -7405,9 +7644,20 @@ PVModules.HTO_CONTRAST = {
     const T = HTO.AREA.tut, A = { x0: T.x0, x1: T.x1, y0: T.y0 - 8, y1: T.sw.y }; A.w = A.x1 - A.x0; A.h = A.y1 - A.y0; A.cx = (A.x0 + A.x1) / 2; A.cy = (A.y0 + A.y1) / 2;
     state.ownsAudio = true; setNavActive(false); setSwMood("teach"); pvReplay(C);
     const nums = d.nums || [402, 420, 42], OFF = 1400, cap = { h: 4, t: 4, o: 2 };
-    const cardH = 92, gC = 20;
-    const F = HTO.fit({ cap }, A.w, A.h - cardH - gC, 2.4);
+    /* (SME 2026-12-09, point 4: "no need to show empty box in the table, need to arrange the tables vertically (stack one upon
+       another) and number will be in the right side of table") - the LAST screen only (user 2026-12-09): the three tables one above
+       the other, each number to the RIGHT of its table, level with its middle; an empty column there shows nothing (no dashed box) */
+    const cardH = 92, gR = 40;
+    const cw0 = (()=>{ const t = HTO.num3(sc, "402", 0, -999, cardH, "pvh-side"); const w = t.offsetWidth || 190; t.remove(); return w; })();
+    const gC = 20, F = HTO.fit({ cap }, A.w, A.h - cardH - gC, 2.4);   // (the one-at-a-time screens: number above, as before)
     const zeroOf = n =>{ const D3 = HTO.split3(n); return n < 100 ? "h" : HTO.KINDS.find(k => D3[k] === 0); };
+    const tint = (M, k, ms)=>{ const c = M.col(k); if(!c) return; c.classList.add("pvh-col-lit"); clearTimeout(c._tt); c._tt = setTimeout(()=> c.classList.remove("pvh-col-lit"), ms || 1500); };
+    /* a table at (tx = its middle, y) with its number on the right, level with the table's body */
+    const pair = (G, n, s3, tx, y, s, hRow, h)=>{ const M = HTO.mat(G, { cx: tx, y, s, hRow, cap });
+      const card = HTO.num3(G, s3, 0, 0, h, "pvh-side"); K.setXY(card, M.x + M.W + gR + card.offsetWidth / 2, y + M.head + (M.H - M.head) / 2 - h / 2);
+      return { M, card }; };
+    /* (user 2026-12-09, on the SME's point 4: "all 3 the table and number should be like it was earlier, just at last when we show
+       all the table together … vertically") 402, 420, 42 one at a time exactly as before - the number above its table */
     async function one(i, n){
       const G = HTO.group(sc), D3 = HTO.split3(n), s3 = n < 100 ? "0" + n : String(n);
       const card = HTO.num3(G, s3, A.cx, 0, cardH, "pvh-side");
@@ -7433,27 +7683,27 @@ PVModules.HTO_CONTRAST = {
       await C.wait(250);
       await C.say("intro");
       for(let i = 0; i < nums.length; i++) await one(i, nums[i]);
-      /* all three side by side, each number above its table, in from the right */
-      const gap = 28, w = (A.w - 2 * gap) / 3, ch = 70, g2 = 14;
-      const F3 = HTO.fit({ cap, hRow: 2 }, w, A.h - ch - g2, 1.6);
+      /* all three one above the other (SME 2026-12-09, point 4), each number on its right, in from the right. They use the whole
+         card's height, so they stand right of Swiftie's corner */
+      const T3 = HTO.AREA.tut, R = { x0: T3.sw.x + 12, x1: T3.x1, y0: T3.y0 - 8, y1: T3.y1 + 6 }; R.w = R.x1 - R.x0; R.h = R.y1 - R.y0; R.cx = (R.x0 + R.x1) / 2; R.cy = (R.y0 + R.y1) / 2;
+      const gV = 14, ch = 74, cw3 = cw0 * ch / cardH;
+      const F3 = HTO.fit({ cap, hRow: 4 }, R.w - gR - cw3, (R.h - 2 * gV) / 3, 1.6);
       const G = HTO.group(sc);
       let bottom = 0; const three = [];
+      const rowH = HTO.geom({ cap, hRow: 4 }, F3.s).H;
       nums.forEach((n, j)=>{
-        const cx = A.x0 + w / 2 + j * (w + gap), D3 = HTO.split3(n);
-        const card = HTO.num3(G, n, cx, 0, ch, "pvh-side");
+        const { M, card } = pair(G, n, String(n), R.cx - (gR + cw3) / 2, j * (rowH + gV), F3.s, 4, ch);
         card.querySelectorAll(".pvh-n").forEach(s =>{ if(s.textContent === "0") s.classList.add("pvh-lit"); });
-        const M = HTO.mat(G, { cx, y: ch + g2, s: F3.s, hRow: 2, cap });
         M.put(n);
-        HTO.KINDS.forEach(k =>{ if(D3[k] === 0 && !(k === "h" && n < 100)) M.zero(k); });
         three.push({ card, M, z: zeroOf(n) });
         bottom = Math.max(bottom, M.y + M.H); });
       /* (user 2026-12-09: "for page4, we need to think of some other VO when we click on speaker button") the speaker on this screen
          says a line of its own about the three tables (vo_t4_recap: «चार सौ दो में कोई दहाई नहीं, चार सौ बीस में कोई इकाई नहीं, और
          बयालीस में कोई सैकड़ा नहीं है।»), each number and its empty place lit as it is said */
-      const hit = j =>{ const { card, M, z } = three[j]; HTO.flash(card, 1300); M.beatHead(z); M.bumpZero(z); M.lightCol(z); setTimeout(()=> M.lightCol(z, false), 1500); };
+      const hit = j =>{ const { card, M, z } = three[j]; HTO.flash(card, 1300); M.beatHead(z); tint(M, z); M.lightCol(z); setTimeout(()=> M.lightCol(z, false), 1500); };
       if(C.has("recap")){ C.replayAs = "recap"; HTO.fx(C, "recap", { n0: ()=> hit(0), n1: ()=> hit(1), n2: ()=> hit(2) }, { n0: .03, n1: .33, n2: .66 },
                                                      ()=> three.forEach(t => t.M.lightCol(t.z, false))); }
-      G.centre(A, 0, bottom); K.setXY(G, OFF * .45, G._y);
+      G.centre(R, 0, bottom); K.setXY(G, OFF * .45, G._y);
       PVSFX.move(); G.animate([{ opacity: 0 }, { opacity: 0, offset: .15 }, { opacity: 1, offset: .75 }, { opacity: 1 }], { duration: 1100, easing: "ease-in-out" }); await K.glide(G, { x: 0, y: G._y }, 1100, false); C.guard();
       GameBus.emit("hto_demo_done", { slide_id: slide.id });
       await C.wait(d.next_after_ms || 5000);
@@ -7478,6 +7728,9 @@ PVModules.HTO_PICK = {
     const adopt = (Q, y)=>{ G.appendChild(Q.box); Q.box.style.top = K.px(y); };
 
     if(d.mode === "blocks"){
+      /* (SME 2026-12-09, point 7: "in g4 the table gets cut from top") the page's clip starts at y 150 - the area's top 4 px above
+         it cut the tall table's head; these pages keep 12 px clear of it */
+      const A = Object.assign({}, HTO.AREA.main); A.y0 += 16; A.h = A.y1 - A.y0; A.cy = (A.y0 + A.y1) / 2;
       const gO = 40;
       const F = HTO.fit({ cap: D3 }, A.w, A.h - gO - OPT, 2.6);
       const M = HTO.mat(G, { cx: A.cx, y: 0, s: F.s, hRow: F.hRow, cap: D3 });
@@ -7488,7 +7741,7 @@ PVModules.HTO_PICK = {
       const lights = role => cu(role, Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.KINDS.forEach(x => M.lightCol(x, x === k)); M.beatCol(k, 80); }])), { h: .2, t: .45, o: .7 })
                          .then(()=> HTO.KINDS.forEach(x => M.lightCol(x, false)));
       const sayP = k =>{ HTO.KINDS.forEach(x =>{ M.lightCol(x, x === k); HTO.lit(P[x], x === k); }); };
-      const sayRight = ()=> cu("correct", { n: ()=>{ K.show(P.n); K.show(P.eq); HTO.flash(P.n, 1000); },
+      const sayRight = ()=> cu("correct", { n: ()=>{ K.show(P.n); K.show(P.eq); HTO.flash(P.n._card || P.n, 1000); },
                                             h: ()=>{ K.show(P.h); sayP("h"); }, t: ()=>{ K.show(P.p1); K.show(P.t); sayP("t"); }, o: ()=>{ K.show(P.p2); K.show(P.o); sayP("o"); } },
                                     { n: .15, h: .35, t: .7, o: .55 })
                          .then(()=>{ HTO.KINDS.forEach(x =>{ M.lightCol(x, false); HTO.lit(P[x], false); }); Object.values(P).forEach(e => K.show(e)); });
@@ -7501,6 +7754,19 @@ PVModules.HTO_PICK = {
             HTO.fx(C, "prompt", ()=> lights("prompt"));   // (user 2026-12-09: the speaker - each column pulsing as the line names it)
             cu("prompt", { h: ()=> M.fillKind("h", D3.h, 140), t: ()=> M.fillKind("t", D3.t, 110), o: ()=> M.fillKind("o", D3.o, 110), opts: open },
                { h: .08, t: .25, o: .4, opts: .72 }).then(()=>{ open(); setTimeout(()=>{ if(C.alive()) Q.ready(); }, 500); }, ()=>{}); },
+          /* (SME 2026-12-09, point 7: "after selecting the correct option the option will not disappear and the equation will be
+             formed from that option") the chosen card stays: it slides into the equation's first place, its size, and «= 300 + 0 + 5»
+             builds after it as the line says each part */
+          onRight: async o =>{ const r = o.getBoundingClientRect(), k = (r.width / (o.offsetWidth || r.width)) || 1, w = r.width / k, h = r.height / k, a = toLocal(o);
+            const f = o.cloneNode(true); f.classList.remove("pv-gone", "hint-on", "idle-pulse"); f.classList.add("pvh-keep");
+            f.style.cssText = "position:absolute;margin:0;opacity:1;scale:1;transition:none;animation:none;width:" + K.px(w) + ";height:" + K.px(h);
+            G.appendChild(f); K.setXY(f, a.x - w / 2, a.y - h / 2); o.style.visibility = "hidden";
+            P.n.style.visibility = "hidden"; K.show(P.n); P.n._card = f;            // the card stands in the number's place
+            const s = Math.min((P.n.offsetHeight || eH) / h, 1.2);
+            P.n.style.boxSizing = "border-box"; P.n.style.width = K.px(w * s); P.n.style.minWidth = K.px(w * s);   // (the row makes room for it)
+            const b = toLocal(P.n);
+            f.animate([{ scale: "1" }, { scale: String(s) }], { duration: 560, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" });
+            PVSFX.move(); await K.glide(f, { x: b.x - w / 2, y: b.y - h / 2 }, 560, false); },
           sayCorrect: sayRight,
           ladder: async (w, Q)=>{
             if(w === 1){ await C.say("try_again"); Q.reask = "try_again"; return; }
@@ -7511,35 +7777,93 @@ PVModules.HTO_PICK = {
       return;
     }
 
+    /* a card's copy that can fly (the card stays where it is): in the group, its own size, at its own place */
+    const flyCopy = src =>{ const w = src.offsetWidth, h = src.offsetHeight, a = toLocal(src), f = src.cloneNode(true);
+      f.classList.remove("pv-hide", "pvh-lit", "pv-pop"); f.style.cssText = src.style.cssText + ";position:absolute;margin:0;transform:none;transition:none;animation:none;opacity:1;z-index:14;width:" + K.px(w) + ";height:" + K.px(h);
+      G.appendChild(f); K.setXY(f, a.x - w / 2, a.y - h / 2); f._w = w; f._h = h; return f; };
+
     if(d.mode === "expand"){
-      /* "400 + 60 + 2 = ?" */
-      const eH = 100, gO = 70;
+      /* (SME 2026-12-09, point 9: "remove \"= ?\"") "400 + 60 + 2" alone; (user 2026-12-09: "we won't show the blocks in g5, g6
+         and g7") no blocks. (User 2026-12-09: "the complete pages feels empty" - chose the NUMBER MACHINE) the machine under the
+         parts - its funnels सैकड़ा / दहाई / इकाई, its screen ? ? ?, its gears turning while the child thinks; each part's funnel
+         lights with it as the line says it. Right: each part flies into its own funnel and its digit rolls up in that place's
+         window - 4, 6, 2 - then the machine whirs and the number shines on its screen */
+      /* (as G3 / G4 - SME point 7) the page's clip starts at y 150: the parts row keeps 12 px clear of it */
+      const A = Object.assign({}, HTO.AREA.main); A.y0 += 16; A.h = A.y1 - A.y0; A.cy = (A.y0 + A.y1) / 2;
+      const eH = 90, g1 = 22, g2 = 26;
+      const W = Math.round(Math.min(600, (A.h - eH - g1 - g2 - OPT - 6) / .61)), mY = eH + g1;
       const E = HTO.expansion(G, n, A.cx, 0, eH, false), P = E.parts;
-      const eq = K.add(E, "span", "pv-op pvh-sym", "font-size:" + K.px(eH * .72)); eq.textContent = "=";
-      const blank = K.add(E, "div", "pv-num pvh-blank", "height:" + K.px(eH) + ";font-size:" + K.px(eH * .66) + ";border-radius:24px"); blank.innerHTML = "?";   // (user build 4: "instead of \"____\" use \"?\"")
       Object.values(P).forEach(e => e.classList.remove("pv-hide"));
       E.classList.add("pv-hide");
-      const optY = eH + gO;
-      G.centre(A, 0, eH);
-      const parts = role => cu(role, { h: ()=> HTO.flash(P.h, 950), t: ()=> HTO.flash(P.t, 950), o: ()=> HTO.flash(P.o, 950) }, { h: .4, t: .6, o: .8 });
-      const firsts = role => cu(role, { h: ()=> HTO.flash(P.h.querySelector(".pvh-dg0"), 950), t: ()=> HTO.flash(P.t.querySelector(".pvh-dg0"), 950), o: ()=> HTO.flash(P.o.querySelector(".pvh-dg0"), 950) }, { h: .15, t: .45, o: .75 });
+      const MC = HTO.machine(G, A.cx, mY, W), mB = mY + MC.H, optY = mB + g2;
+      MC.el.classList.add("pv-hide");
+      G.centre(A, 0, mB);
+      const both = (el, k, ms)=>{ HTO.flash(el, ms); MC.glow(k, ms); };
+      const parts = role => cu(role, { h: ()=> both(P.h, "h", 950), t: ()=> both(P.t, "t", 950), o: ()=> both(P.o, "o", 950) }, { h: .4, t: .6, o: .8 });
+      const firsts = role => cu(role, { h: ()=> both(P.h.querySelector(".pvh-dg0"), "h", 950), t: ()=> both(P.t.querySelector(".pvh-dg0"), "t", 950), o: ()=> both(P.o.querySelector(".pvh-dg0"), "o", 950) }, { h: .15, t: .45, o: .75 });
+      /* (user 2026-12-09: "only the number be broke and goes inside the funnel"; then "the card also should be broken down, also the
+         number does not feels like its going inside the funnel") right: the card cracks and shatters into five pieces, its digits
+         jump free; the digits, then the pieces (smaller), drop one after another into the place's funnel - each goes down INTO the
+         opening, cut off by the front rim (MC.sink), a ping for a digit, a crunch for a piece - and the funnel swallows. The cards
+         come back (pop in) when the machine has made the number */
+      const SHARDS = ["0 0,38% 0,30% 45%,0 55%", "38% 0,70% 0,62% 50%,30% 45%", "70% 0,100% 0,100% 60%,62% 50%", "0 55%,30% 45%,62% 50%,55% 100%,0 100%", "62% 50%,100% 60%,100% 100%,55% 100%"];
+      const SH_OUT = [[-1, -1], [0, -1.2], [1, -1], [-1, .8], [1, .8]];
+      const broken = [];
+      const breakIn = async (k, i)=>{
+        const card = P[k], ds = [...card.querySelectorAll(".pvh-dg")], fs = parseFloat(card.style.fontSize) || eH * .62, nd = ds.length;
+        if(!K.reduce()) await card.animate([{ translate: "0 0" }, { translate: "-3px 1px" }, { translate: "3px -1px" }, { translate: "-2px 0" }, { translate: "0 0" }], { duration: 200 }).finished.catch(()=>{});
+        MC.sfx("crack", i); MC.sfx("shatter");
+        const bits = ds.map(dg =>{ const a = toLocal(dg), b = K.add(G, "span", "pvh-n pvh-n" + k + " pvh-fly pvm-bit", "font-size:" + K.px(fs) + ";line-height:1");
+          b.textContent = dg.textContent; K.setXY(b, a.x, a.y); return b; });
+        const shards = SHARDS.map(poly =>{ const sh = flyCopy(card); sh.classList.add("pvm-shard"); sh.style.clipPath = "polygon(" + poly + ")";
+          sh.querySelectorAll(".pvh-dg").forEach(d => d.style.visibility = "hidden"); return sh; });
+        card.style.visibility = "hidden"; broken.push(card);
+        /* (user 2026-12-09: "why the plus icon still remain after going inside the funnel") the + after the card pops away with it */
+        const plus = k === "h" ? P.p1 : k === "t" ? P.p2 : null;
+        if(plus){ try{ PVSFX.unpop(); }catch(e){} if(!K.reduce()) plus.animate([{ scale: "1", opacity: 1 }, { scale: "1.35", opacity: 1, offset: .35 }, { scale: "0", opacity: 0 }], { duration: 300, easing: "ease-in", fill: "forwards" });
+          setTimeout(()=> plus.classList.add("pv-gone"), 300); }
+        /* the break: the pieces spring apart a little, tilting; the digits jump up out of them */
+        await Promise.all([
+          ...shards.map((sh, j)=>{ if(!K.reduce()) sh.animate([{ rotate: "0deg" }, { rotate: (SH_OUT[j][0] || .5) * 9 + "deg" }], { duration: 200, easing: "ease-out", fill: "forwards" });
+            return K.glide(sh, { x: sh._x + SH_OUT[j][0] * 10, y: sh._y + SH_OUT[j][1] * 8 }, 200, false); }),
+          ...bits.map((b, j)=> K.glide(b, { x: b._x + (j - (nd - 1) / 2) * 14, y: b._y - 30 }, 200, false)) ]);
+        MC.motor(); MC.sfx("fly"); await C.wait(80);
+        /* into the funnel: the digits first, then the pieces, each over the opening and down into it */
+        const all = [...bits.map(e => ({ e, bit: true })), ...shards.map(e => ({ e, bit: false }))];
+        await Promise.all(all.map(({ e, bit }, j)=> C.wait(j * 115).then(async ()=>{
+          const hh = e.offsetHeight, ks = bit ? 1 : .38, to = MC.above(k, hh * ks);
+          if(!K.reduce()){ e.animate([{ rotate: getComputedStyle(e).rotate === "none" ? "0deg" : getComputedStyle(e).rotate }, { rotate: (j % 2 ? 1 : -1) * (bit ? 30 : 160) + "deg" }], { duration: 520, easing: "ease-in", fill: "forwards" });
+            if(!bit) e.animate([{ scale: "1" }, { scale: String(ks) }], { duration: 520, easing: "ease-in", fill: "forwards" }); }
+          await K.glide(e, bit ? to : { x: to.x - e._w / 2, y: to.y - e._h / 2 }, 520, 70);
+          if(bit) MC.sfx("plink", j); else MC.sfx("crunch", j);
+          MC.glow(k, 240);
+          await MC.sink(e, k, toLocal(e), bit ? 260 : 220); })));
+        MC.gulp(k, true); MC.sfx("swallow"); };
+      const feed = async ()=>{
+        for(const [i, k] of HTO.KINDS.entries()){
+          await breakIn(k, i);
+          await MC.orb(k);                                                // (a glowing orb in its colour down the pipe into its window)
+          await MC.roll(k, D3[k], 520); HTO.flash(MC.win(k), 900); await C.wait(120); }
+        /* (user 2026-12-09: "after going inside the funnel no need to show the equation above as we're already showing the number inside
+           the machine, and machine will get little bigger") the parts stay gone; as the machine runs it grows a little and moves to
+           the middle of the page */
+        MC.run(1800); MC.grow(1.25, 600); await G.centre(A, mY, mB, 600);
+        const c = toLocal(MC.screen()); HTO.burst(G, c.x, c.y, W * .4);
+        await C.wait(700); MC.motor(false); };
       K.run(C, async ()=>{
         await C.wait(250);
-        K.show(E); await C.wait(300);
+        K.show(E); await C.wait(250); K.show(MC.el); MC.sfx("appear"); await C.wait(300);
         await K.mcq(C, { options: d.options, answer: d.answer, y: optY, reask: "prompt",
           onReady: Q =>{ Q.box.classList.add("pvh-wide"); adopt(Q, optY);
             const open = ()=>{ if(Q._open) return; Q._open = true; G.centre(A, 0, optY + OPT, 480).then(()=> Q.open()); };
-            /* (user 2026-12-08) «चार सैकड़े, 6 दहाइयाँ और दो इकाइयाँ» - 400, 60, 2 lit as each is said */
-            HTO.fx(C, "prompt", { h: ()=> HTO.flash(P.h, 1000), t: ()=> HTO.flash(P.t, 1000), o: ()=> HTO.flash(P.o, 1000) }, { h: .05, t: .2, o: .35 });   // (the speaker - user 2026-12-09)
+            /* (user 2026-12-08) «चार सैकड़े, 6 दहाइयाँ और दो इकाइयाँ» - 400, 60, 2 lit as each is said (and its funnel) */
+            HTO.fx(C, "prompt", { h: ()=> both(P.h, "h", 1000), t: ()=> both(P.t, "t", 1000), o: ()=> both(P.o, "o", 1000) }, { h: .05, t: .2, o: .35 });   // (the speaker - user 2026-12-09)
             HTO.fx(C, "try_again", ()=> parts("try_again")); HTO.fx(C, "wr2", ()=> firsts("wr2"));
-            cu("prompt", { h: ()=> HTO.flash(P.h, 1000), t: ()=> HTO.flash(P.t, 1000), o: ()=> HTO.flash(P.o, 1000), opts: open }, { h: .05, t: .2, o: .35, opts: .7 })
+            cu("prompt", { h: ()=> both(P.h, "h", 1000), t: ()=> both(P.t, "t", 1000), o: ()=> both(P.o, "o", 1000), opts: open }, { h: .05, t: .2, o: .35, opts: .7 })
               .then(()=>{ open(); setTimeout(()=>{ if(C.alive()) Q.ready(); }, 500); }, ()=>{}); },
-          onRight: async o =>{ const a = toLocal(o), b = toLocal(blank);
-            const f = K.add(G, "div", "pv-num pv-fly pvh-num", "height:" + K.px(eH) + ";font-size:" + K.px(eH * .66) + ";border-radius:24px"); f.innerHTML = o.textContent; K.setXY(f, a.x, a.y - eH / 2);
-            o.style.visibility = "hidden"; await K.glide(f, { x: b.x, y: b.y - eH / 2 }, 620, true); f.remove();
-            blank.innerHTML = String(n).split("").map((c, i)=> '<span class="pvh-n pvh-n' + HTO.KINDS[i] + '">' + c + '</span>').join(""); blank.classList.add("pvh-filled"); K.pop(blank);
-            G.centre(A, 0, eH, 480); },
-          ladder: async (w, Q)=>{
+          onRight: async ()=>{ if(C.mcq) C.mcq.els.forEach(x => x.classList.add("pv-gone")); await G.centre(A, 0, mB, 420); await feed(); },
+          sayCorrect: ()=>{ HTO.KINDS.forEach(k => HTO.flash(MC.win(k), 1400)); return C.say("correct"); },
+          ladder: async (w, Q)=>{ MC.tantrum();
             if(w === 1){ await parts("try_again"); Q.reask = ()=> parts("try_again"); return; }
             if(w === 2){ await firsts("wr2"); Q.reask = ()=> firsts("wr2"); return; }
             Q.lock(); await C.say("wr3"); Q.reask = "wr3"; } });
@@ -7547,28 +7871,51 @@ PVModules.HTO_PICK = {
       return;
     }
 
-    /* sentence: the number, then its number sentences one under the other */
-    const bH = 110, gO = 44, optH = 3 * 92 + 2 * 18;
-    const big = HTO.num3(G, n, A.cx, 0, bH, "pvh-big"); big.classList.add("pv-hide");
-    const optY = bH + gO;
-    G.centre(A, 0, bH);
-    const digits = role => cu(role, Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.KINDS.forEach(x => HTO.lit(big.digit(x), x === k)); }])), { h: .3, t: .55, o: .8 })
-      .then(()=> HTO.KINDS.forEach(x => HTO.lit(big.digit(x), false)));
+    /* sentence: the number, then its number sentences one under the other. (User 2026-12-09: "the complete pages feels empty" -
+       chose the NUMBER MACHINE) the number stands on the machine's screen (a window for each place), the sentences beside it.
+       Right: the chosen sentence stays; the machine whirs and each place comes out of its own funnel as its part - 600, 0, 7 -
+       lining up above the machine with their + signs: 600 + 0 + 7 */
+    const optH = 3 * 92 + 2 * 18, optW = 600, gx = 70, eH = 84, gR = 30;
+    const W = Math.round(Math.min(520, A.w - optW - gx - 40, (A.h - eH - gR) / .61));
+    const left = A.cx - (W + gx + optW) / 2, mcx = left + W / 2, ocx = left + W + gx + optW / 2, mY = eH + gR;
+    const MC = HTO.machine(G, mcx, mY, W), mB = mY + MC.H; MC.show(n); MC.el.classList.add("pv-hide");
+    const E = HTO.expansion(G, n, mcx, 0, eH, false), P = E.parts;
+    const optY = mY + (MC.H - optH) / 2;
+    G.centre(A, mY, mB);
+    const big = { digit: k => MC.win(k) };
+    const digits = role => cu(role, Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.KINDS.forEach(x =>{ HTO.lit(big.digit(x), x === k); MC.glow(x, x === k); }); }])), { h: .3, t: .55, o: .8 })
+      .then(()=> HTO.KINDS.forEach(x =>{ HTO.lit(big.digit(x), false); MC.glow(x, false); }));
+    const split = async ()=>{
+      MC.motor(); MC.run(3400); await G.centre(A, 0, mB, 480);
+      for(const [i, k] of HTO.KINDS.entries()){
+        HTO.flash(MC.win(k), 800); await MC.orb(k, true);                // (the orb rises from its window up the pipe)
+        /* (user 2026-12-09: "the number does not feels like its going inside the funnel") the part comes UP out of the funnel's opening
+           (from behind its front rim), then flies to its place */
+        const t = P[k], f = flyCopy(t), to = { x: f._x, y: f._y };
+        MC.gulp(k); MC.sfx("pop"); await MC.rise(f, k);
+        const c = toLocal(f); f.getAnimations().forEach(x => x.cancel()); f.style.zIndex = ""; G.appendChild(f); f.style.scale = ".5"; K.setXY(f, c.x - f._w / 2, c.y - f._h / 2);
+        if(!K.reduce()) f.animate([{ scale: ".5" }, { scale: "1" }], { duration: 520, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "forwards" });
+        await K.glide(f, to, 520, 60); f.remove(); t.classList.remove("pv-hide"); PVSFX.land();
+        if(k === "h") K.show(P.p1); if(k === "t") K.show(P.p2);
+        await C.wait(160); }
+      await C.wait(250); MC.motor(false); };
     K.run(C, async ()=>{
       await C.wait(250);
-      K.show(big); await C.wait(200);
+      K.show(MC.el); MC.sfx("appear"); await C.wait(250);
       await K.mcq(C, { options: d.options, answer: d.answer, y: optY, reask: "prompt",
-        onReady: Q =>{ Q.box.classList.add("pvh-vert"); adopt(Q, optY);
-          const open = ()=>{ if(Q._open) return; Q._open = true; G.centre(A, 0, optY + optH, 480).then(()=> Q.open()); };
-          HTO.fx(C, "prompt", { num: ()=> HTO.flash(big, 1200) }, { num: .2 });   // (the speaker - user 2026-12-09)
+        onReady: Q =>{ Q.box.classList.add("pvh-vert"); adopt(Q, optY); Q.box.style.left = K.px(ocx - 1333 / 2);
+          const open = ()=>{ if(Q._open) return; Q._open = true; Q.open(); };
+          HTO.fx(C, "prompt", { num: ()=> HTO.flash(MC.screen(), 1200) }, { num: .2 });   // (the speaker - user 2026-12-09)
           HTO.fx(C, "try_again", ()=> digits("try_again")); HTO.fx(C, "wr2", ()=> digits("wr2"));
-          cu("prompt", { num: ()=>{ HTO.flash(big, 1200); try{ sfxPop(); }catch(e){} }, opts: open }, { num: .2, opts: .55 }).then(()=>{ open(); setTimeout(()=>{ if(C.alive()) Q.ready(); }, 500); }, ()=>{}); },
-        /* the right sentence stays: it moves up under the number, and the two stand centred (the other cards go) */
+          cu("prompt", { num: ()=>{ HTO.flash(MC.screen(), 1200); try{ sfxPop(); }catch(e){} }, opts: open }, { num: .2, opts: .55 }).then(()=>{ open(); setTimeout(()=>{ if(C.alive()) Q.ready(); }, 500); }, ()=>{}); },
+        /* the right sentence stays (it settles level with the machine's middle; the other cards go), then the machine splits the number */
         onRight: async o =>{ const r = o.getBoundingClientRect(), k = (r.width / (o.offsetWidth || r.width)) || 1, w = r.width / k, h = r.height / k, a = toLocal(o);
           const f = o.cloneNode(true); f.classList.remove("pv-gone", "hint-on"); f.classList.add("pvh-keep"); f.style.cssText = "margin:0;opacity:1;scale:1;transition:none;animation:none;width:" + K.px(w) + ";height:" + K.px(h);   // (out of the cards' box: its open state pinned)
           G.appendChild(f); K.setXY(f, a.x - w / 2, a.y - h / 2); o.style.visibility = "hidden";
-          const y = bH + 26; await Promise.all([K.glide(f, { x: A.cx - w / 2, y }, 560, false), G.centre(A, 0, y + h, 560)]); },
-        ladder: async (w, Q)=>{
+          await K.glide(f, { x: ocx - w / 2, y: mY + (MC.H - h) / 2 }, 520, false);
+          await C.wait(120); await split(); },
+        sayCorrect: ()=>{ HTO.KINDS.forEach(k => HTO.flash(P[k], 1400)); return C.say("correct"); },
+        ladder: async (w, Q)=>{ MC.tantrum();
           if(w === 1){ await digits("try_again"); Q.reask = ()=> digits("try_again"); return; }
           if(w === 2){ await digits("wr2"); Q.reask = ()=> digits("wr2"); return; }
           Q.lock(); await C.say("wr3"); Q.reask = "wr3"; } });
@@ -7941,7 +8288,7 @@ PVModules.HTO_SWEETS = {
     const puff = n =>{ for(let i = 0; i < n; i++){ const p = el(STEAM, "i", ""); gsap.fromTo(p, { x: 0, y: 0, scale: .35, opacity: .95 },
       { x: 20 + i * 14, y: -150 - i * 16, scale: 1.5, opacity: 0, duration: dur(1.6), delay: i * .22, ease: "power1.out", onComplete: ()=> p.remove() }); } };
 
-    /* the sweets: a box of 100, a pack of 10, one sweet (CSS art until their pictures are made) */
+    /* Complete generated raster sprites; each pack already contains its mithai. */
     const unit = k =>{ const u = el(null, "div", "sf-u sf-u-" + k);
       u._k = k; return u; };
     const WORD = { h: "सैकड़ा", t: "दहाई", o: "इकाई" };
@@ -7974,18 +8321,22 @@ PVModules.HTO_SWEETS = {
     let BOX = null, list = { h: [], t: [], o: [] };
     const TABLE = { x: 0, y: 0, scale: 1 };
     const parcel = wx => ({ x: wx - TBX, y: BASE - (TB.h - FOOT) * PS - TB.y, scale: PS });
-    /* Shared floor perspective: front/bottom pieces are largest. Fill toward the back,
-       reducing size with depth; the single-sweet lane has exactly nine vertical slots. */
+    /* Reference layout: three countable hundred stacks, nine parallel ten-packs,
+       and nine equal singles in two staggered columns on the same shallow floor. */
     const SPOT = {
-      h: { w: 80, h: 88, at: i=>{ const r = Math.floor(i / 5), c = [0,-1,1,-2,2][i % 5], depth = 1 - r * .18;
-        return [250 + r * 40 + c * 92 * depth, 188 - r * 98, depth, 9 - r]; } },
-      t: { w: 70, h: 27, at: i=>{ const r = Math.floor(i / 3), c = [0,-1,1][i % 3], depth = 1 - r * .14;
-        return [135 + c * 82 * depth, 186 - r * 60, depth, 9 - r]; } },
-      o: { w: 26, h: 23, at: i=>{
-        const depth = 1 - i * .06, foot = 188 - i * 23.5 + .69 * i * (i - 1);
-        return [35, foot, depth, 9 - i]; } } };
-    const place = k => list[k].forEach((u, i)=>{ const S = SPOT[k], p = S.at(i, list[k].length);
-      Object.assign(u.style, { width: S.w * p[2] + "px", height: S.h * p[2] + "px", left: (p[0] - S.w * p[2] / 2) + "px", top: (p[1] - S.h * p[2]) + "px", zIndex: p[3] }); });
+      h: { w: 150, h: 120, at: i=>{ const level = Math.floor(i / 3), col = i % 3, size = 1 - level * .015;
+        return [[96,250,404][col] + level * [3,0,-1][col], 188 - level * 29, size, level + 1]; } },
+      t: { w: 27, h: 176, at: i=>[15 + i * 28.5, 188, 1, 1] },
+      o: { w: 42, h: 34, at: i=>{ const row = Math.floor(i / 2);
+        return [(i % 2 ? 88 : 38) - row * 4.2, 188 - row * 35, 1, 9 - row]; } } };
+    const place = k =>{
+      list[k].forEach((u, i)=>{ const S = SPOT[k], p = S.at(i, list[k].length);
+        Object.assign(u.style, { width: S.w * p[2] + "px", height: S.h * p[2] + "px", left: (p[0] - S.w * p[2] / 2) + "px", top: (p[1] - S.h * p[2]) + "px", zIndex: p[3] });
+        const seat = u.querySelector(".sf-seat-art");
+        if(seat){ const skew = k === "h" ? [-4,0,.5][i % 3] : k === "t" ? 1.4 : 0;
+          seat.style.transform = skew ? "skewX("+skew+"deg)" : "none"; }
+      });
+    };
     /* re-place a place's sweets; the ones that move glide from where they were */
     const relayout = (k, skip)=>{ const was = list[k].map(u => u === skip ? null : at(u)); place(k);
       list[k].forEach((u, i)=>{ if(!was[i]) return; const n = at(u); if(Math.abs(was[i].x - n.x) + Math.abs(was[i].y - n.y) < 1) return;
@@ -7993,7 +8344,7 @@ PVModules.HTO_SWEETS = {
     function makeBox(n){
       const b = el(BOXES, "div", "sf-box"); b.style.left = TBX + "px"; b.style.top = TB.y + "px";
       const pic = (f, c)=> '<img class="' + c + '" alt="" draggable="false" src="' + GA + f + '.webp">';
-      b.innerHTML = pic("box3_back", "sf-bk") +
+      b.innerHTML = pic("box4_back", "sf-bk") +
         KS.map(k => '<div class="sf-comp sf-c-' + k + '"><span class="sf-tag">' + WORD[k] + '</span><div class="sf-slots"></div></div>').join("") +
         pic("box3_front", "sf-fw") + pic("box2_lid", "sf-lid") +
         '<div class="sf-ribbon">' + pic("box2_ribbon", "") + '</div><span class="sf-num">' + n + '</span>';
@@ -8009,19 +8360,23 @@ PVModules.HTO_SWEETS = {
 
     /* ---- state ---- */
     let D3 = null, live = false, busy = true, fin = false, wr = 0, wrongAll = 0, guided = null, idleT = 0, last = "ask", done = null, ri = 0;
+    /* (SME 2026-12-09, point 13: "hint logic will be same as file8's game") solving: from the 2nd wrong pack the places are put right
+       one at a time - only the guided place's helping button (+ or −) is live; once all are right only the pack button */
+    let solving = false, ask = "ask";
     HTO.waiting(C, ()=> live && !fin, ()=> busy || isPlaying);
     const cnt = k => list[k].length, right = k => cnt(k) === D3[k];
-    const isOn = k => live && !busy && (!guided || guided === k);
+    const isOn = k => live && !busy && (guided ? guided === k : !solving);
+    const canAdd = k => isOn(k) && cnt(k) < (guided ? D3[k] : 9), canTake = k => isOn(k) && cnt(k) > (guided ? D3[k] : 0);
     window.__sf = { get s(){ return { live, busy, fin, ri, wr, guided, last, n: D3 && KS.map(cnt), box: !!BOX, alive: C.alive() }; } };   // (a test hook)
     const sync = ()=>{
       KS.forEach(k =>{ const on = isOn(k), b = B[k];
-        b.classList.toggle("off", !on); b.plus.classList.toggle("off", !on || cnt(k) >= 9); b.minus.classList.toggle("off", !on || cnt(k) === 0);
-        b.plus.classList.toggle("pulse", on && !!guided && cnt(k) < D3[k]); b.minus.classList.toggle("pulse", on && !!guided && cnt(k) > D3[k]);
-        list[k].forEach(u => u.classList.toggle("sf-tap", on)); });
+        b.classList.toggle("off", !on); b.plus.classList.toggle("off", !canAdd(k)); b.minus.classList.toggle("off", !canTake(k));
+        b.plus.classList.toggle("pulse", guided === k && canAdd(k)); b.minus.classList.toggle("pulse", guided === k && canTake(k));
+        list[k].forEach(u => u.classList.toggle("sf-tap", canTake(k))); });
       const can = live && !busy && !guided && KS.some(k => cnt(k) > 0);
-      pack.classList.toggle("off", !can); pack.disabled = !can; pack.classList.toggle("pulse", !!can && KS.every(right)); };
+      pack.classList.toggle("off", !can); pack.disabled = !can; pack.classList.toggle("pulse", !!can && (solving || KS.every(right))); };
     const target = ()=>{ if(guided) return cnt(guided) < D3[guided] ? B[guided].plus : B[guided].minus;
-      if(KS.every(right)) return pack; const k = KS.find(x => cnt(x) !== D3[x]); return !k ? pack : cnt(k) < D3[k] ? B[k].plus : B[k].minus; };
+      if(solving || KS.every(right)) return pack; const k = KS.find(x => cnt(x) !== D3[x]); return !k ? pack : cnt(k) < D3[k] ? B[k].plus : B[k].minus; };
     /* a compartment wiggles (a wrong pack; the hint naming it) */
     const wig = k => BOX && BOX.comp[k] && gsap.fromTo(BOX.comp[k], { rotation: 0 }, { keyframes: [{ rotation: -2.2 }, { rotation: 2.2 }, { rotation: -1.4 }, { rotation: 1.4 }, { rotation: 0 }], duration: .55, ease: "none" });
     /* (user 2026-12-09: "we don't need to make square outline on the ones, tens and hundred row, just wiggle is enough") the place
@@ -8037,22 +8392,33 @@ PVModules.HTO_SWEETS = {
     const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || !live || busy || fin) return;
         if(pvIdleVisual()) nudge(target()); busy = true; sync();   // (checklist: the 1st reminder is the line only)
         (last === "hint" ? hint() : C.say(last)).then(()=>{ busy = false; sync(); arm(); }, ()=>{}); }, IDLE_MS); };
-    const changed = ()=>{ if(guided && right(guided)){ const q = KS.filter(x => !right(x)); guided = q[0] || null; } sync(); arm();
-      if(guided) nudge(target()); };
+    /* File8's solve: the next wrong place - it wiggles, «इसमें सैकड़ा कम / ज़्यादा है।», only its helping button live, the hand on it
+       once the line ends; none left - the pack button pulses, the hand on it (the order's line for the idle reminder) */
+    const step = async ()=>{ guided = KS.find(k => !right(k)) || null;
+      if(!guided){ last = ask; busy = false; sync(); arm(); nudge(pack); return; }
+      const k = guided; last = k + (cnt(k) < D3[k] ? "_less" : "_more"); busy = true; sync(); wig(k);
+      try{ await C.say(last); }catch(e){ if(!C.alive()) return; }
+      busy = false; sync(); arm(); if(guided === k) nudge(target()); };
+    const changed = ()=>{ if(guided && right(guided)){ guided = null; stopNudge(); try{ PVSFX.magic(); }catch(e){} step().catch(()=>{}); return; }
+      sync(); arm(); if(guided) nudge(target()); };
 
     /* a sweet into its place: it flies from its button to its slot in the box */
     function addUnit(k){
       const u = unit(k); u.style.visibility = "hidden"; BOX.slots[k].appendChild(u); list[k].push(u);
-      u.addEventListener("click", e =>{ e.stopPropagation(); if(isOn(k) && HTO.quiet()) takeUnit(u); });
+      const seated = el(u,"i","sf-seat-art"); seated.setAttribute("aria-hidden","true");
+      u.addEventListener("click", e =>{ e.stopPropagation(); if(canTake(k) && HTO.quiet()) takeUnit(u); });
       relayout(k, u);
       const a = at(B[k].face.querySelector(".sf-u")), b = at(u), f = unit(k); f.classList.add("sf-fly"); UI.appendChild(f);
-      gsap.set(f, { left: 0, top: 0, x: a.x, y: a.y, width: b.w, height: b.h, scale: a.w / b.w, transformOrigin: "0 0" });
+      const turn = k === "t";
+      gsap.set(f, { left: 0, top: 0, x: a.x + a.w / 2 - b.w / 2, y: a.y + a.h / 2 - b.h / 2,
+        width: b.w, height: b.h, scaleX: (turn ? a.h : a.w) / b.w, scaleY: (turn ? a.w : a.h) / b.h,
+        rotation: turn ? -90 : 0, transformOrigin: "50% 50%" });
       const tl = gsap.timeline({ onComplete: ()=>{ f.remove(); u.style.visibility = "";
         gsap.fromTo(u, { y: -3 }, { y: 0, duration: dur(.18), ease: "power2.out" }); } });
       tl.to(f, { x: b.x, duration: dur(.5), ease: "power1.inOut" }, 0)
         .to(f, { y: Math.min(a.y, b.y) - 90, duration: dur(.24), ease: "power2.out" }, 0)
         .to(f, { y: b.y, duration: dur(.26), ease: "power2.in" }, dur(.24))
-        .to(f, { scale: 1, duration: dur(.5), ease: "power1.inOut" }, 0);
+        .to(f, { scaleX: 1, scaleY: 1, rotation: 0, duration: dur(.5), ease: "power1.inOut" }, 0);
       try{ PVSFX.plus(); }catch(e){}
     }
     /* a sweet out of the box (its −, or tapped in the box): it flies back to its button; the others close up */
@@ -8061,15 +8427,18 @@ PVModules.HTO_SWEETS = {
       const a = at(u), b = at(B[k].face.querySelector(".sf-u"));
       list[k] = list[k].filter(x => x !== u); u.remove(); relayout(k);
       const f = unit(k); f.classList.add("sf-fly"); UI.appendChild(f);
-      gsap.set(f, { left: 0, top: 0, x: a.x, y: a.y, width: a.w, height: a.h, transformOrigin: "0 0" });
-      gsap.to(f, { x: b.x, y: b.y, scale: b.w / a.w, opacity: 0, duration: .45, ease: "power2.in", onComplete: ()=> f.remove() });
+      const turn = k === "t";
+      gsap.set(f, { left: 0, top: 0, x: a.x, y: a.y, width: a.w, height: a.h, transformOrigin: "50% 50%" });
+      gsap.to(f, { x: b.x + b.w / 2 - a.w / 2, y: b.y + b.h / 2 - a.h / 2,
+        scaleX: (turn ? b.h : b.w) / a.w, scaleY: (turn ? b.w : b.h) / a.h, rotation: turn ? -90 : 0,
+        opacity: 0, duration: .45, ease: "power2.in", onComplete: ()=> f.remove() });
       changed();
     }
     const press = b => gsap.fromTo(b, { scale: .86 }, { scale: 1, duration: .3, ease: "back.out(3)" });
     KS.forEach(k =>{
-      const add = e =>{ if(e) press(e.currentTarget); if(!C.alive() || !BOX || !isOn(k) || !HTO.quiet() || cnt(k) >= 9) return; stopNudge(); addUnit(k); changed(); };
+      const add = e =>{ if(e) press(e.currentTarget); if(!C.alive() || !BOX || !canAdd(k) || !HTO.quiet()) return; stopNudge(); addUnit(k); changed(); };
       B[k].plus.addEventListener("click", add); B[k].face.addEventListener("click", add);
-      B[k].minus.addEventListener("click", e =>{ press(e.currentTarget); if(!C.alive() || !BOX || !isOn(k) || !HTO.quiet() || !cnt(k)) return; takeUnit(list[k][list[k].length - 1]); }); });
+      B[k].minus.addEventListener("click", e =>{ press(e.currentTarget); if(!C.alive() || !BOX || !canTake(k) || !HTO.quiet()) return; takeUnit(list[k][list[k].length - 1]); }); });
 
     pack.addEventListener("click", async ()=>{
       if(!C.alive() || !live || busy || pack.disabled || !HTO.quiet()) return;
@@ -8085,11 +8454,9 @@ PVModules.HTO_SWEETS = {
         KS.forEach(k =>{ if(!right(k)) wig(k); });
         await C.wait(450);
         if(wr === 1){ last = "w1"; await C.say("w1"); }
-        else if(wr === 2){ last = "hint"; await hint(); }
-        else { guided = KS.find(k => !right(k)) || null; sync(); last = "w3"; nudge(target()); await C.say("w3"); }
+        else { solving = true; await step(); return; }   // (point 13 - File8: the places one at a time)
       }catch(e){ if(!C.alive()) return; }   // (a line cut short must never leave the box locked)
       busy = false; sync(); arm();
-      if(guided) nudge(target());
     });
 
     /* ---- the UI in and out; Swiftie's bubble ---- */
@@ -8195,8 +8562,17 @@ PVModules.HTO_SWEETS = {
       fin = true; TK.classList.add("sf-hide"); progress(rounds.length, -1);
       sfx("tt_camera_move", .45); await camTo(CAM_INTRO, 1.4); C.guard();
       face("happy");
-      rounds.forEach((r, i)=>{ const g = el(DECO, "div", "sf-gift"); g.style.left = (310 + i * 142) + "px"; el(g, "span", "", String(r.n)); });
-      gsap.from(Array.from(DECO.children), { y: -480, opacity: 0, duration: dur(.8), stagger: .15, ease: "bounce.out" });
+      /* (SME 2026-12-09, point 13: "at last the same box will be on the conveyor belt currently its another box") the four orders'
+         own boxes - closed, wrapped, their numbers on the lids - in two stacks of two on the belt, dropping in one by one */
+      const ES = .25, EW = TB.w * ES, ESTEP = (430 - 82) * ES, ECX = 587, EG = 16;
+      const pic = (f, c)=> '<img class="' + c + '" alt="" draggable="false" src="' + GA + f + '.webp">';
+      const ends = rounds.map((r, i)=>{ const b = el(DECO, "div", "sf-box sf-closed sf-shut sf-wrapped sf-endbox");
+        b.innerHTML = pic("box4_back", "sf-bk") + pic("box3_front", "sf-fw") + pic("box2_lid", "sf-lid") +
+                      '<div class="sf-ribbon">' + pic("box2_ribbon", "") + '</div><span class="sf-num">' + r.n + '</span>';
+        const col = i % 2, lvl = Math.floor(i / 2);
+        gsap.set(b, { transformOrigin: "0 0", left: 0, top: 0, x: ECX - EW - EG / 2 + col * (EW + EG), y: BASE - (TB.h - FOOT) * ES - lvl * ESTEP, scale: ES });
+        return b; });
+      gsap.from(ends, { y: "-=480", opacity: 0, duration: dur(.8), stagger: .18, ease: "bounce.out" });
       SW.classList.remove("sf-hide"); talkBase = null; walk(true);                // he walks in, jumps for joy, then talks
       await tlDone(gsap.timeline().fromTo(SW, { x: -420, y: 0 }, { x: 30, duration: dur(1.2), ease: "power1.out" })); walk(false); C.guard();
       const jump = ()=>{ pose("cheer"); return tlDone(gsap.timeline().to(SW, { y: -56, duration: dur(.26), ease: "power2.out" }).to(SW, { y: 0, duration: dur(.42), ease: "bounce.out" })); };
@@ -8234,7 +8610,7 @@ PVModules.HTO_SWEETS = {
       }
 
       for(ri = start; ri < rounds.length; ri++){
-        const Rd = rounds[ri]; D3 = HTO.split3(Rd.n); wr = 0; guided = null; last = ri ? "next" : "ask";
+        const Rd = rounds[ri]; D3 = HTO.split3(Rd.n); wr = 0; guided = null; solving = false; last = ask = ri ? "next" : "ask";
         progress(ri, ri);
         if(ri){ await nextBox(Rd); C.guard(); }
         else { tkDrop(Rd); await C.wait(700); C.guard(); }
@@ -8275,7 +8651,10 @@ PVModules.HTO_SWEETS = {
   /* scene px (1213x630): the tabletop runs from its back edge (y 449) to its front lip (~591); the Play button is a circle
      at (606,548) r70. B, the blocks' base line, is on the tabletop and the stations keep clear of the button. */
   const S=HTO.sizes(1.9),B=488,G=S.G,CH=S.cH,RW=S.rodW,RH=S.rodH,FW=S.flatW;
-  const X1=395,X10=485,X100=760,PALM={x:318,y:352};
+  /* (SME 2026-12-09, point 1: "swap the position of blocks (hundred, then tens, then ones), animation starting with ones") the three
+     stand hundred | ten | one from the left - the old places mirrored about the card's middle - and the one cube still comes
+     first, now out of the BOY's open hand (on the right, next to the one's place) */
+  const X1=818,X10=728,X100=453,PALM={x:950,y:352};
   const step=PVK.CUBE.pitch*G,spreadW=FW+36,stepS=(spreadW-RW)/9,joinS=RW*HTO_JOIN;
   const sprite=(kind,cls,z)=>{const im=document.createElement("img");im.className="cb-block "+cls;im.src=HTO.SRC(kind);im.alt="";
     im.dataset.kind=kind;im.style.zIndex=String(z);scene.appendChild(im);return im;};
@@ -8298,7 +8677,7 @@ PVModules.HTO_SWEETS = {
     .set([ten,...tens],{width:RW,height:RH,x:at.t[0],y:at.t[1]},0)
     .set(hundred,{width:FW,height:RH,x:X100-FW/2,y:B-RH},0)
     .set(one,{x:PALM.x-G/2,y:PALM.y-CH,scale:.4},0)
-    .set(feet.h,{transformOrigin:"0% 50%"},0);
+    .set(feet.h,{transformOrigin:"100% 50%"},0);   /* (the rods come in from the ten, on its right) */
   /* a hop in an arc: x eases across, y rises to the peak and falls; it lands with a small squash */
   const hop=(im,t,tx,ty,peak,d,land)=>{tl.to(im,{x:tx,duration:d,ease:"sine.inOut"},t)
     .to(im,{y:peak,duration:d*.45,ease:"power2.out"},t).to(im,{y:ty,duration:d*.55,ease:"power2.in"},t+d*.45)
@@ -8313,9 +8692,9 @@ PVModules.HTO_SWEETS = {
       tl.fromTo(e,{x:cx,y:cy,scale:.2,opacity:0,rotation:45},{x:cx+Math.cos(a)*110*k,y:cy+Math.sin(a)*95*k,opacity:1,scale:1,duration:.3,immediateRender:false},t)
         .to(e,{opacity:0,scale:.2,duration:.35},t+.3);});
   }
-  /* 1 - one cube comes out of the girl's open hand and lands on the table */
+  /* 1 - one cube comes out of the boy's open hand and lands on the table */
   tl.to(one,{opacity:1,scale:1,duration:.3,ease:"back.out(2)"},.2)
-    .to(girl,{rotation:2,duration:.5,ease:"sine.inOut",yoyo:true,repeat:1},.15);
+    .to(boy,{rotation:-2,duration:.5,ease:"sine.inOut",yoyo:true,repeat:1},.15);
   hop(one,.35,at.o[0],at.o[1],PALM.y-CH-70,.8,1);
   shadow(feet.o,X1,G*2.3,1.1);
   beat(one,1.6);
@@ -8325,7 +8704,7 @@ PVModules.HTO_SWEETS = {
   shadow(feet.t,X10,RW*2.3,2.56);
   tl.to(ones,{opacity:0,duration:.15},4.3)
     .fromTo(ten,{opacity:0,scale:.85},{opacity:1,scale:1,duration:.45,ease:"back.out(2)",immediateRender:false},4.3)
-    .to(boy,{rotation:-2,duration:.4,yoyo:true,repeat:1,ease:"sine.inOut"},4.4);
+    .to(girl,{rotation:2,duration:.4,yoyo:true,repeat:1,ease:"sine.inOut"},4.4);
   burst(X10,B-RH/2,4.3,.8);
   /* 100 - ten copies of the rod hop into a row, close up side to side, and become the hundred */
   const x0=X100-spreadW/2;

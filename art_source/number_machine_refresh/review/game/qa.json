@@ -1,0 +1,188 @@
+{
+  "errors": [],
+  "mouthSamples": [],
+  "scrolled": [],
+  "table": {
+    "state": {
+      "live": true,
+      "busy": false,
+      "fin": false,
+      "ri": 0,
+      "wr": 0,
+      "guided": null,
+      "last": "ask",
+      "n": [
+        3,
+        2,
+        2
+      ],
+      "box": true,
+      "alive": true
+    },
+    "items": [
+      {
+        "kind": "h",
+        "x": 31,
+        "y": 69,
+        "w": 142,
+        "h": 116
+      },
+      {
+        "kind": "h",
+        "x": 179,
+        "y": 69,
+        "w": 142,
+        "h": 116
+      },
+      {
+        "kind": "h",
+        "x": 327,
+        "y": 69,
+        "w": 142,
+        "h": 116
+      },
+      {
+        "kind": "t",
+        "x": 12,
+        "y": 31,
+        "w": 24,
+        "h": 154
+      },
+      {
+        "kind": "t",
+        "x": 38,
+        "y": 31,
+        "w": 24,
+        "h": 154
+      },
+      {
+        "kind": "o",
+        "x": 20,
+        "y": 138,
+        "w": 60,
+        "h": 50
+      },
+      {
+        "kind": "o",
+        "x": 12,
+        "y": 84,
+        "w": 60,
+        "h": 50
+      }
+    ],
+    "mask": "none"
+  },
+  "tenFlight": {
+    "x": 525.5093383789062,
+    "y": 567.915283203125,
+    "width": 78.26171875,
+    "height": 15.34228515625
+  },
+  "fullBox": {
+    "counts": [
+      9,
+      9,
+      9
+    ],
+    "overflow": []
+  },
+  "baked": {
+    "extraLayers": 0,
+    "packChildren": false,
+    "source": "url(\"http://127.0.0.1:64438/assets/game/sweet_ten_horizontal.webp\")",
+    "placed": "url(\"http://127.0.0.1:64438/assets/game/sweet_ten_vertical.webp\")",
+    "ones": [
+      {
+        "w": 19.668,
+        "h": 16.39,
+        "x": 40.166,
+        "y": 171.61
+      },
+      {
+        "w": 19.668,
+        "h": 16.39,
+        "x": 37.7012,
+        "y": 153.909
+      },
+      {
+        "w": 19.668,
+        "h": 16.39,
+        "x": 35.2365,
+        "y": 136.207
+      },
+      {
+        "w": 19.668,
+        "h": 16.39,
+        "x": 32.7718,
+        "y": 118.506
+      },
+      {
+        "w": 19.668,
+        "h": 16.39,
+        "x": 30.3071,
+        "y": 100.805
+      },
+      {
+        "w": 19.668,
+        "h": 16.39,
+        "x": 27.8423,
+        "y": 83.1037
+      },
+      {
+        "w": 19.668,
+        "h": 16.39,
+        "x": 25.3776,
+        "y": 65.4025
+      },
+      {
+        "w": 19.668,
+        "h": 16.39,
+        "x": 22.9129,
+        "y": 47.7012
+      },
+      {
+        "w": 19.668,
+        "h": 16.39,
+        "x": 20.4481,
+        "y": 30
+      }
+    ],
+    "lane": {
+      "client": 196,
+      "scroll": 196,
+      "overflow": "visible"
+    },
+    "tabs": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "stableSlots": true,
+  "sourceShapes": [
+    {
+      "kind": "h",
+      "w": 74,
+      "h": 60,
+      "asset": "url(\"http://127.0.0.1:64438/assets/game/sweet_hundred_baked.webp\")"
+    },
+    {
+      "kind": "t",
+      "w": 78,
+      "h": 15,
+      "asset": "url(\"http://127.0.0.1:64438/assets/game/sweet_ten_horizontal.webp\")"
+    },
+    {
+      "kind": "o",
+      "w": 60,
+      "h": 50,
+      "asset": "url(\"http://127.0.0.1:64438/assets/game/mithai_one.webp\")"
+    }
+  ]
+}

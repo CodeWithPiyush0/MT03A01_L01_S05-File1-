@@ -49,6 +49,10 @@ CEL_VO = vo("vo_cel", "शाबाश! आपने कर दिखाया�
 LOOK3 = vo("vo_look_htu", "ध्यान से देखिए — सैकड़ा, दहाई, इकाई।")                                              # slides 11-15 WR1
 RIGHT_IS = vo("vo_right_is", "सही संख्या यह है।")                                                              # slides 11-13 WR3
 LOOK = vo("vo_look", "ध्यान से देखिए।")                                                                      # slides 9-10 WR1
+# (SME 2026-12-09, points 6 and 13: "hint logic from File8") a wrong check, from the 2nd: column by column, its own line - File8's
+# game's words with सैकड़ा added - and only its − or + live
+COL_HINTS = {f"{k}_{d}": vo(f"vo_hto_{k}_{d}", f"इसमें {w} {'कम' if d == 'less' else 'ज़्यादा'} है।")
+             for k, w in (("h", "सैकड़ा"), ("t", "दहाई"), ("o", "इकाई")) for d in ("less", "more")}
 
 slides = []
 
@@ -119,12 +123,13 @@ slides.append({"id": "G1", "phase": "guided", "eis": "iconic", "type": "HTO_MAT"
                "audio": g1, "data": {"n": 153, "mode": "read", "teach": True}})
 
 # deck slide 8 - Guided 2: build 356 (+/- for each kind, one kind live at a time, then a check button)
-g2 = {"prompt": vo("vo_g2_prompt", "ब्लॉक्स से तीन सौ छप्पन बनाइए। पहले सैकड़ा रखिए।"),
-      "go_t": vo("vo_g2_go_t", "फिर दहाइयाँ रखिए।"),
-      "go_o": vo("vo_g2_go_o", "और फिर इकाइयाँ रखिए।"),
+# (SME 2026-12-09, point 6: every + live from the start - no «फिर दहाइयाँ रखिए» hand-over; the idle reminder repeats the line and
+# lights the number's digits above the table as it names them - so the line names the three places)
+g2 = {"prompt": vo("vo_g2_prompt2", "ब्लॉक्स से तीन सौ छप्पन बनाइए — तीन सैकड़े, पाँच दहाइयाँ और छः इकाइयाँ।"),
       "correct": vo("vo_g2_correct", "शाबाश! तीन सैकड़े, पाँच दहाइयाँ और छः इकाइयाँ — तीन सौ छप्पन।"),
       "wr1": vo("vo_g2_wr1", "ध्यान से देखिए, तीन सैकड़े हैं, पाँच दहाइयाँ, और छः इकाइयाँ हैं।")}
 g2["correct_late"] = late(g2["correct"])
+g2.update(COL_HINTS)
 slides.append({"id": "G2", "phase": "guided", "eis": "iconic", "type": "HTO_MAT", "prompt_hi": "356 बनाइए।",
                "audio": g2, "data": {"n": 356, "mode": "build"}})
 
@@ -141,7 +146,7 @@ def pick_blocks(sid, n, options, prompt, correct, wr2, wr3):
 # deck slides 9, 10 - Guided 3: the blocks -> pick the number (blank table, then the hundreds, tens, ones, then the options)
 slides.append(pick_blocks("G3", 305, [350, 305, 35],
                           "दिए हुए ब्लॉक्स को गिनिए। इनसे कौन-सी संख्या बनती है? सही संख्या चुनिए।",
-                          "शाबाश! तीन सौ पाँच यानी तीन सैकड़े, पाँच इकाइयाँ और दहाई एक भी नहीं।",
+                          "शाबाश! तीन सौ पाँच यानी तीन सैकड़े, शून्य दहाइयाँ और पाँच इकाइयाँ।",   # (SME 2026-12-09, point 7)
                           "इसमें तीन सैकड़े, शून्य दहाइयाँ, और पाँच इकाइयाँ हैं।", "कुल 305 ब्लॉक्स हैं।"))
 slides.append(pick_blocks("G4", 523, [523, 10, 325],
                           "5 सैकड़े, 2 दहाइयाँ और 3 इकाइयाँ मिलकर कौन-सी संख्या बनती है? सही संख्या चुनिए।",
@@ -215,6 +220,7 @@ game_au = {"intro": vo("vo_gs_hi", "नमस्ते! मिठाई फ़�
            "ok": vo("vo_gs_ok", "शाबाश! आपने एक ऑर्डर पूरा कर लिया!"),
            "end": vo("vo_gs_end", "वाह! आपने सारे ऑर्डर पूरे कर लिए। आप तो मिठाई फ़ैक्टरी के स्टार हैं!")}
 game_au["ok_late"] = late(game_au["ok"])
+game_au.update(COL_HINTS)
 GAME_HINT_WORDS = {}
 for i, r in enumerate(ROUNDS, 1):
     d = split3(r["n"])
@@ -337,14 +343,14 @@ CUES = {
                       "o": F(A("G1", "prompt"), "इकाई", after="फिर दहाई")},
            "teach": {"count": F(A("G1", "teach"), "सैकड़े"), "pad": F(A("G1", "teach"), "कीपैड"), "box": F(A("G1", "teach"), "इस डिब्बे")}},
     "G2": {r: {"h": F(A("G2", r), "तीन सैकड़े"), "t": F(A("G2", r), "पाँच दहाइयाँ"), "o": F(A("G2", r), "छः इकाइयाँ")}
-           for r in ("correct", "correct_late", "wr1")},
+           for r in ("correct", "correct_late", "wr1", "prompt")},
 }
 for i in range(3):
     CUES["T4"][f"z{i}"] = {"zero": F(A("T4", f"z{i}"), "शून्य")}
 CUES["T4"]["recap"] = {"n0": F(A("T4", "recap"), "चार सौ दो"), "n1": F(A("T4", "recap"), "चार सौ बीस"), "n2": F(A("T4", "recap"), "बयालीस")}
 CUES["G2"]["correct"]["n"] = F(A("G2", "correct"), "तीन सौ"); CUES["G2"]["correct_late"]["n"] = F(A("G2", "correct_late"), "तीन सौ")
 # the pick pages: the blocks / the equation / the number in sync with each line
-for sid, words in {"G3": (["दिए", "ब्लॉक्स", "गिनिए"], ["तीन सैकड़े", "शून्य दहाइयाँ", "पाँच इकाइयाँ"], ["तीन सौ पाँच", "तीन सैकड़े", "दहाई एक", "पाँच इकाइयाँ"]),
+for sid, words in {"G3": (["दिए", "ब्लॉक्स", "गिनिए"], ["तीन सैकड़े", "शून्य दहाइयाँ", "पाँच इकाइयाँ"], ["तीन सौ पाँच", "तीन सैकड़े", "शून्य दहाइयाँ", "पाँच इकाइयाँ"]),
                    "G4": (["5 सैकड़े", "2 दहाइयाँ", "3 इकाइयाँ"], ["पाँच सैकड़े", "दो दहाइयाँ", "तीन इकाइयाँ"], ["पाँच सौ तेईस", "पाँच सैकड़े", "दो दहाइयाँ", "तीन इकाइयाँ"])}.items():
     au = S[sid]["audio"]; pw, ww, cw = words
     CUES[sid] = {"prompt": {**{k: F(au["prompt"], w) for k, w in zip("hto", pw)}, "opts": F(au["prompt"], "सही संख्या")},

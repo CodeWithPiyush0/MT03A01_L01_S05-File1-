@@ -1,3 +1,51 @@
+# MT03A01_L01_S05 — dev-menu VO clash, end arrow, hundreds' top corners, replay with animation, T3 / T4 / G1, game (2026-12-09)
+
+User's list of 2026-12-09, point by point:
+
+1. **Dev menu: the previous page's VO clashed / the last page's VO played.** A page being left is now stopped the moment
+   another is asked for: its voice cut, its hand gone, and its context dead (a mount token checked by `K.ctx`'s
+   `alive()`, by `pvIdleT` reminders, by the celebration's delayed line and by the auto-advance after the confetti). Before,
+   it kept running while the next page's files loaded, and could start its next line. The dev menu's ◀ ▶ now count from
+   the page asked for. Checked with a 2.5 s simulated load on every jump: the old build started old-page lines 9 times;
+   this build, none.
+2. **End screen →: never greyed.** Enabled and in its normal look from the start, and after a tap (it still hands off only
+   once). It still gets its glow when the line ends.
+3. **Hundreds: the top corners rounded too.** `tools/round_flat.py` takes a 4th argument, the top corners' radius. They are
+   cut to the same 70 px quarter circle as the bottom ones, with the same blue rim. New `assets/pv_flat_r.webp`
+   (`round_flat.py assets/pv_flat_b.webp assets/pv_flat_r.webp 70 70`). Asset sizes regenerated.
+4. **The speaker replays the last line WITH its animation** on every page (`HTO.fx` + `pvReplay`):
+   - T1: the recap's lights.
+   - T2: the expansion's lights.
+   - T3: the hand on the + button during the child's step; the closing lights.
+   - G1: the prompt's pulses, the keypad teaching's hand, a wrong line's amber box + wiggle.
+   - G2: WR1's lit and wiggling columns.
+   - G3–G9: the prompt's / WR2's / try-again's lights.
+
+   While the → button is held during a replay, the page's own animations run again (`.nav-live` off; back on with the
+   button). Idle reminders are unchanged: the checklist order of 2026-12-08 still applies.
+5. **T3 «यह एक सैकड़ा, दहाई और इकाई की तालिका है»:** each head's word pulses as it is named, using File8's beatHead
+   (warm glow + pop). Cues `T3.table.h/t/o` (0.19 / 0.37 / 0.53).
+6. **T4: the speaker has its own line** on the last screen (all three tables): new `vo_t4_recap`, Edge TTS stand-in:
+   «चार सौ दो में कोई दहाई नहीं, चार सौ बीस में कोई इकाई नहीं, और बयालीस में कोई सैकड़ा नहीं है।». Each number lights,
+   and its empty place bumps and its head glows, as it is said. The lesson's flow itself is unchanged.
+7. **G1:**
+   - «पहले सैकड़ा, फिर दहाई, फिर इकाई»: each column's blocks and its head pulse as named (cues `G1.prompt.h/t/o`).
+   - A wrong digit: the column's blocks wiggle with its amber box.
+   - Right: the three digits fly out of their boxes and join into the number card 153, as on T2.
+8. **Every table:** a lit column's head WORD pops up and glows warm (File8's `pvHwOn`), and a beat of a column flashes its
+   head word too (File8's `beatHead`). The head strip keeps its colour.
+9. **Game:**
+   - The bands outside 16:9 show the factory's own wall (`data-bg="factory"`, `bg_front`), not the old Treat Town
+     picture. They darken with the factory's veil when the table opens (`--sf-veil`).
+   - A wrong pack sounds the lesson's `sfx_wrong` (as File8), not `tt_wrong_tap`.
+   - The hint no longer draws the yellow square round a compartment; the compartment wiggles as it is named.
+   - The speech bubble's text is 3.5 % lower, so its lines sit in the middle of the bubble.
+10. **Q: does the game follow the same inactivity rule?** Yes, the same counter. Reminder 1 is the line only; reminder 2
+    onwards is the line + the hand, about every 12 s, and a tap restarts the count.
+
+Cache version 20261209a (index.html and MT03A01_L01_S05.html). Checked in muted Chrome: T1–T4, G1, CEL, the game's
+wrong / hint / veil / bubble, the dev-menu jumps; no page errors.
+
 # MT03A01_L01_S05 — inactivity reminders in the checklist's order (2026-12-08)
 
 User: «also for inactivity nudge follow the checklist instruction».

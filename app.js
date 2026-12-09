@@ -545,9 +545,12 @@ function autoPlayChain(slide, onDone){
    activity is done) but the child doesn't tap आगे, the hand-nudge points at it. */
 /* (user 2026-12-08) the → button is on screen and a voice plays (the speaker's replay, a reminder): the button is disabled -
    greyed, not pulsing, no tap (.vo-hold) - until the voice is over; it comes back with the speaker, 0.7s after (setPlaying) */
+/* (user 2026-12-09: the speaker's replay plays its animation too) while the button is held it does not pulse, so the page's own
+   animations run again (.nav-live off - it stops them only while the button pulses); back on when the button comes back */
 function navHold(on){ const b = $("navBtn"); if(!b) return;
-  if(on){ if(b.classList.contains("active")){ b.classList.add("vo-hold"); b.disabled = true; } }
-  else if(b.classList.contains("vo-hold")){ b.classList.remove("vo-hold"); b.disabled = !b.classList.contains("active"); } }
+  if(on){ if(b.classList.contains("active")){ b.classList.add("vo-hold"); b.disabled = true; document.body.classList.remove("nav-live"); } }
+  else if(b.classList.contains("vo-hold")){ b.classList.remove("vo-hold"); b.disabled = !b.classList.contains("active");
+    document.body.classList.toggle("nav-live", b.classList.contains("active") && b.style.display !== "none"); } }
 function setNavActive(on){
   const btn = $("navBtn");
   btn.disabled = !on;
@@ -555,7 +558,7 @@ function setNavActive(on){
   btn.classList.remove("vo-hold"); if(on && isPlaying) navHold(true);   // (turned on while a voice still plays: held until it ends)
   /* user 2026-10-26 (page 1: the "?" and the next button pulsed together) - as HI02H11_L02_S02's r138: while the VISIBLE next
      button pulses, every other animation on the page is stopped (.nav-live in the styles) */
-  document.body.classList.toggle("nav-live", !!on && btn.style.display !== "none");
+  document.body.classList.toggle("nav-live", !!on && btn.style.display !== "none" && !btn.classList.contains("vo-hold"));   // (held: not pulsing - navHold)
   clearTimeout(state.navNudgeTimer);
   if(on) state.navNudgeTimer = setTimeout(nudgeNavBtn, 4500);
 }
@@ -631,8 +634,9 @@ function pvIdleCount(){ const now = performance.now(), si = (typeof state !== "u
   _idleFireAt = now; _idleSlide = si; return _idleN; }
 function pvIdleVisual(){ return _idleN >= 2; }
 function pvIdleT(fn, ms){
-  const h = { id: 0, valueOf(){ return h.id; } };
-  const tick = ()=>{ if(isPlaying){ h.id = setTimeout(tick, 300); return; }
+  const h = { id: 0, valueOf(){ return h.id; } }, mt = _mountTok;
+  const tick = ()=>{ if(mt !== _mountTok) return;   // (its page has gone - user 2026-12-09)
+    if(isPlaying){ h.id = setTimeout(tick, 300); return; }
     const since = performance.now() - Math.max(_voEndAt, _tapAt);
     if(since < ms - 30){ h.id = setTimeout(tick, Math.max(50, ms - since)); return; }
     pvIdleCount(); fn(); };
@@ -1104,8 +1108,9 @@ const PVK = (function(){
      is left throws C.STOP out of every await, so its run simply ends. */
   function ctx(slide, sc){
     const STOP = {};
+    const mtok = _mountTok;   // (user 2026-12-09: a page asked for after this one kills it at once - mountSlide)
     const C = { slide, sc, STOP, cur: null,
-      alive: ()=> CARD.slides[state.idx] === slide && sc.isConnected,
+      alive: ()=> CARD.slides[state.idx] === slide && sc.isConnected && mtok === _mountTok,
       guard(){ if(!C.alive()) throw STOP; },
       has: role => !!audioFor(slide, role),
       /* user 2026-10-28: "शाबाश" only for a first-try right answer - after a wrong one (C.late, set by mcq / numpad) the
@@ -2442,7 +2447,12 @@ function pvPadPage(sc, L, d, hidden){
 }
 /* every table of the lesson is the same size (SME review 3): its tens column is wide enough for nine rods */
 const pvTable = (sc, L, cx, y)=> PVK.table(sc, { cx, y, cube: L.cube, blk: L.blk, pad: L.pad, tensMax: 9, tensFinal: 0, onesMax: 9 });
-function pvReplay(C){ state.replayAudio = ()=>{ if(!isPlaying && C.cur && C.alive()) C.say(C.cur).catch(()=>{}); };
+/* (user 2026-12-09: "when we click on speaker button the last VO plays which is correct but I want the last animation also plays")
+   the speaker replays the page's last line WITH its animation where the page has given one (C.fx[role] - HTO.fx); C.replayAs: a page
+   whose screen has moved past its last line says a line of its own for it (T4's three tables) */
+function pvReplay(C){ state.replayAudio = ()=>{ if(isPlaying || !C.alive()) return; const r = C.replayAs || C.cur; if(!r) return;
+    const f = C.fx && (C.fx[r] || C.fx[String(r).replace(/_late$/, "")]);
+    try{ Promise.resolve(f ? f() : C.say(r)).catch(()=>{}); }catch(e){ console.error(e); } };
   if(C.seq === undefined) C.seq = true;   // (user 2026-11-20, as File6: the page is "talking" from its first frame - its speaker never blinks blue before its first line)
   /* [QA BUG_09 / 04 / 07, as HI02H11_L02_S02] the speaker of the page: it takes a tap only when the page is WAITING FOR THE CHILD
      (a build / take-away / cards / keypad step that is not itself talking) or its flow has ended - never while the page
@@ -3866,9 +3876,9 @@ const PVModules = {
       GameBus.emit("lesson_completed", { skill_code: CARD.skill_code, total_signals: GameBus.signals.length });
       runValidator();
       setNavActive(false);
-      /* (user 2026-12-02: "the next button will be there … disabled, it will enabled when VO finishes") shown greyed from the start;
-         pvEndReady() - when the celebration line ends (the Swiftee wrapper below) - lights it; 15s at the latest if the line never plays */
-      const eb = $("endBtn"); eb.classList.add("show"); eb.disabled = true;
+      /* (user 2026-12-09: "next button of endscreen should not be grayed out, it should be normal state … enabled all the time")
+         the arrow is in its normal look from the start and stays so (it hands off once); pvEndReady() adds its glow as the line ends */
+      const eb = $("endBtn"); eb.classList.add("show"); eb.disabled = false;
       setTimeout(()=>{ if(CARD.slides[state.idx] === slide) pvEndReady(); }, 15000);
       state.endBtnPending = false;
       if(new URLSearchParams(location.search).has("dev") && !$("dlResults")){
@@ -3879,7 +3889,7 @@ const PVModules = {
       }
       eb.onclick = ()=>{
         if(eb.dataset.done === "1") return;
-        eb.dataset.done = "1"; eb.disabled = true;
+        eb.dataset.done = "1";   // (once - the button itself stays in its normal look, user 2026-12-09)
         const firstTryScore = state.masteryAttempts ? (state.masteryHits / state.masteryAttempts) : 0;
         XAPI.once("activity_completed",
           { skill_code: CARD.skill_code, part: CARD.part_label },
@@ -4488,6 +4498,7 @@ function clearHost(){
     const cb = document.getElementById("celBox"); if(cb) cb.innerHTML = "";
     const cf = $("confetti"); if(cf) cf.innerHTML = ""; state.endBtnPending = false; }
   $("slideHost").innerHTML = "";
+  { const bl = $("stageBleed"); if(bl){ try{ if(window.gsap) gsap.killTweensOf(bl); }catch(e){} bl.style.removeProperty("--sf-veil"); } }   // (the game's veil on the bands - user 2026-12-09)
   $("hintBtn").classList.remove("show");
   $("hintBtn").disabled = false;
   setNavActive(false);
@@ -4498,7 +4509,12 @@ function clearHost(){
 /* [loading] a slide mounts once its own files are in (Assets.whenSlide: at once, same tick, when they already are).
    The token keeps the LAST request: two quick jumps never mount the older slide on top of the newer. */
 let _mountTok = 0;
-function mountSlide(idx){ const t = ++_mountTok; Assets.whenSlide(idx, ()=>{ if(t !== _mountTok) return;
+/* (user 2026-12-09: "when I move forward and backward using devmenu the VO of previous page clash with the current page or sometime VO of
+   last page plays") the page being left is stopped the moment another is asked for - its voice cut, its hand gone, and its context
+   dead (K.ctx's alive() checks this token), so nothing of it can start a line while the next page's files come in or it slides out;
+   window.__reqIdx: the page asked for (the dev menu's ◀ ▶ count from it, not from the page still on screen) */
+function mountSlide(idx){ const t = ++_mountTok; window.__reqIdx = idx; stopAudio(); try{ stopNudge(); }catch(e){}
+  Assets.whenSlide(idx, ()=>{ if(t !== _mountTok) return;
     /* from one question to the next (guided / practice, same phase): the old screen slides out, the new one slides in */
     const cur = CARD.slides[state.idx], nx = CARD.slides[idx], host = $("slideHost");
     const q = s => s && (s.phase === "guided" || s.phase === "practice") && s.type !== "CELEBRATION";
@@ -4743,16 +4759,16 @@ function completeSlide(success){
     return;
   }
   // advance only AFTER the correct-answer confetti has landed (to the gate AND to the next slide alike).
-  const fromIdx = state.idx, nextIdx = state.idx + 1;
+  const fromIdx = state.idx, nextIdx = state.idx + 1, mt = _mountTok;
   const next = CARD.slides[nextIdx];
   if(next && next.phase !== slide.phase && next.type !== "CELEBRATION" && next.type !== "PHASE_TRANSITION"
      && PHASE_GATE_TITLE[next.phase] && !_gatedPhases.has(next.phase)){
     _gatedPhases.add(next.phase);
-    afterConfetti(()=>{ if(state.idx === fromIdx) Assets.whenSlide(nextIdx, ()=>{                   // [loading] the gate + that slide's files
-      if(state.idx === fromIdx) phaseBlurTransition(()=> mountSlide(nextIdx), next.phase); }, next.phase); });
+    afterConfetti(()=>{ if(state.idx === fromIdx && mt === _mountTok) Assets.whenSlide(nextIdx, ()=>{                   // [loading] the gate + that slide's files
+      if(state.idx === fromIdx && mt === _mountTok) phaseBlurTransition(()=>{ if(mt === _mountTok) mountSlide(nextIdx); }, next.phase); }, next.phase); });
     return;
   }
-  afterConfetti(()=>{ if(state.idx === fromIdx) mountSlide(nextIdx); });
+  afterConfetti(()=>{ if(state.idx === fromIdx && mt === _mountTok) mountSlide(nextIdx); });   // (mt: no dev-menu jump meanwhile)
 }
 
 /* ---------- 14. VALIDATOR (runtime self-check) ---------- */
@@ -4928,7 +4944,7 @@ const ASSET_SIZES = {
   "assets/pv_cube4.webp": 9352,
   "assets/pv_flat_b.webp": 186408,
   "assets/pv_flat_c.webp": 80796,
-  "assets/pv_flat_r.webp": 80984,
+  "assets/pv_flat_r.webp": 81380,
   "assets/pv_rod11.webp": 33128,
   "assets/sfx/bgm.ogg": 1443997,
   "assets/sfx/bgm_game.ogg": 899262,
@@ -5073,6 +5089,7 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_t4_n0.ogg": 24787,
   "assets/voiceover/vo_t4_n1.ogg": 25344,
   "assets/voiceover/vo_t4_n2.ogg": 18885,
+  "assets/voiceover/vo_t4_recap.ogg": 33372,
   "assets/voiceover/vo_t4_z0.ogg": 21156,
   "assets/voiceover/vo_t4_z1.ogg": 21471,
   "assets/voiceover/vo_t4_z2.ogg": 21454
@@ -6344,7 +6361,7 @@ function buildDevNav(){
   const sel = document.createElement("select"); sel.className = "dev-nav-sel"; sel.title = "jump to slide";
   CARD.slides.forEach((s, i)=>{ const o = document.createElement("option"); o.value = i; o.textContent = (i+1) + ". " + s.id + " · " + s.type; sel.appendChild(o); });
   const lbl = document.createElement("span"); lbl.className = "dev-nav-lbl";
-  const cur = ()=> (state && typeof state.idx === "number") ? state.idx : 0;
+  const cur = ()=> typeof window.__reqIdx === "number" ? window.__reqIdx : (state && typeof state.idx === "number") ? state.idx : 0;
   const leaveStart = ()=>{ const sg = $("startGate"); if(sg) sg.classList.add("hidden"); document.body.classList.remove("is-start"); document.body.classList.add("loaded"); const bl = $("bootLoader"); if(bl) bl.remove(); };
   const sync = ()=>{ const i = cur(); const s = CARD.slides[i]; if(document.activeElement !== sel) sel.value = i;
     lbl.textContent = (i+1) + "/" + CARD.slides.length + (s ? " · " + s.id : ""); };
@@ -6709,9 +6726,9 @@ PVLanding.intro();   // [landing pv] the picture comes in with the greeting
       get paused(){ return clock.paused; }, get ended(){ return clock.ended; },
       get currentTime(){ const t = clock.currentTime; return t > 0 ? Math.max(0.001, t + shift) : 0; }
     };
-    const t0 = performance.now();
+    const t0 = performance.now(), mt = _mountTok;
     (function jump(){
-      if(!sp.isConnected || CARD.slides[state.idx] !== slide) return;
+      if(!sp.isConnected || CARD.slides[state.idx] !== slide || mt !== _mountTok) return;
       const k = Math.floor((performance.now() - t0) / FMS);
       if(k < frames.length){ showF(frames[k]); requestAnimationFrame(jump); return; }
       /* the jump is over: the line starts, and the kit takes over the moment it is sounding */
@@ -6807,7 +6824,7 @@ const HTO = (function(){
     const colX = { h: x, t: x + hW, o: x + hW + tW }, colW = { h: hW, t: tW, o: oW };
     const el = add(par, "div", "pv-table pvh-mat", "width:" + px(W) + ";height:" + px(H));
     el.innerHTML = KINDS.map(k => '<div class="pvh-th pvh-th-' + k + '" style="left:' + px(colX[k] - x) + ';width:' + px(colW[k]) +
-      ';height:' + px(head) + ';font-size:' + px(Math.round(head * .56)) + '">' + WORD[k] + '</div>').join("") +
+      ';height:' + px(head) + ';font-size:' + px(Math.round(head * .56)) + '"><span class="pv-hw">' + WORD[k] + '</span></div>').join("") +
       '<i class="pvh-div" style="left:' + px(hW - 1.5) + ';top:0;bottom:0"></i><i class="pvh-div" style="left:' + px(hW + tW - 1.5) + ';top:0;bottom:0"></i>' +
       KINDS.map(k => '<i class="pvh-col pvh-col-' + k + '" style="left:' + px(colX[k] - x) + ';width:' + px(colW[k]) + ';top:' + px(head) + ';bottom:0"></i>').join("");
     setXY(el, x, y);
@@ -6849,7 +6866,11 @@ const HTO = (function(){
     M._lit = {};
     M.lightCol = (k, on)=>{ on = on !== false; M._lit[k] = on; const h = M.th(k); if(h) h.classList.toggle("hl", on);
       M.list[k].forEach(b => b.classList.toggle("pvh-lc", on)); };
-    M.beatCol = (k, step)=> K.beat ? K.beat(M.list[k], step == null ? 90 : step) : null;
+    /* (user 2026-12-09: "when we highlight (pulse) the blocks the header of the table should also highlight just like File8") as File8's
+       beatHead: the head's WORD glows and pops (.pv-hw-hl + a beat) - the strip stays as it is; a lit column's word stays up (.hl, above) */
+    M.beatHead = k =>{ const h = M.th(k), w = h && h.querySelector(".pv-hw"); if(!w) return; w.classList.remove("pv-hw-hl"); void w.offsetWidth; w.classList.add("pv-hw-hl");
+      if(K.beat) K.beat([w], 0); };
+    M.beatCol = (k, step)=>{ M.beatHead(k); return K.beat ? K.beat(M.list[k], step == null ? 90 : step) : null; };
     M.wiggleCol = k => M.list[k].forEach(b => K.shake(b, 7));   // (build 4: the blocks alone - no amber column)
     /* an empty column (T4): a dashed box in the column's colour, centred in what shows of the column (the table's 3px border and the
        3px dividers taken off - user build 4: "remove 0 number from the table column and the card made inside it should be in the center");
@@ -6917,6 +6938,10 @@ const HTO = (function(){
   /* a role's clip with its words' cues: fns[name] runs when the clip reaches data.cues[role][name] */
   const cu = (C, role, fns, fb)=>{ const all = C.slide.data.cues || {}, T = all[C.right(role)] || all[role] || {};
     return C.cue(role, Object.keys(fns).map(k => [T[k] != null ? T[k] : (fb && fb[k] != null ? fb[k] : .5), fns[k]])); };
+  /* (user 2026-12-09) a line's replay WITH its animation, for the speaker (pvReplay): fns / fb as cu (only the effects that can run
+     again - lights, beats, flashes, a hand), end() puts the page back as it was; or a function that plays the line its own way */
+  const fx = (C, role, fns, fb, end)=>{ (C.fx = C.fx || {})[role] = typeof fns === "function" ? fns :
+    ()=> cu(C, role, fns, fb).then(()=>{ if(end) end(); }, e =>{ try{ if(end) end(); }catch(_){} throw e; }); };
   /* the amber wiggle of a wrong box / card (QA checklist: wrong answers are never red) */
   const amber = el =>{ if(!el) return; el.classList.remove("pvh-amber"); void el.offsetWidth; el.classList.add("pvh-amber"); K.shake(el, 9);
     setTimeout(()=> el.classList.remove("pvh-amber"), 1000); };
@@ -6959,7 +6984,7 @@ const HTO = (function(){
     G.animate([{ scale: "1" }, { scale: String(k) }], { duration: ms, easing: "cubic-bezier(.45,.05,.35,1)" }); G.style.scale = String(k);   // (build 4: the move's own ease - no overshoot)
     PVSFX.move(); return glide(G, { x: cx - lc, y: A.cy - hC / 2 }, ms, false).catch(()=>{}); }
 
-  return { FLAT, WORD, KINDS, SRC, AREA, split3, placeVal, sizes, blk, geom, fit, mat, digitRow, num3, expansion, group, scene, waiting, cu,
+  return { FLAT, WORD, KINDS, SRC, AREA, split3, placeVal, sizes, blk, geom, fit, mat, digitRow, num3, expansion, group, scene, waiting, cu, fx,
            amber, lit, flash, pulse, note, fuseSfx, burst, sources, checkBtn, quiet, grow };
 })();
 const HTO_JOIN = HTO.FLAT.JOIN;
@@ -7043,7 +7068,9 @@ PVModules.HTO_MEET = {
       await layout(3, false, 520); C.guard();
       /* the recap: each lit as it is said, the others not */
       focus(null);
-      await cu("recap", { o: ()=> focus(0), t: ()=> focus(1), h: ()=> focus(2) }, { o: .05, t: .38, h: .7 });
+      const recapFx = { o: ()=> focus(0), t: ()=> focus(1), h: ()=> focus(2) }, recapFb = { o: .05, t: .38, h: .7 };
+      HTO.fx(C, "recap", recapFx, recapFb, ()=> focus(null));   // (user 2026-12-09: the speaker replays the recap with its lights)
+      await cu("recap", recapFx, recapFb);
       focus(null);
       GameBus.emit("hto_demo_done", { slide_id: slide.id });
       setNavActive(true);
@@ -7099,6 +7126,8 @@ PVModules.HTO_MAT = {
         await cu("expand", { h: ()=>{ K.show(P.eq); K.show(P.h); say("h"); }, t: ()=>{ K.show(P.p1); K.show(P.t); say("t"); }, o: ()=>{ K.show(P.p2); K.show(P.o); say("o"); } },
                  { h: .35, t: .6, o: .82 });
         HTO.KINDS.forEach(k =>{ M.lightCol(k, false); HTO.lit(P[k], false); K.show(P[k]); }); [P.eq, P.p1, P.p2].forEach(e => K.show(e));
+        HTO.fx(C, "expand", { h: ()=> say("h"), t: ()=> say("t"), o: ()=> say("o") }, { h: .35, t: .6, o: .82 },   // (user 2026-12-09: the speaker - with its lights)
+               ()=> HTO.KINDS.forEach(k =>{ M.lightCol(k, false); HTO.lit(P[k], false); }));
         GameBus.emit("hto_demo_done", { slide_id: slide.id, n });
         setNavActive(true);
       });
@@ -7134,6 +7163,7 @@ PVModules.HTO_MAT = {
             Promise.resolve(said).then(()=> C.wait(500)).then(res, ()=>{}); }
           else arm(); };
         live = k; sync(); M.lightCol(k);
+        HTO.fx(C, k, { hand: ()=>{ if(live === k) placeNudge(btn[k].dot); } }, { hand: .05 });   // (user 2026-12-09: the speaker - the hand on the button again)
         said = HTO.cu(C, k, { hand: ()=>{ hand = true; placeNudge(btn[k].dot); } }, { hand: .05 })
           .then(()=>{ said = null; busy = false; if(live === k) arm(); }, ()=>{});
       });
@@ -7153,7 +7183,9 @@ PVModules.HTO_MAT = {
            then buttons") the table comes in as the sentence moves up to make room; the + box only when the blocks are to be made */
         let moving = null;
         const comeIn = ()=>{ if(moving) return; moving = G.centre(A, 0, M.y + M.H, 700); K.showTable({ el: M.el }); };
-        await cu("table", { t: comeIn }, { t: .05 });
+        /* (user 2026-12-09: «यह एक सैकड़ा, दहाई और इकाई की तालिका है» - "the header of table should pulse with sync of VO … same as file8")
+           each head's word glows and pops as the line names it (File8's beatHead) */
+        await cu("table", { in: comeIn, h: ()=> M.beatHead("h"), t: ()=> M.beatHead("t"), o: ()=> M.beatHead("o") }, { in: .05, h: .19, t: .37, o: .53 });
         comeIn(); await moving; C.guard();
         await C.wait(300); K.show(B.bar); await G.centre(A, 0, yBar + barH, 700); C.guard();
         /* the hundreds by the hand (the deck: "auto tapping using hand nudge"); the other two halves stay off */
@@ -7168,9 +7200,11 @@ PVModules.HTO_MAT = {
         fin = true; busy = true; stopNudge(); B.bar.classList.add("pv-gone");
         /* the box goes; the sentence and the table grow into the room it leaves (as G2), centred */
         await HTO.grow(G, A, M.y + M.H, M.W); C.guard();
-        await cu("done", { num: ()=>{ HTO.flash(P.n, 1100); setSwMood("happy"); },
-                           h: ()=>{ HTO.flash(P.h, 900); M.beatCol("h", 120); }, t: ()=>{ HTO.flash(P.t, 900); M.beatCol("t", 90); }, o: ()=>{ HTO.flash(P.o, 900); M.beatCol("o", 80); } },
-                 { num: .15, h: .32, t: .45, o: .56 });
+        const doneFx = { num: ()=>{ HTO.flash(P.n, 1100); setSwMood("happy"); },
+                         h: ()=>{ HTO.flash(P.h, 900); M.beatCol("h", 120); }, t: ()=>{ HTO.flash(P.t, 900); M.beatCol("t", 90); }, o: ()=>{ HTO.flash(P.o, 900); M.beatCol("o", 80); } },
+              doneFb = { num: .15, h: .32, t: .45, o: .56 };
+        HTO.fx(C, "done", doneFx, doneFb, ()=> setSwMood("teach"));   // (user 2026-12-09: the speaker - with its lights)
+        await cu("done", doneFx, doneFb);
         GameBus.emit("hto_demo_done", { slide_id: slide.id, n });
         setSwMood("teach"); setNavActive(true);
       });
@@ -7191,12 +7225,34 @@ PVModules.HTO_MAT = {
       G.centre(A, 0, M.H + gD + dz);
       const wrongOf = v => HTO.KINDS.filter((k, j)=> String(v || "")[j] !== String(D3[k]));
       /* (user build 4: «ध्यान से देखिए कितने … हैं» - "highlight the blocks as well so that kid got attention and count it") every level */
-      const say = async (ks, lvl)=>{ for(const k of ks){ HTO.amber(D.box[k]); M.lightCol(k); M.beatCol(k, 90);
-          await C.say((lvl >= 2 ? "w2_" : "w1_") + k); M.lightCol(k, false); } };
+      /* (user 2026-12-09: "in case of wrong attempt the relevant blocks should also wiggle") the column's blocks wiggle with its box */
+      const say = async (ks, lvl)=>{ for(const k of ks){ HTO.amber(D.box[k]); M.lightCol(k); M.beatCol(k, 90); M.wiggleCol(k);
+          HTO.fx(C, (lvl >= 2 ? "w2_" : "w1_") + k, ()=> say([k], lvl));   // (the speaker: this line with its wiggle again)
+          await C.say((lvl >= 2 ? "w2_" : "w1_") + k).finally(()=> M.lightCol(k, false)); } };
+      /* (user 2026-12-09: «पहले सैकड़ा, फिर दहाई, फिर इकाई» - "its blocks should pulse with sync of VO") each column's blocks and its
+         head pulse as the line names it */
+      const pulse = k =>{ HTO.KINDS.forEach(x => M.lightCol(x, x === k)); M.beatCol(k, 90); };
+      const unlit = ()=> HTO.KINDS.forEach(x => M.lightCol(x, false));
+      const PFB = { h: .66, t: .79, o: .9 };
+      HTO.fx(C, "prompt", { h: ()=> pulse("h"), t: ()=> pulse("t"), o: ()=> pulse("o") }, PFB, unlit);
+      /* (user 2026-12-09: "after correct attempt the numbers below the table will combine and make one number 153") the three digits
+         fly out of their boxes into the number card (as T2), then it lights. toG: a point on screen in the (grown) group's own px */
+      const toG = el =>{ const c = K.centre(el, sc), k = parseFloat(G.style.scale) || 1, o = (G.style.transformOrigin || "0px 0px").split(" ").map(parseFloat);
+        return { x: o[0] + (c.x - G._x - o[0]) / k, y: o[1] + (c.y - G._y - o[1]) / k }; };
+      let joined = null;
+      const join = ()=> joined || (joined = (async ()=>{
+        const fl = HTO.KINDS.map(k =>{ const a = toG(D.box[k]), b = toG(card.digit(k));
+          const f = K.add(G, "div", "pvh-flyd pvh-n pvh-n" + k, "font-size:" + K.px(cardH * .7)); f.textContent = String(D3[k]); K.setXY(f, a.x, a.y);
+          return K.glide(f, b, 620, true).then(()=> f.remove()); });
+        PVSFX.move(); await Promise.all(fl); K.show(card); HTO.flash(card, 1400); PVSFX.appear(); })());
+      HTO.fx(C, "correct", { card: ()=> HTO.flash(card, 1400) }, { card: .45 });
       /* (user build 4: "first time we introduce the keypad … teach the kid what to do with hand nudge") the keypad opens for
          the first box and a hand shows the way as the line says it: the hundreds blocks (count them) -> the keypad -> the box.
          It presses nothing - the number is the child's */
       const teach = async P =>{ P.openFirst(); stopNudge(); await C.wait(450); C.guard();
+        HTO.fx(C, "teach", ()=> teachLine(P));   // (user 2026-12-09: the speaker - the hand shows the way again)
+        await teachLine(P); };
+      const teachLine = async P =>{
         const H = K.hand(sc), at = e => K.centre(e, sc), blk = M.list.h[0] || M.col("h");
         const key = i => P.pad.querySelectorAll(".pv-key")[i], below = (e, dy)=>{ const c = at(e); return { x: c.x, y: c.y + dy }; };
         try{
@@ -7212,12 +7268,14 @@ PVModules.HTO_MAT = {
         await K.numpad(C, { answer: n, target: D, split: true, ltr: true, keepRight: true, noShake: true, reask: "prompt",
           padAt: { x: padX, y: A.cy - PADH / 2 },
           onReady: P =>{ P.place(padX, A.cy - (P.pad.offsetHeight || PADH) / 2);
-            cu("prompt", { show: ()=>{ K.showTable({ el: M.el }); M.fill(n, 120); }, boxes: ()=> K.show(D) }, { show: .04, boxes: .5 })
+            cu("prompt", { show: ()=>{ K.showTable({ el: M.el }); M.fill(n, 120); }, boxes: ()=> K.show(D), h: ()=> pulse("h"), t: ()=> pulse("t"), o: ()=> pulse("o") },
+               Object.assign({ show: .04, boxes: .5 }, PFB))
+              .finally(unlit)
               .then(()=>{ K.showTable({ el: M.el }); K.show(D); return d.teach && C.has("teach") ? teach(P) : null; })
               .then(()=>{ if(C.alive()) P.ready(); }, ()=>{}); },
           onRight: async ()=>{ D.classList.add("ok"); },
           /* the keypad gone: the table, its digits and the number card centred in the whole area, grown into the room */
-          sayCorrect: ()=> HTO.grow(G, A, yCard + cardH, M.W, 560, cx, 1.25).then(()=> cu("correct", { card: ()=>{ K.show(card); HTO.flash(card, 1400); } }, { card: .45 })),
+          sayCorrect: ()=> HTO.grow(G, A, yCard + cardH, M.W, 560, cx, 1.25).then(()=> cu("correct", { card: join }, { card: .45 })).then(()=> join()),
           ladder: async (w, P)=>{
             const ks = wrongOf(P.last);
             if(w >= 3) P.guideKeys();
@@ -7268,6 +7326,7 @@ PVModules.HTO_MAT = {
         (last === "wr1" ? wr1() : C.say(last)).then(()=>{ busy = false; sync(); arm(); }, ()=>{}); }, IDLE_MS); };
     const wr1 = ()=> HTO.cu(C, "wr1", Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.KINDS.forEach(x => M.lightCol(x, x === k)); if(!right(k)) M.wiggleCol(k); }])),
                             { h: .25, t: .5, o: .75 }).then(()=> HTO.KINDS.forEach(x => M.lightCol(x, false)));
+    HTO.fx(C, "wr1", ()=> wr1().finally(()=> sync()));   // (user 2026-12-09: the speaker - the columns lit and wiggling again)
     /* a line: nothing takes a tap until it ends (user 2026-12-08) */
     const speak = async role =>{ busy = true; sync(); last = role; await C.say(role); busy = false; sync(); arm(); };
     const changed = (k, dir)=>{
@@ -7364,7 +7423,7 @@ PVModules.HTO_CONTRAST = {
       const gap = 28, w = (A.w - 2 * gap) / 3, ch = 70, g2 = 14;
       const F3 = HTO.fit({ cap, hRow: 2 }, w, A.h - ch - g2, 1.6);
       const G = HTO.group(sc);
-      let bottom = 0;
+      let bottom = 0; const three = [];
       nums.forEach((n, j)=>{
         const cx = A.x0 + w / 2 + j * (w + gap), D3 = HTO.split3(n);
         const card = HTO.num3(G, n, cx, 0, ch, "pvh-side");
@@ -7372,7 +7431,14 @@ PVModules.HTO_CONTRAST = {
         const M = HTO.mat(G, { cx, y: ch + g2, s: F3.s, hRow: 2, cap });
         M.put(n);
         HTO.KINDS.forEach(k =>{ if(D3[k] === 0 && !(k === "h" && n < 100)) M.zero(k); });
+        three.push({ card, M, z: zeroOf(n) });
         bottom = Math.max(bottom, M.y + M.H); });
+      /* (user 2026-12-09: "for page4, we need to think of some other VO when we click on speaker button") the speaker on this screen
+         says a line of its own about the three tables (vo_t4_recap: «चार सौ दो में कोई दहाई नहीं, चार सौ बीस में कोई इकाई नहीं, और
+         बयालीस में कोई सैकड़ा नहीं है।»), each number and its empty place lit as it is said */
+      const hit = j =>{ const { card, M, z } = three[j]; HTO.flash(card, 1300); M.beatHead(z); M.bumpZero(z); M.lightCol(z); setTimeout(()=> M.lightCol(z, false), 1500); };
+      if(C.has("recap")){ C.replayAs = "recap"; HTO.fx(C, "recap", { n0: ()=> hit(0), n1: ()=> hit(1), n2: ()=> hit(2) }, { n0: .03, n1: .33, n2: .66 },
+                                                     ()=> three.forEach(t => t.M.lightCol(t.z, false))); }
       G.centre(A, 0, bottom); K.setXY(G, OFF * .45, G._y);
       PVSFX.move(); G.animate([{ opacity: 0 }, { opacity: 0, offset: .15 }, { opacity: 1, offset: .75 }, { opacity: 1 }], { duration: 1100, easing: "ease-in-out" }); await K.glide(G, { x: 0, y: G._y }, 1100, false); C.guard();
       GameBus.emit("hto_demo_done", { slide_id: slide.id });
@@ -7418,11 +7484,13 @@ PVModules.HTO_PICK = {
         await K.mcq(C, { options: d.options, answer: d.answer, y: optY, reask: "prompt",
           onReady: Q =>{ adopt(Q, optY);
             const open = ()=>{ if(Q._open) return; Q._open = true; G.centre(A, 0, optY + OPT, 480).then(()=> Q.open()); };
+            HTO.fx(C, "prompt", ()=> lights("prompt"));   // (user 2026-12-09: the speaker - each column pulsing as the line names it)
             cu("prompt", { h: ()=> M.fillKind("h", D3.h, 140), t: ()=> M.fillKind("t", D3.t, 110), o: ()=> M.fillKind("o", D3.o, 110), opts: open },
                { h: .08, t: .25, o: .4, opts: .72 }).then(()=>{ open(); setTimeout(()=>{ if(C.alive()) Q.ready(); }, 500); }, ()=>{}); },
           sayCorrect: sayRight,
           ladder: async (w, Q)=>{
             if(w === 1){ await C.say("try_again"); Q.reask = "try_again"; return; }
+            HTO.fx(C, "wr2", ()=> lights("wr2"));   // (user 2026-12-09: the speaker - with its lights)
             if(w === 2){ const h = ()=> lights("wr2"); await h(); Q.reask = h; return; }
             Q.lock(); await C.say("wr3"); Q.reask = "wr3"; } });
       });
@@ -7448,6 +7516,8 @@ PVModules.HTO_PICK = {
           onReady: Q =>{ Q.box.classList.add("pvh-wide"); adopt(Q, optY);
             const open = ()=>{ if(Q._open) return; Q._open = true; G.centre(A, 0, optY + OPT, 480).then(()=> Q.open()); };
             /* (user 2026-12-08) «चार सैकड़े, 6 दहाइयाँ और दो इकाइयाँ» - 400, 60, 2 lit as each is said */
+            HTO.fx(C, "prompt", { h: ()=> HTO.flash(P.h, 1000), t: ()=> HTO.flash(P.t, 1000), o: ()=> HTO.flash(P.o, 1000) }, { h: .05, t: .2, o: .35 });   // (the speaker - user 2026-12-09)
+            HTO.fx(C, "try_again", ()=> parts("try_again")); HTO.fx(C, "wr2", ()=> firsts("wr2"));
             cu("prompt", { h: ()=> HTO.flash(P.h, 1000), t: ()=> HTO.flash(P.t, 1000), o: ()=> HTO.flash(P.o, 1000), opts: open }, { h: .05, t: .2, o: .35, opts: .7 })
               .then(()=>{ open(); setTimeout(()=>{ if(C.alive()) Q.ready(); }, 500); }, ()=>{}); },
           onRight: async o =>{ const a = toLocal(o), b = toLocal(blank);
@@ -7476,6 +7546,8 @@ PVModules.HTO_PICK = {
       await K.mcq(C, { options: d.options, answer: d.answer, y: optY, reask: "prompt",
         onReady: Q =>{ Q.box.classList.add("pvh-vert"); adopt(Q, optY);
           const open = ()=>{ if(Q._open) return; Q._open = true; G.centre(A, 0, optY + optH, 480).then(()=> Q.open()); };
+          HTO.fx(C, "prompt", { num: ()=> HTO.flash(big, 1200) }, { num: .2 });   // (the speaker - user 2026-12-09)
+          HTO.fx(C, "try_again", ()=> digits("try_again")); HTO.fx(C, "wr2", ()=> digits("wr2"));
           cu("prompt", { num: ()=>{ HTO.flash(big, 1200); try{ sfxPop(); }catch(e){} }, opts: open }, { num: .2, opts: .55 }).then(()=>{ open(); setTimeout(()=>{ if(C.alive()) Q.ready(); }, 500); }, ()=>{}); },
         /* the right sentence stays: it moves up under the number, and the two stand centred (the other cards go) */
         onRight: async o =>{ const r = o.getBoundingClientRect(), k = (r.width / (o.offsetWidth || r.width)) || 1, w = r.width / k, h = r.height / k, a = toLocal(o);
@@ -7931,8 +8003,12 @@ PVModules.HTO_SWEETS = {
       pack.classList.toggle("off", !can); pack.disabled = !can; pack.classList.toggle("pulse", !!can && KS.every(right)); };
     const target = ()=>{ if(guided) return cnt(guided) < D3[guided] ? B[guided].plus : B[guided].minus;
       if(KS.every(right)) return pack; const k = KS.find(x => cnt(x) !== D3[x]); return !k ? pack : cnt(k) < D3[k] ? B[k].plus : B[k].minus; };
-    const hint = ()=> HTO.cu(C, "hint" + (ri + 1), Object.fromEntries(KS.map(k => [k, ()=> KS.forEach(x =>{ BOX.comp[x].classList.toggle("sf-lit", x === k); HTO.lit(TK.piece(x), x === k); })])),
-                             { h: .3, t: .5, o: .72 }).then(()=> KS.forEach(x =>{ BOX.comp[x].classList.remove("sf-lit"); HTO.lit(TK.piece(x), false); }));
+    /* a compartment wiggles (a wrong pack; the hint naming it) */
+    const wig = k => BOX && BOX.comp[k] && gsap.fromTo(BOX.comp[k], { rotation: 0 }, { keyframes: [{ rotation: -2.2 }, { rotation: 2.2 }, { rotation: -1.4 }, { rotation: 1.4 }, { rotation: 0 }], duration: .55, ease: "none" });
+    /* (user 2026-12-09: "we don't need to make square outline on the ones, tens and hundred row, just wiggle is enough") the place
+       named wiggles - no yellow square round it (.sf-lit is no longer put on); the ticket's digit still lights with it */
+    const hint = ()=> HTO.cu(C, "hint" + (ri + 1), Object.fromEntries(KS.map(k => [k, ()=>{ wig(k); KS.forEach(x => HTO.lit(TK.piece(x), x === k)); }])),
+                             { h: .3, t: .5, o: .72 }).then(()=> KS.forEach(x =>{ HTO.lit(TK.piece(x), false); }));
     /* the idle / help hand: the engine's, but its fingertip on the button's middle (the buttons sit at the stage's foot,
        so the engine's "under the button" spot is clamped up and lands beside it - build 10, user point 5) */
     const nudge = b =>{ if(!b) return; placeNudge(b); const nh = $("nudgeHand"), host = document.querySelector(".slide-stage"); if(!nh || !host) return;
@@ -7984,9 +8060,9 @@ PVModules.HTO_SWEETS = {
       if(ok){ live = false; busy = true; sync(); done && done(); return; }
       busy = true; wr++; wrongAll++; sync();
       GameBus.emit("answer_wrong", { slide_id: slide.id, phase: slide.phase, attempts: wr, round: ri + 1 });
-      sfx("tt_wrong_tap"); K.shake(pack, 8);
+      sfxWrongSoft(); K.shake(pack, 8);   // (user 2026-12-09: "the incorrect sfx should be same as the file" - the lesson's sfx_wrong, not tt_wrong_tap)
       try{
-        KS.forEach(k =>{ if(!right(k)) gsap.fromTo(BOX.comp[k], { rotation: 0 }, { keyframes: [{ rotation: -2.2 }, { rotation: 2.2 }, { rotation: -1.4 }, { rotation: 1.4 }, { rotation: 0 }], duration: .55, ease: "none" }); });
+        KS.forEach(k =>{ if(!right(k)) wig(k); });
         await C.wait(450);
         if(wr === 1){ last = "w1"; await C.say("w1"); }
         else if(wr === 2){ last = "hint"; await hint(); }
@@ -8002,7 +8078,12 @@ PVModules.HTO_SWEETS = {
       gsap.fromTo(BUB, { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: dur(.45), ease: "back.out(1.7)" }); sfx("tt_bubble_pop", .5); };
     const bubbleOut = ()=> gsap.to(BUB, { scale: .7, opacity: 0, duration: dur(.3), onComplete: ()=> BUB.classList.add("sf-hide") });
     const camTo = (x, s)=> tlDone(gsap.timeline().to(CAM, { x, duration: dur(s || 1.2), ease: "power2.inOut" }));   // (the wall stays: it is far)
-    const veil = (on, s)=>{ (on ? SND.whoom : SND.bright)(); return gsap.to(VEIL, { opacity: on ? VEIL_ON : 0, duration: dur(s || 1), ease: "power2.inOut" }); };
+    /* (user 2026-12-09: "when the table opens the outside of the 16:9 ratio is not dark as rest of screen") the bands outside the stage
+       (#stageBleed - the factory's wall mirrored) darken with the veil, the same colour and the same amount (--sf-veil, style.css) */
+    const BLEED = $("stageBleed");
+    const veil = (on, s)=>{ (on ? SND.whoom : SND.bright)(); if(BLEED) gsap.to(BLEED, { "--sf-veil": on ? VEIL_ON : 0, duration: dur(s || 1), ease: "power2.inOut" });
+      return gsap.to(VEIL, { opacity: on ? VEIL_ON : 0, duration: dur(s || 1), ease: "power2.inOut" }); };
+    if(BLEED){ gsap.killTweensOf(BLEED); gsap.set(BLEED, { "--sf-veil": 0 }); }
 
     /* Treat Town's candy-swirl wipe: it spins in from the middle, covers everything, the scene changes, it spins away */
     async function wipe(mid){
@@ -8014,7 +8095,7 @@ PVModules.HTO_SWEETS = {
       await tlDone(gsap.timeline().to(SWL, { scale: 0, duration: dur(.9), ease: "power2.in" })); spin.kill(); WIPE.classList.remove("on"); }
 
     /* the first table, at once (under the wipe, or a dev jump) */
-    const firstTable = ()=>{ gsap.set(CAM, { x: CAM_PASS }); gsap.set(VEIL, { opacity: VEIL_ON });
+    const firstTable = ()=>{ gsap.set(CAM, { x: CAM_PASS }); gsap.set(VEIL, { opacity: VEIL_ON }); if(BLEED) gsap.set(BLEED, { "--sf-veil": VEIL_ON });
       D3 = HTO.split3(rounds[0].n); BOX = makeBox(rounds[0].n); onTop(true); gsap.set(BOX, TABLE); };
     /* a new, empty box rides in on the belt, then comes up to be the table; the factory goes dark */
     async function nextBox(Rd){

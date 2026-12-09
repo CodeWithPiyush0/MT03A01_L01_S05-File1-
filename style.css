@@ -2792,6 +2792,11 @@ html.dev-frame169 #devNav{z-index:2147483600;}   /* the dev menu stays above the
 .pvh-th-o{background:#FFF1D8;color:#B35A00;}
 /* (build 4) a lit column: its head's word glows - the head's box keeps its colour, no border */
 /* (build 5) a lit column's head stays as it is - only its blocks pulse */
+/* (user 2026-12-09: "the header of table should also highlight just like file8") File8's lit head: the WORD pops up and glows warm while its
+   column is lit (the strip keeps its colour); a beat (M.beatHead) flashes the glow once - .pv-hw / pvHwOn / pvHwGlow, as File8 */
+.pvh-th .pv-hw{display:inline-block;transition:text-shadow .25s;}
+.pvh-th.hl .pv-hw{animation:pvHwOn .4s cubic-bezier(.3,1.5,.5,1) forwards;}
+@media (prefers-reduced-motion:reduce){ .pvh-th.hl .pv-hw{animation:none;} }
 .pvh-div{position:absolute;width:3px;background:#B7DCFB;}
 .pvh-col{position:absolute;transition:background .25s,box-shadow .25s;}
 
@@ -2994,6 +2999,10 @@ body.vo-busy #slideHost .pvh-srcbar .pv-src{pointer-events:none !important;}
 
 /* ===== the practice game: Trouble-In-Treat Town's candy orders (its 1920 x 1080 stage, scaled into ours) ===== */
 .stage[data-bg="treat"]{background:#F9A93B url("assets/game/bg_top.webp") center/cover no-repeat;}
+/* (user 2026-12-09) the sweet factory: the bands outside the 16:9 stage carry on its own wall, not the old Treat Town picture, and
+   go dark with the factory's veil when the table opens (--sf-veil, set by the game: the veil's colour, .sf-veil) */
+.stage[data-bg="factory"]{background:#F8D08F url("assets/game/bg_front.webp") center/cover no-repeat;}
+.stage-bleed i::after{content:"";position:absolute;inset:0;background:#170C26;opacity:var(--sf-veil,0);pointer-events:none;}
 .tt-world{position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(.69427);transform-origin:0 0;overflow:hidden;z-index:2;
   font-family:var(--font-hi);pointer-events:none;}
 .tt-view{position:absolute;inset:0;transition:opacity .45s ease;}
@@ -3188,7 +3197,9 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-bubble{left:300px;top:90px;width:460px;height:282px;transform-origin:16% 96%;}   /* build 11: right of Swiftie, its tail at his head, clear of the progress */   /* build 10: its tail at Swiftie's head */
 .sf-bubble.sf-b-end{left:300px;top:80px;width:480px;height:294px;}
 .sf-bubble img{position:absolute;inset:0;width:100%;height:100%;}
-.sf-bubble p{position:absolute;left:12%;right:11%;top:8%;bottom:19%;margin:0;display:grid;place-items:center;text-align:center;
+/* (user 2026-12-09: "the text in the speech bubble is still not in center … move the text little down") its box 3.5% lower - the lines'
+   middle on the middle of the bubble's cream inside */
+.sf-bubble p{position:absolute;left:12%;right:11%;top:11.5%;bottom:15.5%;margin:0;display:grid;place-items:center;text-align:center;
   font-weight:800;font-size:31px;line-height:1.38;color:#7A3A0A;}
 .sf-bubble p span{display:block;width:100%;overflow-wrap:break-word;}
 .sf-bar{left:666px;top:610px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;}

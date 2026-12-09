@@ -97,7 +97,9 @@ slides.append({
               "n1": vo("vo_t4_n1", "यहाँ चार सैकड़े, दो दहाइयाँ, और शून्य इकाइयाँ, यानी कुछ नहीं, हैं।"),
               "z1": vo("vo_t4_z1", "चार सौ बीस में, इकाई में शून्य बताता है कि कोई इकाई नहीं है।"),
               "n2": vo("vo_t4_n2", "यहाँ शून्य सैकड़े, चार दहाइयाँ, और दो इकाइयाँ हैं।"),
-              "z2": vo("vo_t4_z2", "बयालीस में, सैकड़े में शून्य बताता है कि कोई सैकड़ा नहीं है।")},
+              "z2": vo("vo_t4_z2", "बयालीस में, सैकड़े में शून्य बताता है कि कोई सैकड़ा नहीं है।"),
+              # (user 2026-12-09: the speaker on the last screen - all three side by side - says what is on it, not z2's line)
+              "recap": vo("vo_t4_recap", "चार सौ दो में कोई दहाई नहीं, चार सौ बीस में कोई इकाई नहीं, और बयालीस में कोई सैकड़ा नहीं है।")},
     "data": {"nums": [402, 420, 42], "next_after_ms": 5000}})
 
 # deck slide 7 - Guided 1: read 153 (heading changed; the keypad below the box, digits only, left to right)
@@ -223,9 +225,10 @@ for i, r in enumerate(ROUNDS, 1):
     GAME_HINT_WORDS[f"hint{i}"] = (hw, tw, ow)
 slides.append({"id": "GAME", "phase": "practice", "eis": "symbolic", "type": "HTO_SWEETS", "prompt_hi": "ऑर्डर जितनी मिठाइयाँ डिब्बे में रखिए।",
                "audio": game_au,
-               # no_head: the game has its own Swiftie and speaker, no header band; bg "treat": the orange bleed bands;
+               # no_head: the game has its own Swiftie and speaker, no header band; bg "factory": the bleed bands carry on the factory's own
+               # wall (bg_front - user 2026-12-09: not the old Treat Town picture), and darken with its veil;
                # lines: Swiftie's bubbles
-               "data": {"rounds": [{"n": r["n"], "show": r["show"]} for r in ROUNDS], "no_head": True, "bg": "treat",
+               "data": {"rounds": [{"n": r["n"], "show": r["show"]} for r in ROUNDS], "no_head": True, "bg": "factory",
                         "lines": {k: VO[game_au[k]] for k in ("intro", "end")}}})
 
 slides.append({"id": "CEL", "phase": "practice", "eis": "enactive", "type": "CELEBRATION", "prompt_hi": "", "audio": {"prompt": CEL_VO}, "data": {}})
@@ -317,6 +320,8 @@ CUES = {
            "expand": {"h": F(A("T2", "expand"), "तीन सौ", after="यानी"), "t": F(A("T2", "expand"), "पचास"),
                       "o": F(A("T2", "expand"), "दो", after="पचास")}},
     "T3": {"num": {"card": F(A("T3", "num"), "दो सौ")},
+           # (user 2026-12-09) the table's heads pulse as the line names them
+           "table": {"h": F(A("T3", "table"), "सैकड़ा"), "t": F(A("T3", "table"), "दहाई"), "o": F(A("T3", "table"), "इकाई")},
            "sent": {"h": F(A("T3", "sent"), "दो सौ"), "t": F(A("T3", "sent"), "तीस"), "o": F(A("T3", "sent"), "एक")},
            "h": {"tap": F(A("T3", "h"), "दो सैकड़े")},
            "t": {"hand": F(A("T3", "t"), "इस बटन")}, "o": {"hand": F(A("T3", "o"), "इस बटन")},
@@ -327,12 +332,16 @@ CUES = {
            enumerate([["चार सैकड़े", "शून्य दहाइयाँ", "2 इकाइयाँ"], ["चार सैकड़े", "दो दहाइयाँ", "शून्य इकाइयाँ"],
                       ["शून्य सैकड़े", "चार दहाइयाँ", "दो इकाइयाँ"]])},
     "G1": {"correct": {"card": F(A("G1", "correct"), "एक सौ")}, "correct_late": {"card": F(A("G1", "correct_late"), "एक सौ")},
+           # (user 2026-12-09) «पहले सैकड़ा, फिर दहाई, फिर इकाई» - each column's blocks (and its head) pulse as it is named
+           "prompt": {"h": F(A("G1", "prompt"), "सैकड़ा", after="पहले"), "t": F(A("G1", "prompt"), "दहाई", after="फिर"),
+                      "o": F(A("G1", "prompt"), "इकाई", after="फिर दहाई")},
            "teach": {"count": F(A("G1", "teach"), "सैकड़े"), "pad": F(A("G1", "teach"), "कीपैड"), "box": F(A("G1", "teach"), "इस डिब्बे")}},
     "G2": {r: {"h": F(A("G2", r), "तीन सैकड़े"), "t": F(A("G2", r), "पाँच दहाइयाँ"), "o": F(A("G2", r), "छः इकाइयाँ")}
            for r in ("correct", "correct_late", "wr1")},
 }
 for i in range(3):
     CUES["T4"][f"z{i}"] = {"zero": F(A("T4", f"z{i}"), "शून्य")}
+CUES["T4"]["recap"] = {"n0": F(A("T4", "recap"), "चार सौ दो"), "n1": F(A("T4", "recap"), "चार सौ बीस"), "n2": F(A("T4", "recap"), "बयालीस")}
 CUES["G2"]["correct"]["n"] = F(A("G2", "correct"), "तीन सौ"); CUES["G2"]["correct_late"]["n"] = F(A("G2", "correct_late"), "तीन सौ")
 # the pick pages: the blocks / the equation / the number in sync with each line
 for sid, words in {"G3": (["दिए", "ब्लॉक्स", "गिनिए"], ["तीन सैकड़े", "शून्य दहाइयाँ", "पाँच इकाइयाँ"], ["तीन सौ पाँच", "तीन सैकड़े", "दहाई एक", "पाँच इकाइयाँ"]),

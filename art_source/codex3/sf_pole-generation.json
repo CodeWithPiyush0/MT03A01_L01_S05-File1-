@@ -1,0 +1,9 @@
+{
+  "generator": "built-in image_gen",
+  "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-1fe0f903-072a-49dd-bc76-d8266daa7063.png",
+  "prompt": "Use case: stylized-concept\nAsset type: transparent game sprite, sf_pole.png.\nReference image: supplied factory wall establishes soft glossy 3D cartoon rendering and warm top-left lighting. Generate ONLY one upright candy-cane pole, front view, separate transparent cutout, no wall or floor painted in.\nComposition: very narrow tall canvas target 200 x 1220 pixels, center x100. Nothing cropped. Shaft perfectly straight vertical, cylindrical, continuous fully opaque uniform width116px, x42..158, y120..1150. Candy pink #F27BA8 / #E0506A and ivory-white #FFF7FA spiral stripes about45px wide slanting down-left. Solid opaque core without holes, no taper or waviness. Soft shine down left, gentle shading down right.\nTop: round glossy pink candy ball150px diameter at x25..175, top y10, sitting on shaft.\nFoot: short round gold #FFD04A / #F2A81B base180px wide60px tall, bottom y1190. Soft semitransparent brown oval contact shadow beneath base fading to transparent, fit inside canvas with safe margins (nominal220x40 shadow should fade before canvas edges).\nStyle: clean rounded shapes, polished soft glossy children's candy factory game, consistent with reference wall. No text, no characters, no extra props, no border. Genuinely transparent background. Preserve the full tall pole silhouette.",
+  "raw": "sf_pole-generated.png",
+  "final": "sf_pole.png",
+  "runtime": "../../assets/game/sf_pole.webp",
+  "normalization": "Generated ball, continuous shaft, foot and shadow cropped and resized to the 200x1220 registration canvas by tools/package_pole.cjs."
+}

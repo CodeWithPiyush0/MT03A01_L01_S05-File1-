@@ -61,6 +61,14 @@ body.is-start{background:#7FC8F4;}
 .stage-bleed .b-br{transform:scale(var(--scale,1)) translate(2665px,1499px) scale(-1);}
 /* the stage's background colour, 1px inside its edges, under it (app.js Screen.bleed - review 2026-10-07 "line cuts") */
 .stage-wrap.bg-under::before{content:"";position:absolute;inset:1px;background:var(--stage-bg,transparent);pointer-events:none;}
+/* (user 2026-12-09) the game's veil darkens the stage's 1px edge colour too - no light line round the dark factory (--sf-veil on <html>) */
+.stage-wrap.bg-under::before{background-image:linear-gradient(rgba(23,12,38,var(--sf-veil,0)),rgba(23,12,38,var(--sf-veil,0)));}
+/* (user 2026-12-09: "a border type of thing remain") while the factory is dark the page behind the stage is dark as well: at a
+   fractional scale the stage's last column and the band beside it each cover part of one device pixel, and the white page
+   showed through between them as a thin light line */
+html.sf-veiled,html.sf-veiled body{background-color:#291C30;}
+html.sf-veiled .stage-wrap > .stage{background-image:none !important;}   /* (its own light wall showed in its last, part-covered pixel column) */
+html.sf-veiled .sf-bg{left:1px;top:1px;width:1331px;height:748px;}   /* (and the wall picture stops 1px short of each edge: its edge pixels leaked light) */
 .stage-wrap.bg-under > .stage{background-color:transparent !important;}
 /* (review 2026-10-05: "I can see a line here") each band reaches 1 stage px in under the stage: butted edge to edge at a
    fractional --scale, the stage's and the band's anti-aliased edges shared one screen column and the page showed
@@ -3002,7 +3010,7 @@ body.vo-busy #slideHost .pvh-srcbar .pv-src{pointer-events:none !important;}
 /* (user 2026-12-09) the sweet factory: the bands outside the 16:9 stage carry on its own wall, not the old Treat Town picture, and
    go dark with the factory's veil when the table opens (--sf-veil, set by the game: the veil's colour, .sf-veil) */
 .stage[data-bg="factory"]{background:#F8D08F url("assets/game/bg_front.webp") center/cover no-repeat;}
-.stage-bleed i::after{content:"";position:absolute;inset:0;background:#170C26;opacity:var(--sf-veil,0);pointer-events:none;}
+/* (the factory's own veil now reaches past the stage too - .stage[data-bg="factory"] below - so the bands need no veil of their own) */
 .tt-world{position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(.69427);transform-origin:0 0;overflow:hidden;z-index:2;
   font-family:var(--font-hi);pointer-events:none;}
 .tt-view{position:absolute;inset:0;transition:opacity .45s ease;}
@@ -3125,18 +3133,14 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-fw{z-index:2;filter:drop-shadow(0 16px 16px rgba(0,0,0,.32));pointer-events:none;}
 .sf-lid{z-index:3;opacity:0;pointer-events:none;}
 .sf-comp{position:absolute;top:110px;height:196px;border-radius:14px;z-index:1;}
-.sf-c-h{left:52px;width:268px;} .sf-c-t{left:350px;width:420px;} .sf-c-o{left:800px;width:190px;}
+.sf-c-h{left:52px;width:500px;} .sf-c-t{left:590px;width:270px;} .sf-c-o{left:880px;width:110px;}
 .sf-tag{position:absolute;left:50%;top:-50px;transform:translateX(-50%);z-index:5;padding:0 30px;height:44px;line-height:46px;color:#fff;font-weight:800;font-size:26px;white-space:nowrap;
   clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);}
 .sf-c-h .sf-tag{background:#1E56B8;} .sf-c-t .sf-tag{background:#2E7D0F;} .sf-c-o .sf-tag{background:#C46A00;}
 .sf-slots{position:absolute;inset:0;}
-.sf-box .sf-u{position:absolute;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px rgba(90,50,10,.24));}
-.sf-box .sf-u::before{content:"";position:absolute;left:8%;right:8%;bottom:-3px;height:9px;z-index:-1;
-  border-radius:50%;background:radial-gradient(ellipse,rgba(88,54,17,.30),transparent 72%);}
-.sf-box .sf-u-t,.sf-fly.sf-u-t{background-image:url("assets/game/sweet_tray_10.webp");}
-.sf-box .sf-u-t::after,.sf-fly.sf-u-t::after{content:"10";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:23px;height:19px;border:1px solid #c9aa42;border-radius:4px;background:#438b13;color:#fff;
-  font:800 12px/19px var(--font-hi);text-align:center;box-sizing:border-box;}
+.sf-box .sf-u{position:absolute;transform-origin:50% 100%;filter:drop-shadow(0 2px 1px rgba(90,50,10,.22));}
+.sf-box .sf-u::before{content:"";position:absolute;left:7%;right:7%;bottom:-2px;height:5px;z-index:-1;
+  border-radius:50%;background:radial-gradient(ellipse,rgba(88,54,17,.27),transparent 72%);}
 .sf-tag{transition:opacity .3s;} .sf-closed .sf-tag{opacity:0;}
 .sf-shut .sf-comp{visibility:hidden;}
 .sf-comp.sf-lit{box-shadow:0 0 0 6px #FFD84A,0 0 24px 8px rgba(255,216,74,.85);}
@@ -3148,9 +3152,9 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 
 /* ---- the sweets ---- */
 .sf-u{position:relative;flex:none;background:0 0/100% 100% no-repeat;}
-.sf-u-h{width:84px;height:84px;background-image:url("assets/game/sweet2_100.webp");}
-.sf-u-t{width:50px;height:200px;background-image:url("assets/game/sweet2_10.webp");}
-.sf-u-o{width:48px;height:48px;background-image:url("assets/game/sweet_1.webp");}
+.sf-u-h{width:68px;height:75px;background-image:url("assets/game/mithai_hundred_deep.webp");}
+.sf-u-t{width:60px;height:23px;background-image:url("assets/game/mithai_ten.webp");}
+.sf-u-o{width:26px;height:23px;background-image:url("assets/game/mithai_one_cup.webp");}
 .sf-u.sf-tap{cursor:pointer;}
 .sf-fly{position:absolute;z-index:40;pointer-events:none;}
 /* the end: the four packed orders on the belt */
@@ -3209,7 +3213,7 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-src.off{opacity:.55;filter:grayscale(.5);}
 .sf-src-face{border:0;background:none;padding:0;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;width:112px;}
 .sf-src-ic{height:70px;display:flex;align-items:center;justify-content:center;}
-.sf-src-h .sf-u{scale:.8;} .sf-src-t .sf-u{scale:.52;rotate:90deg;} .sf-src-o .sf-u{scale:1.05;}
+.sf-src-h .sf-u{scale:.88;} .sf-src-t .sf-u,.sf-src-o .sf-u{scale:1;}
 .sf-src-ic .sf-u{transform-origin:50% 50%;}
 .sf-src-lbl{font-weight:800;font-size:22px;line-height:1;}
 .sf-src-h .sf-src-lbl{color:#1E56B8;} .sf-src-t .sf-src-lbl{color:#2E7D0F;} .sf-src-o .sf-src-lbl{color:#C46A00;}
@@ -3221,9 +3225,16 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-src.off .sf-src-face{pointer-events:none;}
 .sf-pack.pvh-check{position:relative;margin-left:16px;}
 /* Treat Town's candy-swirl scene change */
-.sf-wipe{left:0;top:0;width:1333px;height:750px;z-index:60;display:none;overflow:hidden;pointer-events:none;}
+.sf-wipe{left:0;top:0;width:1333px;height:750px;z-index:60;display:none;overflow:visible;pointer-events:none;}
 .sf-wipe.on{display:block;pointer-events:auto;}
-.sf-swirl{position:absolute;left:-184px;top:-475px;width:1700px;height:1700px;}
+.sf-swirl{position:absolute;left:-534px;top:-825px;width:2400px;height:2400px;}   /* (user 2026-12-09: big enough to cover a screen wider than 16:9 too) */
+/* (user 2026-12-09: "my laptop screen size is bigger and the machine feel cut outside of the 16:9 ratio") the factory is not cut at
+   the stage's edge: on a screen wider (or taller) than 16:9 the machine, the belt and the veil carry on into the bands (as the
+   meadow game, .stage[data-bg="meadow"]); the wall there is the bands' mirrored wall */
+.stage[data-bg="factory"],.stage[data-bg="factory"] .slide-stage,.stage[data-bg="factory"] .sf{overflow:visible;}
+/* the candy pole Swiftie peeks from (user 2026-12-09): pink and white stripes, a round pink knob, a gold foot on the floor */
+.sf-pole{left:-42px;top:118px;width:100px;height:610px;pointer-events:none;z-index:1;
+  background:url("assets/game/sf_pole.webp") center/100% 100% no-repeat;}
 .sf-swirl img{width:100%;height:100%;display:block;}
 @media (prefers-reduced-motion:reduce){ .sf-comp.sf-lit .sf-u,.sf-working .sf-lamp,.sf-working .sf-m-glow,.sf-pl.pulse,.sf-mi.pulse,.sf-pg-s.cur{animation:none;} }
 
@@ -3231,7 +3242,7 @@ html:has(.sf),body:has(.sf){overflow:clip;}
    the usable room on any screen. An outer shadow is painted only outside its box, so the stage itself is untouched and taps
    pass through. OFF by default: only the dev menu's frame button (?dev=1 / ?nav=1) turns it on (html.dev-frame169). ===== */
 html.dev-frame169 .stage-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2147483000;
-  box-shadow:0 0 0 200vmax rgba(10,12,22,.9);outline:2px dashed rgba(255,214,90,.9);outline-offset:0;}
+  box-shadow:0 0 0 200vmax rgba(10,12,22,.9);}   /* (user 2026-12-09: "a border type of thing remain" - no outline round the stage, the dark alone) */
 
 /* (user build 5: "when we highlighting the blocks, do not add glow instead it should pulse (hover effect)") a lit column's
    blocks, and T1's block being said, grow a little and back, again and again - no glow, nothing round them */

@@ -1,3 +1,106 @@
+# MT03A01_L01_S05 — compartment hierarchy and front-to-back perspective (2026-12-09)
+
+- Generated new box back/front layers: the left hundreds compartment is largest, centre tens medium and right ones
+  narrow. The cream floor extends farther back; removed the old front-face divider bands that used the old spacing.
+  Outer box registration, closed lid, ribbon and packing animation are retained.
+- Hundreds now use larger packs (80 × 88 at the front), tens smaller trays (70 × 27), and singles the smallest
+  sweets (26 × 23). Items start at the front/bottom and fill toward the back, getting smaller with depth.
+- Singles have exactly nine non-overlapping slots on one vertical centre line, with each successive sweet smaller
+  than the preceding one. Hundreds fill five front slots then the back row; tens use three slots per row.
+- New runtime artwork: `assets/game/box3_back.webp`, `box3_front.webp`. Source PNGs, prompts and registration:
+  `art_source/box_perspective/generation-manifest.json`; preview: `art_source/box_perspective/review/index.html`.
+
+Validation: compartment and item size ordering, nine-single cap, vertical alignment, non-overlap, decreasing
+depth sizes, fixed existing slots, add/remove and full capacity passed with zero page errors.
+
+# MT03A01_L01_S05 — distinct mithai packs and stable rows (2026-12-09)
+
+- Generated a tall, deep blue hundred-mithai box to distinguish its silhouette from the shallow green ten-peda
+  tray. Singles now sit in fluted paper cups matching those inside the ten-tray. Same artwork is used in controls,
+  flight animations and the box. Old assets are preserved; new PNGs and prompts are in `art_source/mithai_v2/`.
+- Replaced count-dependent placement with fixed centre-out rows filling from back to front. Existing sweets no
+  longer shrink or rearrange when more are added. Rows follow the liner's perspective and nearer items render in front.
+- Runtime additions: `assets/game/mithai_hundred_deep.webp`, `mithai_one_cup.webp`. Factory preload list and HTML
+  cache versions updated. Review: `art_source/mithai_v2/review/index.html`.
+
+Validation: inspected one-each, partial and nine-per-compartment views; existing item positions/sizes remain
+unchanged when adding more. Distinct source proportions, capacity and removal checks passed with zero page errors.
+
+# MT03A01_L01_S05 — factory side bands after packing (2026-12-09)
+
+- The mirrored bands now always use the factory wall when the factory slide is active. They no longer capture
+  the temporary transparent stage background used by the table veil, or skip initialization while it is darkened.
+- Background synchronization now observes root class changes, including the table-to-machine veil transition.
+- Verified at 1920 × 910 through the table, packing return and working machine, then resized to 1600 × 900.
+  All eight mirrored background panels retained the factory wall; no page errors. Screenshot:
+  `art_source/mithai_refresh/bleed-review/machine-wide.png`; checks: `tools/qa_factory_bleed.cjs`.
+
+# MT03A01_L01_S05 — mithai placement inside compartments (2026-12-09)
+
+- Registered all mithai footprints to the cream liner between local y=60 and y=190, so the front rim no longer
+  cuts off their bottoms and labels. Partly filled rows are centred instead of placing the first single on the left.
+- Back rows scale down and shift toward each compartment's vanishing point; packs have more clearance from
+  the side walls. Reduced contact shadows and replaced the stretching landing bounce with a small vertical settle.
+- Checked partial/full capacity and removal; review: `art_source/mithai_refresh/placement-review/index.html`.
+
+# MT03A01_L01_S05 — matching hundred-flat and Indian mithai (2026-12-09)
+
+- Replaced the lesson/cover hundred-flat with `assets/pv_flat_matched.webp`: blue, rounded bevels and broader
+  inset face highlights to match the unit cube and ten rod. Exactly ten rows of ten cubes; existing 552 × 499
+  registration and lesson geometry retained. The original image is preserved.
+- Replaced the factory's swirl-candy units and plastic rolls with kesar peda: one pistachio-topped milk sweet,
+  an open green/gold tray of exactly ten (two rows of five), and a closed blue mithai box labelled 100.
+- The same mithai artwork is used in source controls, flying add/remove pieces and filled compartments.
+  Adjusted sprite proportions for the low trays and boxes; removed the old ten-roll rotation and extra label overlay.
+- New runtime assets: `assets/game/mithai_one.webp`, `mithai_ten.webp`, `mithai_hundred.webp`. Original generated
+  PNGs and exact built-in ImageGen prompts are preserved in `art_source/mithai_refresh/`.
+
+Validation: add/remove, full compartment capacity, packing, voice mouth frames and pause closure passed with zero
+page errors. Cover geometry, shared block sources, exact ten-unit/ten-rod formations, reduced motion and Play
+transition also passed. Filled-box screenshots and asset review: `art_source/mithai_refresh/review/index.html`.
+
+# MT03A01_L01_S05 — Round 3 generated candy pole (2026-12-09)
+
+- Generated the transparent glossy candy pole specified in CODEX_ASSETS.md, matching the factory's warm light,
+  candy-pink spiral, round candy top, gold foot and soft floor shadow. Registered the sprite to a 200 × 1220 canvas.
+- Replaced the coded pole gradients and pseudo-elements with `assets/game/sf_pole.webp`; the 58 px shaft retains
+  its centre at stage x = 8 and covers Swiftie's existing peek clip. The pole stays above Swiftie and hides with him
+  when the intro finishes. Added it to the factory slide's preload list and regenerated asset sizes.
+- Originals, PNG deliverable and exact prompt: `art_source/codex3/sf_pole*`. Browser captures and checks:
+  `art_source/codex3/pole-review/index.html`.
+
+Validation: 1333 × 750 and 1920 × 750 peeking scenes inspected; clipping, preload, post-intro removal and zero
+page errors verified. JavaScript syntax and diff whitespace checks passed.
+
+# MT03A01_L01_S05 — game: the factory runs past 16:9 on wide screens; Swiftie peeks from a candy pole (2026-12-09)
+
+User: «my laptop screen size is bigger and the machine feel cut outside of the 16:9 ratio … in the left too it feels the
+same when swifty is peeking so there we can add a piller (pole) … swifty is peeking from the pole not in the air».
+
+- On a screen wider (or taller) than 16:9 the game's factory is no longer cut at the stage's edge: the machine, belt,
+  boxes and confetti carry on into the side bands (`overflow: visible` on the game stage). The bands outside still darken
+  when the table opens, the same as inside, and the swirl between scenes now covers the whole screen.
+- A pink-and-white candy pole (pink knob on top, gold foot) stands at the left edge, there from the intro's first frame
+  (it doesn't pop in with Swiftie). Swiftie peeks out from
+  BEHIND it and walks out from behind it (he is clipped at the pole's edge while he slides in). The pole goes away with
+  the swirl. The old pole art wasn't found anywhere in the repo or its history, so this pole is drawn in CSS (`.sf-pole`).
+- The order ticket now fades as it flies up after a round and hides once it's gone, so it doesn't sit in the band above
+  the stage on tall screens.
+- Checked (muted Chrome): whole game played through at 1700x760 (wide) and 1100x1000 (tall), all 4 rounds plus the end
+  scene, with no page errors and nothing left parked in the bands. Cache version 20261209j.
+
+# MT03A01_L01_S05 — no border round the stage in the game's table screen (2026-12-09, follow-up)
+
+User: «(in table screen of game part) when I toggle 16:9 ratio, a border type of thing remain fix it asap».
+
+- The 16:9 frame (dev menu) no longer draws its gold dashed outline round the stage; it only darkens outside.
+- While the factory is dark (the table open), a thin light line no longer shows at the stage's edge: the page behind the
+  stage is dark too, the stage's own wall picture is not painted, the wall in the game stops 1 px short of the edges, and
+  the bands keep the wall they show (`html.sf-veiled`). Before, at a fractional scale, the light wall leaked into the
+  stage's last, part-covered pixel column.
+- Checked (muted Chrome, 1500x900, frame on and off): no light or gold column on any edge. The game's wrong / hint /
+  sounds are unchanged; no page errors. Cache version 20261209f.
+
 # MT03A01_L01_S05 — dev-menu VO clash, end arrow, hundreds' top corners, replay with animation, T3 / T4 / G1, game (2026-12-09)
 
 User's list of 2026-12-09, point by point:

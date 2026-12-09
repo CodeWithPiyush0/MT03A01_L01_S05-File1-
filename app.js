@@ -112,8 +112,12 @@ const Screen = (function(){
        stage (.stage-wrap.bg-under::before, --stage-bg) and the stage's own is transparent: the edge column is picture
        + band only. The wrap is not observed, so toggling its class to read the slide's colour starts no loop.) */
     const wrap = st.parentElement; wrap.classList.remove("bg-under");
-    const cs = getComputedStyle(st), color = cs.backgroundColor;
-    const css = "background-color:" + color + ";background-image:" + cs.backgroundImage + ";background-size:" + cs.backgroundSize +
+    const cs = getComputedStyle(st), factory = st.dataset.bg === "factory";
+    /* The table veil temporarily hides the stage's wall to prevent an edge seam.
+       Mirror the factory's actual wall, never that temporary transparent state. */
+    const color = factory ? "rgb(248, 208, 143)" : cs.backgroundColor;
+    const image = factory ? 'url("assets/game/bg_front.webp")' : cs.backgroundImage;
+    const css = "background-color:" + color + ";background-image:" + image + ";background-size:" + cs.backgroundSize +
                 ";background-position:" + cs.backgroundPosition + ";background-repeat:" + cs.backgroundRepeat;
     wrap.style.setProperty("--stage-bg", color); wrap.classList.add("bg-under");
     if(b._css === css) return;
@@ -152,6 +156,7 @@ const Screen = (function(){
     const mo = new MutationObserver(queueBleed);
     mo.observe(st, { attributes: true, attributeFilter: ["class", "style", "data-bg"] });
     mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    mo.observe(root, { attributes: true, attributeFilter: ["class"] });
     const ra = document.getElementById("rotateAsk"); if(ra) ra.addEventListener("click", fullscreen);   // Android: the tap itself turns the screen
     queueBleed();
   }
@@ -4498,7 +4503,7 @@ function clearHost(){
     const cb = document.getElementById("celBox"); if(cb) cb.innerHTML = "";
     const cf = $("confetti"); if(cf) cf.innerHTML = ""; state.endBtnPending = false; }
   $("slideHost").innerHTML = "";
-  { const bl = $("stageBleed"); if(bl){ try{ if(window.gsap) gsap.killTweensOf(bl); }catch(e){} bl.style.removeProperty("--sf-veil"); } }   // (the game's veil on the bands - user 2026-12-09)
+  { const bl = document.documentElement; try{ if(window.gsap) gsap.killTweensOf(bl, "--sf-veil"); }catch(e){} bl.style.removeProperty("--sf-veil"); bl.classList.remove("sf-veiled"); }   // (the game's veil on the bands - user 2026-12-09)
   $("hintBtn").classList.remove("show");
   $("hintBtn").disabled = false;
   setNavActive(false);
@@ -4886,6 +4891,8 @@ const ASSET_SIZES = {
   "assets/game/box2_front.webp": 47516,
   "assets/game/box2_lid.webp": 83380,
   "assets/game/box2_ribbon.webp": 119366,
+  "assets/game/box3_back.webp": 130444,
+  "assets/game/box3_front.webp": 65414,
   "assets/game/bubble.webp": 64450,
   "assets/game/candy_h.webp": 7724,
   "assets/game/candy_o.webp": 7056,
@@ -4902,10 +4909,16 @@ const ASSET_SIZES = {
   "assets/game/machine_front.webp": 60218,
   "assets/game/machine_full.webp": 64924,
   "assets/game/machine_top.webp": 55586,
+  "assets/game/mithai_hundred.webp": 30488,
+  "assets/game/mithai_hundred_deep.webp": 50146,
+  "assets/game/mithai_one.webp": 14796,
+  "assets/game/mithai_one_cup.webp": 55086,
+  "assets/game/mithai_ten.webp": 45474,
   "assets/game/order_ticket.webp": 23954,
   "assets/game/sf_gate.webp": 10526,
   "assets/game/sf_machine.webp": 102902,
   "assets/game/sf_machine_inside.webp": 10158,
+  "assets/game/sf_pole.webp": 28574,
   "assets/game/sw_cheer.webp": 50812,
   "assets/game/sw_front.webp": 271336,
   "assets/game/sw_front_talk1.webp": 272894,
@@ -4944,6 +4957,7 @@ const ASSET_SIZES = {
   "assets/pv_cube4.webp": 9352,
   "assets/pv_flat_b.webp": 186408,
   "assets/pv_flat_c.webp": 80796,
+  "assets/pv_flat_matched.webp": 93384,
   "assets/pv_flat_r.webp": 81380,
   "assets/pv_rod11.webp": 33128,
   "assets/sfx/bgm.ogg": 1443997,
@@ -5190,11 +5204,11 @@ const Assets = (function(){
     if(s.type === "ADD_GAME"){ ["green", "gold"].forEach(k => out.push("assets/game-build-unit-" + k + ".svg")); out.push("assets/game_meadow_overhead.svg"); img("game_meadow"); (d.kids || []).forEach(k => [pvChar(k.who), pvChar(k.who, true), pvChar(k.who, "cheer"), pvChar(k.who, "side")].forEach(f => f && out.push(f))); }
     if(s.type === "CELEBRATION"){ img("end_screen"); out.push(art("sw_lg_celebrating_anim.webp")); out.push(vo("sfx_celebrate")); }
     if(s.phase === "tutorial" && s.type !== "CELEBRATION") img("start_mascot");      // the tutorial card's Swiftie
-    if(/^HTO_/.test(s.type)) img("pv_flat_r");                                        // the hundreds (build 4: the softer-edged flat)
+    if(/^HTO_/.test(s.type)) img("pv_flat_matched");                                        // the hundreds (build 4: the softer-edged flat)
     if(s.type === "HTO_SWEETS"){                                                       // (build 6) the sweet factory: wall, belt, machine, sweets, Swiftie
-      ["bg_front", "swirl", "bubble", "sf_machine", "sf_machine_inside", "belt_slat", "belt_roller", "belt_leg", "sweet2_100", "sweet2_10", "sweet_1",
-       "box2_back", "box2_front", "box2_lid", "box2_ribbon", "gift_icon", "order_ticket",
-       "sw_front", "sw_front_talk1", "sw_front_talk2", "sw_stand", "sw_stand_talk1", "sw_stand_talk2", "sw_wave", "sw_wave_talk1", "sw_wave_talk2", "sw_peek", "sw_walk1", "sw_walk2", "sw_walk3", "sw_walk4", "sw_cheer", "sweet_tray_10"]
+      ["bg_front", "swirl", "bubble", "sf_machine", "sf_machine_inside", "sf_pole", "belt_slat", "belt_roller", "belt_leg", "mithai_hundred_deep", "mithai_ten", "mithai_one_cup",
+       "box3_back", "box3_front", "box2_lid", "box2_ribbon", "gift_icon", "order_ticket",
+       "sw_front", "sw_front_talk1", "sw_front_talk2", "sw_stand", "sw_stand_talk1", "sw_stand_talk2", "sw_wave", "sw_wave_talk1", "sw_wave_talk2", "sw_peek", "sw_walk1", "sw_walk2", "sw_walk3", "sw_walk4", "sw_cheer"]
         .forEach(f => out.push("assets/game/" + f + "." + IMG_EXT));
       out.push("assets/nudge_hand_new.svg"); }
     if(s.type === "HTO_ORDERS"){                                                       // (build 4) the game's own art: Swiftie, his heads, the candies
@@ -5209,7 +5223,7 @@ const Assets = (function(){
   function init(){
     if(items.size) return;
     /* CRIT: the landing - what the boot loader waits for */
-    ["cover25/room.webp", "cover25/girl.webp", "cover25/boy.webp", "startnew_bg_plain.webp", "start_card.webp", "bg_landing_game.webp", "pv_rod11.webp", "pv_cube4.webp", "pv_cube10.webp", "pv_flat_r.webp",
+    ["cover25/room.webp", "cover25/girl.webp", "cover25/boy.webp", "startnew_bg_plain.webp", "start_card.webp", "bg_landing_game.webp", "pv_rod11.webp", "pv_cube4.webp", "pv_cube10.webp", "pv_flat_matched.webp",
      "btn-play-round-waiting.svg", "btn-play-round.svg", "bgdeco_star.svg", "bgdeco_star_o.svg", "bgdeco_spark.svg",
      ...((CARD.landing_hero && CARD.landing_hero.people) || []).map(w => (pvChar(w, true) || pvChar(w)).slice(7)),
      ...PVLanding.files(CARD.landing_hero)].forEach(f => add("assets/" + f, CRIT));
@@ -6768,7 +6782,7 @@ PVLanding.intro();   // [landing pv] the picture comes in with the greeting
 const HTO = (function(){
   const K = PVK, { px, add, setXY, glide, wait, pop } = K;
   /* the hundred: ten of the engine's rods JOINED into one slab. JOIN = how far apart the rods stand when joined */
-  const FLAT = { src: "assets/pv_flat_r.webp", ar: 499 / 552, JOIN: 105 / 147 };   // h / w of the art
+  const FLAT = { src: "assets/pv_flat_matched.webp", ar: 499 / 552, JOIN: 105 / 147 };   // h / w of the art
   const WORD = { h: "सैकड़ा", t: "दहाई", o: "इकाई" };
   const KINDS = ["h", "t", "o"];
   const split3 = n =>({ h: Math.floor(n / 100), t: Math.floor(n / 10) % 10, o: n % 10 });
@@ -7886,6 +7900,11 @@ PVModules.HTO_SWEETS = {
        plays, his beak goes closed / half / open (the talk pictures differ from their pose only in the beak); walk() loops
        the four walking steps */
     const SW = el(UI, "div", "sf-sw sf-hide"), SWP = {};
+    /* (user 2026-12-09: "swifty is peeking … we can add a pole … pink and white … so swifty is peeking from the pole not in the air")
+       a candy pole at the stage's left edge, in front of him; he is cut off left of it (clip-path, POLE_X) so on a screen wider
+       than 16:9 he comes out from behind the pole, not out of the air */
+    const POLE = el(UI, "div", "sf-pole sf-hide"), POLE_X = 8;
+    const swClip = ()=>{ const x = +gsap.getProperty(SW, "x") || 0; SW.style.clipPath = x < POLE_X ? "inset(-80px -80px -80px " + (POLE_X - x) + "px)" : ""; };
     ["front", "front_talk1", "front_talk2", "stand", "stand_talk1", "stand_talk2", "wave", "wave_talk1", "wave_talk2", "peek", "walk1", "walk2", "walk3", "walk4", "cheer"]
       .forEach(p =>{ SWP[p] = img(SW, GA + "sw_" + p + ".webp", ""); });
     let swNow = null, talkBase = null, walkT = 0;
@@ -7955,16 +7974,16 @@ PVModules.HTO_SWEETS = {
     let BOX = null, list = { h: [], t: [], o: [] };
     const TABLE = { x: 0, y: 0, scale: 1 };
     const parcel = wx => ({ x: wx - TBX, y: BASE - (TB.h - FOOT) * PS - TB.y, scale: PS });
-    /* where the sweets stand in their compartment (box px, measured on box2_back): [x centre, foot, size, z] for the i-th of n.
-       Rows go from the front wall back - a back row a little smaller and higher, behind the one in front; the front row's
-       feet behind the front wall (its top edge at y 190 in the compartment) */
+    /* Shared floor perspective: front/bottom pieces are largest. Fill toward the back,
+       reducing size with depth; the single-sweet lane has exactly nine vertical slots. */
     const SPOT = {
-      h: { w: 112, h: 112, at: (i, n)=>{ const cols = n <= 4 ? Math.min(2, n) : 3, r = Math.floor(i / cols), c = i % cols;
-        const rowN = Math.min(cols, n - r * cols), size = cols === 3 ? .70 : 1, depth = 1 - r * .08;
-        return [134 + (c - (rowN - 1) / 2) * (cols === 3 ? 83 : 124) * depth, 207 - r * 47, size * depth, 3 - r]; } },
-      t: { w: 122, h: 30, at: (i, n)=>{ const r = Math.floor(i / 3), c = i % 3, rowN = Math.min(3, n - r * 3), depth = 1 - r * .06;
-        return [210 + (c - (rowN - 1) / 2) * 128 * depth, 178 - r * 40, depth, 3 - r]; } },
-      o: { w: 56, h: 56, at: i =>{ const r = Math.floor(i / 3), c = i % 3, k = [1, .93, .86][r]; return [95 + (c - 1) * [62, 58, 54][r], [202, 166, 132][r], k, 3 - r]; } } };
+      h: { w: 80, h: 88, at: i=>{ const r = Math.floor(i / 5), c = [0,-1,1,-2,2][i % 5], depth = 1 - r * .18;
+        return [250 + r * 40 + c * 92 * depth, 188 - r * 98, depth, 9 - r]; } },
+      t: { w: 70, h: 27, at: i=>{ const r = Math.floor(i / 3), c = [0,-1,1][i % 3], depth = 1 - r * .14;
+        return [135 + c * 82 * depth, 186 - r * 60, depth, 9 - r]; } },
+      o: { w: 26, h: 23, at: i=>{
+        const depth = 1 - i * .06, foot = 188 - i * 23.5 + .69 * i * (i - 1);
+        return [35, foot, depth, 9 - i]; } } };
     const place = k => list[k].forEach((u, i)=>{ const S = SPOT[k], p = S.at(i, list[k].length);
       Object.assign(u.style, { width: S.w * p[2] + "px", height: S.h * p[2] + "px", left: (p[0] - S.w * p[2] / 2) + "px", top: (p[1] - S.h * p[2]) + "px", zIndex: p[3] }); });
     /* re-place a place's sweets; the ones that move glide from where they were */
@@ -7974,9 +7993,9 @@ PVModules.HTO_SWEETS = {
     function makeBox(n){
       const b = el(BOXES, "div", "sf-box"); b.style.left = TBX + "px"; b.style.top = TB.y + "px";
       const pic = (f, c)=> '<img class="' + c + '" alt="" draggable="false" src="' + GA + f + '.webp">';
-      b.innerHTML = pic("box2_back", "sf-bk") +
+      b.innerHTML = pic("box3_back", "sf-bk") +
         KS.map(k => '<div class="sf-comp sf-c-' + k + '"><span class="sf-tag">' + WORD[k] + '</span><div class="sf-slots"></div></div>').join("") +
-        pic("box2_front", "sf-fw") + pic("box2_lid", "sf-lid") +
+        pic("box3_front", "sf-fw") + pic("box2_lid", "sf-lid") +
         '<div class="sf-ribbon">' + pic("box2_ribbon", "") + '</div><span class="sf-num">' + n + '</span>';
       b.comp = {}; b.slots = {}; KS.forEach(k =>{ b.comp[k] = b.querySelector(".sf-c-" + k); b.slots[k] = b.comp[k].querySelector(".sf-slots"); });
       gsap.set(b, { transformOrigin: "0 0" });
@@ -8028,7 +8047,8 @@ PVModules.HTO_SWEETS = {
       relayout(k, u);
       const a = at(B[k].face.querySelector(".sf-u")), b = at(u), f = unit(k); f.classList.add("sf-fly"); UI.appendChild(f);
       gsap.set(f, { left: 0, top: 0, x: a.x, y: a.y, width: b.w, height: b.h, scale: a.w / b.w, transformOrigin: "0 0" });
-      const tl = gsap.timeline({ onComplete: ()=>{ f.remove(); u.style.visibility = ""; gsap.fromTo(u, { scaleY: .8, scaleX: 1.1 }, { scaleY: 1, scaleX: 1, duration: .36, ease: "back.out(2.6)" }); } });
+      const tl = gsap.timeline({ onComplete: ()=>{ f.remove(); u.style.visibility = "";
+        gsap.fromTo(u, { y: -3 }, { y: 0, duration: dur(.18), ease: "power2.out" }); } });
       tl.to(f, { x: b.x, duration: dur(.5), ease: "power1.inOut" }, 0)
         .to(f, { y: Math.min(a.y, b.y) - 90, duration: dur(.24), ease: "power2.out" }, 0)
         .to(f, { y: b.y, duration: dur(.26), ease: "power2.in" }, dur(.24))
@@ -8080,10 +8100,11 @@ PVModules.HTO_SWEETS = {
     const camTo = (x, s)=> tlDone(gsap.timeline().to(CAM, { x, duration: dur(s || 1.2), ease: "power2.inOut" }));   // (the wall stays: it is far)
     /* (user 2026-12-09: "when the table opens the outside of the 16:9 ratio is not dark as rest of screen") the bands outside the stage
        (#stageBleed - the factory's wall mirrored) darken with the veil, the same colour and the same amount (--sf-veil, style.css) */
-    const BLEED = $("stageBleed");
+    const BLEED = document.documentElement;   // (--sf-veil on <html>: the bands and the stage's edge colour both read it)
     const veil = (on, s)=>{ (on ? SND.whoom : SND.bright)(); if(BLEED) gsap.to(BLEED, { "--sf-veil": on ? VEIL_ON : 0, duration: dur(s || 1), ease: "power2.inOut" });
+      document.documentElement.classList.toggle("sf-veiled", !!on);   // (the page behind the stage dark too - no light seam at its edge)
       return gsap.to(VEIL, { opacity: on ? VEIL_ON : 0, duration: dur(s || 1), ease: "power2.inOut" }); };
-    if(BLEED){ gsap.killTweensOf(BLEED); gsap.set(BLEED, { "--sf-veil": 0 }); }
+    if(BLEED){ gsap.killTweensOf(BLEED, "--sf-veil"); gsap.set(BLEED, { "--sf-veil": 0 }); }
 
     /* Treat Town's candy-swirl wipe: it spins in from the middle, covers everything, the scene changes, it spins away */
     async function wipe(mid){
@@ -8095,7 +8116,7 @@ PVModules.HTO_SWEETS = {
       await tlDone(gsap.timeline().to(SWL, { scale: 0, duration: dur(.9), ease: "power2.in" })); spin.kill(); WIPE.classList.remove("on"); }
 
     /* the first table, at once (under the wipe, or a dev jump) */
-    const firstTable = ()=>{ gsap.set(CAM, { x: CAM_PASS }); gsap.set(VEIL, { opacity: VEIL_ON }); if(BLEED) gsap.set(BLEED, { "--sf-veil": VEIL_ON });
+    const firstTable = ()=>{ gsap.set(CAM, { x: CAM_PASS }); gsap.set(VEIL, { opacity: VEIL_ON }); if(BLEED) gsap.set(BLEED, { "--sf-veil": VEIL_ON }); document.documentElement.classList.add("sf-veiled");
       D3 = HTO.split3(rounds[0].n); BOX = makeBox(rounds[0].n); onTop(true); gsap.set(BOX, TABLE); };
     /* a new, empty box rides in on the belt, then comes up to be the table; the factory goes dark */
     async function nextBox(Rd){
@@ -8132,7 +8153,7 @@ PVModules.HTO_SWEETS = {
         .to(lid, { y: -12, duration: dur(.12), ease: "power1.out" }).to(lid, { y: 0, duration: dur(.18), ease: "bounce.out" })
         .fromTo(num, { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: dur(.4), ease: "back.out(2)" }, "-=.1")); C.guard();
       await C.wait(350); C.guard();
-      gsap.to(TK, { y: -280, rotation: 8, duration: dur(.6), ease: "power2.in" });
+      gsap.to(TK, { y: -280, rotation: 8, opacity: 0, duration: dur(.6), ease: "power2.in", onComplete: ()=> TK.classList.add("sf-hide") });   /* fades as it leaves: on tall screens the band above the stage is visible */
       /* back onto the belt, the factory lights up */
       sfx("sfx_whoosh", .4); veil(false, 1.2);
       await tlDone(gsap.timeline().to(BOX, { ...parcel(PARK_IN), duration: dur(1.4), ease: "power2.inOut" })); C.guard();
@@ -8195,19 +8216,20 @@ PVModules.HTO_SWEETS = {
       if(J){ start = J.lvl - 1; progress(start, start); gsap.set(CAM, { x: CAM_PASS }); if(!start) firstTable(); }
       else {
         /* ---- the intro (Treat Town's, short): the factory at work; Swiftie peeks in, steps in, says hello ---- */
-        gsap.set(CAM, { x: CAM_PEEK }); progress(0, 0);
+        gsap.set(CAM, { x: CAM_PEEK }); progress(0, 0); POLE.classList.remove("sf-hide");   // the pole is part of the scene from the start
         crawlOn(true, 46); puff(2);
         await C.wait(700); C.guard();
-        SW.classList.remove("sf-hide"); pose("peek"); SND.boing();      // he peeks in from the left edge
-        gsap.fromTo(SW, { x: -260 }, { x: 0, duration: dur(.7), ease: "back.out(1.6)" });
+        SW.classList.remove("sf-hide"); pose("peek"); SND.boing();      // he peeks in from behind the pole
+        gsap.fromTo(SW, { x: -260 }, { x: 0, duration: dur(.7), ease: "back.out(1.6)", onUpdate: swClip, onStart: swClip });
         await C.wait(1300); C.guard();
         /* he walks in; the machine and belt slide aside */
         crawlOn(false); walk(true); sfx("tt_camera_move", .4);
-        await Promise.all([camTo(CAM_INTRO, 1.3), tlDone(gsap.timeline().fromTo(SW, { x: -200 }, { x: 30, duration: dur(1.3), ease: "power1.out" }))]); C.guard();
+        await Promise.all([camTo(CAM_INTRO, 1.3), tlDone(gsap.timeline().fromTo(SW, { x: -200 }, { x: 30, duration: dur(1.3), ease: "power1.out", onUpdate: swClip, onStart: swClip }))]); C.guard();
+        SW.style.clipPath = "";
         walk(false); talkBase = "front"; pose("front"); SND.boing();
         bubble("intro"); await C.say("intro"); C.guard(); talkBase = null;
         /* ---- the swirl: to the first box ---- */
-        await wipe(()=>{ SW.classList.add("sf-hide"); BUB.classList.add("sf-hide"); firstTable(); });
+        await wipe(()=>{ SW.classList.add("sf-hide"); POLE.classList.add("sf-hide"); BUB.classList.add("sf-hide"); firstTable(); });
         C.guard();
       }
 

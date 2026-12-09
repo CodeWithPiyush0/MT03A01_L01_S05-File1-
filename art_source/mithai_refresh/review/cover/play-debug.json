@@ -1,0 +1,8 @@
+{
+  "gate": "start-gate sg-tt sg-story",
+  "phase": "phase-gate pg-talk pg-up show",
+  "idx": 0,
+  "button": "sg-btn sg-btn--art sg-btn--play sg-shown",
+  "audio": "assets/voiceover/vo_pt_tutorial.ogg",
+  "errors": []
+}

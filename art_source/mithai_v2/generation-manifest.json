@@ -1,0 +1,23 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "file": "mithai_hundred_deep.png",
+      "refs": [
+        "F:/CG Game/FLN/Grade3/MT03A01_L01_S05_Compose and Decompose/assets/game/mithai_hundred.webp",
+        "F:/CG Game/FLN/Grade3/MT03A01_L01_S05_Compose and Decompose/assets/game/mithai_ten.webp"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: transparent educational game sprite. Replace the shallow blue tin of reference1 with ONE DEEP CUBOID wholesale Indian mithai box for100 pedas. Crucial silhouette: nearly SQUARE full object bounding box, width:height about1.05:1, large tall FRONT WALL occupying about60% of total image height; thick cubic box body, substantial volume, not a flat tray or shallow tin. Reference2 ten-peda tray stays low and wide; the hundred-box MUST look visually totally different. Royal-blue body, rounded corners, gold lid rim and restrained gold corner flourishes matching reference1. Closed lid, viewed slightly from above about25degrees, front mostly straight, right side only narrow. A small golden peda icon on lid identifies contents. Large clean ivory label reading exactly \"100\" centred on tall front face. Soft glossy children's factory cartoon, warm upper-left light. No visible candy, no extra trays outside, no bow, no handle, no external glow, no ground or shadow outside silhouette. Genuine transparent background, full object with safe margins. Single compact tall bulk mithai carton.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-8402b82c-6f48-444f-b307-360465bacf0e.png"
+    },
+    {
+      "file": "mithai_one_cup.png",
+      "refs": [
+        "F:/CG Game/FLN/Grade3/MT03A01_L01_S05_Compose and Decompose/assets/game/mithai_one.webp",
+        "F:/CG Game/FLN/Grade3/MT03A01_L01_S05_Compose and Decompose/assets/game/mithai_ten.webp"
+      ],
+      "prompt": "Use case: precise-object-edit. Asset type: transparent game sprite, single Indian mithai. Keep the reference1 golden kesar peda with central depression, green pistachio slivers and saffron strands, but seat it inside ONE little ivory fluted paper sweet cup matching the cups inside reference2's tray. View front and from25degrees above, same direction and lighting as the tray. Entire round cup and sweet visible, squat, approximately1.25width to1height. Soft polished children's cartoon style consistent with tray. Paper cup hugs the sweet tightly; tiny folded rim visible, low cream front. Exactly ONE peda only. No plate or tray, no labels or numbers, no wrappers or swirls, no external glow or ground shadow. True transparent background, clear safe margins, render a clean high quality asset readable at50px.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-ccb56457-76e0-4e22-98b8-aed8e1ff2795.png"
+    }
+  ]
+}

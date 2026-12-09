@@ -1,0 +1,104 @@
+{
+  "errors": [],
+  "mouthSamples": [],
+  "scrolled": [],
+  "table": {
+    "state": {
+      "live": true,
+      "busy": false,
+      "fin": false,
+      "ri": 0,
+      "wr": 0,
+      "guided": null,
+      "last": "ask",
+      "n": [
+        3,
+        2,
+        2
+      ],
+      "box": true,
+      "alive": true
+    },
+    "items": [
+      {
+        "kind": "h",
+        "x": 148,
+        "y": 10,
+        "w": 53,
+        "h": 58
+      },
+      {
+        "kind": "h",
+        "x": 88,
+        "y": 10,
+        "w": 53,
+        "h": 58
+      },
+      {
+        "kind": "h",
+        "x": 207,
+        "y": 10,
+        "w": 53,
+        "h": 58
+      },
+      {
+        "kind": "t",
+        "x": 159,
+        "y": 57,
+        "w": 102,
+        "h": 39
+      },
+      {
+        "kind": "t",
+        "x": 53,
+        "y": 57,
+        "w": 102,
+        "h": 39
+      },
+      {
+        "kind": "o",
+        "x": 42,
+        "y": 58,
+        "w": 43,
+        "h": 38
+      },
+      {
+        "kind": "o",
+        "x": 1,
+        "y": 58,
+        "w": 43,
+        "h": 38
+      }
+    ],
+    "mask": "none"
+  },
+  "fullBox": {
+    "counts": [
+      9,
+      9,
+      9
+    ],
+    "overflow": []
+  },
+  "stableSlots": true,
+  "sourceShapes": [
+    {
+      "kind": "h",
+      "w": 64,
+      "h": 70,
+      "asset": "url(\"http://127.0.0.1:57991/assets/game/mithai_hundred_deep.webp\")"
+    },
+    {
+      "kind": "t",
+      "w": 104,
+      "h": 40,
+      "asset": "url(\"http://127.0.0.1:57991/assets/game/mithai_ten.webp\")"
+    },
+    {
+      "kind": "o",
+      "w": 48,
+      "h": 43,
+      "asset": "url(\"http://127.0.0.1:57991/assets/game/mithai_one_cup.webp\")"
+    }
+  ]
+}

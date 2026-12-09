@@ -1,6 +1,6 @@
 const fs=require('fs'),path=require('path'),assert=require('assert'),{pathToFileURL}=require('url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=path.resolve(__dirname,'..'),dir=path.join(root,'art_source/codex6/review');fs.mkdirSync(dir,{recursive:true});
+const root=path.resolve(__dirname,'..'),dir=path.join(root,process.env.QA_COVER_OUTPUT||'art_source/codex6/review');fs.mkdirSync(dir,{recursive:true});
 (async()=>{
  const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--autoplay-policy=no-user-gesture-required','--mute-audio']});
  try{

@@ -1,0 +1,39 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "file": "box3_back-final.png",
+      "refs": [
+        "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-7796aeda-07b8-4980-b53c-84ea7833e2d6.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Edit reference1 game box. Keep largest-left, medium-centre, narrow-right compartments and exact outside pink rim silhouette. Make the BACK INTERIOR WALLS much LOWER vertically in the image: about ONE THIRD their current visible height, so the long empty cream floors extend much further toward the top/back rim. Floor/back-wall junction should lie about23% down from the top of the box artwork rather than current32%; back wall face a very shallow strip. The box is seen from a little more above, so deeper floor area visible front to back; enough floor for a line of9 sweets in narrow right compartment. Preserve left55% / middle34% / right11% partition sizing, both gold dividers following perspective, no front wall, no contents, no text. Keep outerrimshape overallwidthheight unchanged. Real transparent background outside box. Same warm glossy pink-and-gold style.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-32f9c129-a0b5-4edc-81ee-09a14fbc672e.png"
+    },
+    {
+      "file": "box3_front.png",
+      "refs": [
+        "F:/CG Game/FLN/Grade3/MT03A01_L01_S05_Compose and Decompose/assets/game/box2_front.webp"
+      ],
+      "prompt": "Use case: precise-object-edit. Asset type: transparent layered game box front-wall sprite. Reference1 edit ONLY: REMOVE the two vertical gold bands on the pink front face. Keep the long continuous horizontal gold top lip, pink white-polka-dot front wall, rounded lower corners, lighting, EXACT outer silhouette and width:height of front wall, and the centred blank white rounded label unchanged. The front face should have no vertical bands or divider stubs at all. All other pixels/style as close as possible to reference. Only the front wall present at bottom of transparent canvas; nothing above it, no lid, no contents, no text, no scene. Real transparent background.",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-6ad4851c-d0b2-4ae1-85e8-597d288f1531.png"
+    }
+  ],
+  "registration": {
+    "back": {
+      "left": 20,
+      "top": 180,
+      "width": 2040,
+      "height": 520
+    },
+    "front": {
+      "left": 20,
+      "top": 600,
+      "width": 2040,
+      "height": 260
+    },
+    "canvas": [
+      2080,
+      900
+    ]
+  }
+}

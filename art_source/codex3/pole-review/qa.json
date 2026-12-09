@@ -1,0 +1,36 @@
+{
+  "errors": [],
+  "viewports": [
+    {
+      "width": 1333,
+      "pole": {
+        "x": -42,
+        "y": 118,
+        "w": 100,
+        "h": 610,
+        "background": "url(\"http://127.0.0.1:59907/assets/game/sf_pole.webp\")",
+        "z": "1",
+        "visible": true,
+        "before": "none"
+      },
+      "clip": "inset(-80px -80px -80px 4.9222px)",
+      "assetPreloaded": true
+    },
+    {
+      "width": 1920,
+      "pole": {
+        "x": -42,
+        "y": 118,
+        "w": 100,
+        "h": 610,
+        "background": "url(\"http://127.0.0.1:59907/assets/game/sf_pole.webp\")",
+        "z": "1",
+        "visible": true,
+        "before": "none"
+      },
+      "clip": "inset(-80px -80px -80px 9.1993px)",
+      "assetPreloaded": true
+    }
+  ],
+  "hidesAfterIntro": true
+}

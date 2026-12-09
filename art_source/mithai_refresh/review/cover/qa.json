@@ -1,0 +1,101 @@
+{
+  "fixedLayout": {
+    ".sg-card": {
+      "x": 52,
+      "y": 52,
+      "w": 1229,
+      "h": 646,
+      "left": "0px",
+      "bottom": "0px"
+    },
+    ".sg-mascot": {
+      "x": -32,
+      "y": 446,
+      "w": 208,
+      "h": 204,
+      "left": "-32px",
+      "bottom": "-20px"
+    },
+    "#sgVo": {
+      "x": 82,
+      "y": 590,
+      "w": 70,
+      "h": 70,
+      "left": "82px",
+      "bottom": "-30px"
+    },
+    "#sgBtn": {
+      "x": 607,
+      "y": 478,
+      "w": 140,
+      "h": 140,
+      "left": "606.5px",
+      "bottom": "12px"
+    },
+    "outside": "url(\"file:///F:/CG%20Game/FLN/Grade3/MT03A01_L01_S05_Compose%20and%20Decompose/assets/startnew_bg_plain.webp\")"
+  },
+  "blocks": {
+    "visibleText": "",
+    "vectorSubstitutes": 0,
+    "numericOverlays": 0
+  },
+  "phases": [
+    {
+      "time": 1.5,
+      "name": "seed",
+      "counts": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "time": 4.2,
+      "name": "units",
+      "counts": [
+        11,
+        0,
+        0
+      ]
+    },
+    {
+      "time": 5.1,
+      "name": "ten",
+      "counts": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "time": 7.25,
+      "name": "tens",
+      "counts": [
+        1,
+        11,
+        0
+      ]
+    },
+    {
+      "time": 8.6,
+      "name": "hundred",
+      "counts": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "time": 11,
+      "name": "cover",
+      "counts": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "reducedMotion": true,
+  "errors": [],
+  "playStartsLesson": true
+}

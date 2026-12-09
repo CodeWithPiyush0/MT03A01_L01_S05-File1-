@@ -1,0 +1,26 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "file": "hundred-final.png",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-f260f512-d818-4539-a715-73255d75b8b2.png",
+      "prompt": "Use case: precise-object-edit. Edit reference1 blue base-ten slab. It incorrectly has NINE rows. Add ONE matching row so the front face has EXACTLY TEN horizontal rows, each containing EXACTLY TEN blue cube faces. Exactly100 cubes total. Keep ten columns, keep the blue colour, rounded broad inset highlights, lighting, clean transparent background, orthographic upright view. Use reference2 for cube style matching. The resulting front face should be a ten by ten grid, not9by10 or11by10. Fit whole slab inside canvas with clear margins. No text, labels, glow outside silhouette or props. Transparency everywhere outside the slab."
+    },
+    {
+      "file": "mithai_one.png",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-8dba7d25-aa8f-4438-8b34-7bdcf873b010.png",
+      "prompt": "Use case: stylized-concept. Asset type: transparent educational game food sprite. Generate ONE unmistakably Indian kesar peda mithai, not candy. A plump flattened round golden saffron-yellow milk sweet with subtly grainy soft fudge texture, little central thumbprint depression, two tiny green pistachio slivers and a few saffron strands on top. No wrapper, no candy stripes, no swirl pattern, no lollipop stick. Seen from front and slightly above about25degrees so top and short rounded side visible. Wide round squat silhouette, soft rounded edges. Soft glossy children's cartoon rendering matching supplied factory art, top-left warm lighting, gentle self shading, appetizing golden milk sweet, simple readable silhouette at48px. Only one peda, no plate, tray or extra garnish outside it, no text. Genuine transparent background with safe margins."
+    },
+    {
+      "file": "mithai_ten.png",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-8f6c427f-519f-44ed-8033-a628172cd57d.png",
+      "prompt": "Use case: stylized-concept. Asset type: transparent game sprite for a pack of exactly TEN mithai. Reference1 is the single golden kesar peda to reproduce, reference2 establishes soft glossy candy factory cartoon art. Generate ONE shallow rectangular green-and-gold mithai tray containing exactly10 round golden kesar pedas in TWO clearly separated rows of FIVE. Each same flattened round milk sweet with a central dimple, tiny pistachio slivers and saffron, like reference1; no candy swirls or wrappers. View front and slightly above25degrees, so all10 pieces countable and resting in individual cream paper cups inside tray. Wide landscape silhouette about2.4:1. Low green front wall, thin gold rim, tiny white front label with exact text \"10\". No lid, no cellophane, no sticks, no other text. Keep it simple and readable at122px wide, soft children's3D cartoon, top-left light. No external glow or floor. Transparent background, safe margins, entire tray."
+    },
+    {
+      "file": "mithai_hundred-final.png",
+      "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-1f2df990-3882-46dd-96ff-678bd9b773d4.png",
+      "prompt": "Use case: precise-object-edit. Edit reference1 into a CLOSED royal-blue Indian mithai box holding100 pedas. KEEP its rich blue and gold colour family and readable white/gold \"100\" label, but REPLACE ALL the open shelves and visible mithai with a single closed blue lid. No visible sweets at all, no window, no stacks, no drawers. Compact square squat gift box seen front and25degrees above, gold trim, subtle traditional Indian decorative corner details, top centre a small printed icon of ONE golden pistachio-topped peda (like reference2), front white/gold label reading exactly \"100\". The pack label represents100 mithai, NOT a visible inaccurate count. Simple blue rectangular closed mithai box with shallow lid and low front wall. No ribbon or bow, no text other than100. Children's soft glossy3D cartoon matching reference. Transparent background, full uncropped object, no glow or floor."
+    }
+  ],
+  "notes": "The generated hundred slab had nine rows; tools/package_mithai.cjs repeats a generated body row once during sprite registration to give an exact 10x10 grid. Hundred-mithai pack uses a closed labelled box; ten-pack shows exactly ten peda."
+}

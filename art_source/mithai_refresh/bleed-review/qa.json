@@ -1,0 +1,65 @@
+{
+  "errors": [],
+  "samples": [
+    {
+      "phase": "table",
+      "veiled": true,
+      "stage": "none",
+      "bands": [
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")"
+      ]
+    },
+    {
+      "phase": "return-to-machine",
+      "veiled": false,
+      "stage": "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+      "bands": [
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")"
+      ]
+    },
+    {
+      "phase": "machine-working",
+      "veiled": false,
+      "stage": "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+      "bands": [
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")"
+      ]
+    },
+    {
+      "phase": "resized",
+      "veiled": false,
+      "stage": "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+      "bands": [
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")",
+        "url(\"http://127.0.0.1:50638/assets/game/bg_front.webp\")"
+      ]
+    }
+  ]
+}

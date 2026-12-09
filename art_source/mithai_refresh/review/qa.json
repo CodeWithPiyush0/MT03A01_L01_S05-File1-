@@ -1,0 +1,240 @@
+{
+  "errors": [],
+  "mouthSamples": [
+    {
+      "time": 0,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0.003261,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0.041793,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0.10448,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0.16663,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0.229847,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0.281778,
+      "expected": 1,
+      "pose": "assets/game/sw_front_talk1.webp"
+    },
+    {
+      "time": 0.344363,
+      "expected": 2,
+      "pose": "assets/game/sw_front_talk2.webp"
+    },
+    {
+      "time": 0.409459,
+      "expected": 2,
+      "pose": "assets/game/sw_front_talk2.webp"
+    },
+    {
+      "time": 0.471108,
+      "expected": 1,
+      "pose": "assets/game/sw_front_talk1.webp"
+    },
+    {
+      "time": 0.537803,
+      "expected": 2,
+      "pose": "assets/game/sw_front_talk2.webp"
+    },
+    {
+      "time": 0.595265,
+      "expected": 2,
+      "pose": "assets/game/sw_front_talk2.webp"
+    },
+    {
+      "time": 0.658878,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0.714373,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0.774387,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0.829483,
+      "expected": 2,
+      "pose": "assets/game/sw_front_talk2.webp"
+    },
+    {
+      "time": 0.89211,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0.948339,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 0.998379,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 1.053264,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 1.115428,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 1.179233,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    },
+    {
+      "time": 1.243115,
+      "expected": 0,
+      "pose": "assets/game/sw_front.webp"
+    }
+  ],
+  "scrolled": [],
+  "table": {
+    "state": {
+      "live": true,
+      "busy": false,
+      "fin": false,
+      "ri": 0,
+      "wr": 0,
+      "guided": null,
+      "last": "ask",
+      "n": [
+        3,
+        2,
+        2
+      ],
+      "box": true,
+      "alive": true
+    },
+    "items": [
+      {
+        "kind": "h",
+        "x": 16,
+        "y": 159,
+        "w": 112,
+        "h": 48
+      },
+      {
+        "kind": "h",
+        "x": 140,
+        "y": 159,
+        "w": 112,
+        "h": 48
+      },
+      {
+        "kind": "h",
+        "x": 82,
+        "y": 116,
+        "w": 103,
+        "h": 44
+      },
+      {
+        "kind": "t",
+        "x": 85,
+        "y": 131,
+        "w": 122,
+        "h": 47
+      },
+      {
+        "kind": "t",
+        "x": 213,
+        "y": 131,
+        "w": 122,
+        "h": 47
+      },
+      {
+        "kind": "o",
+        "x": 5,
+        "y": 155,
+        "w": 56,
+        "h": 47
+      },
+      {
+        "kind": "o",
+        "x": 67,
+        "y": 155,
+        "w": 56,
+        "h": 47
+      }
+    ],
+    "mask": "none"
+  },
+  "fullBox": {
+    "counts": [
+      9,
+      9,
+      9
+    ],
+    "overflow": []
+  },
+  "pausedPose": "blob:http://127.0.0.1:55013/b5e32267-85c2-4f37-b13c-5c2f54edf86c",
+  "packed": {
+    "wrapped": true,
+    "tunnels": 0,
+    "curtains": 0
+  }
+}

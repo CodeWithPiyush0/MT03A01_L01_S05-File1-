@@ -1,3 +1,35 @@
+# Art for the game «मिठाई फ़ैक्टरी» — ROUND 3 (2026-12-09) — prompt for Codex
+
+**DONE (2026-12-09):** Generated `art_source/codex3/sf_pole.png` (200 × 1220, transparent), exported
+`assets/game/sf_pole.webp`, and applied it in place of the coded pole. Source and exact prompt:
+`art_source/codex3/sf_pole-generation.json`. Normal/wide-screen review: `art_source/codex3/pole-review/index.html`.
+
+Asked for by the user: the candy pole Swiftie peeks from (in the intro, at the screen's left edge) is drawn in code
+today and "feels like it's pasted there, not part of the main art". Put the file in `art_source/codex3/` as PNG; I
+convert it to WebP and wire it in. The game keeps the coded pole until it arrives.
+
+It must be its own picture (not painted into the wall), because Swiftie stands **behind** it.
+
+## `sf_pole.png`, 200 × 1220 (2× the size on screen)
+
+> A tall candy-cane pole standing upright on the floor, seen straight from the front, in **exactly the style of the
+> game's wall** (`assets/game/bg_front.webp`, Treat Town style: soft, glossy 3D cartoon, rounded shapes, clean
+> outlines; reference also `F:\CG Game\Trouble-In-Treat_Town\LBD 1\assets\images\complete_machine_front.webp`).
+> Soft light from the top left: a soft shine down the left side of the pole, a gentle shade down its right side.
+> - **The shaft:** a straight vertical round pole, **116 px wide**, the **same width all the way down**, its centre on
+>   x = 100, from about y = 120 to y = 1150. Candy pink `#F27BA8` / `#E0506A` and white `#FFF7FA` stripes spiralling
+>   round it (like a candy cane, stripes about 45 px wide, slanting down to the left). Fully opaque, no gaps or holes.
+> - **The top:** a round glossy pink candy ball, about 150 px across, sitting on the shaft's top, its top at y ≈ 10.
+> - **The foot:** a short gold `#FFD04A` / `#F2A81B` round base, about 180 px wide and 60 px tall, its bottom at
+>   y ≈ 1190, with a soft, see-through brown oval shadow on the floor under it (about 220 × 40, fading at the edges),
+>   so the pole looks like it stands on the floor.
+> - No text. Transparent background everywhere else. Nothing cropped at the edges.
+
+(Why so exact: the game puts the shaft's centre at the stage's left edge and cuts Swiftie off just behind it while he
+peeks. If the shaft is narrower, wavy or has gaps, his cut edge would show.)
+
+---
+
 # Art for the game «मिठाई फ़ैक्टरी» — ROUND 2 (build 10, 2026-12-08) — prompts for Codex
 
 Asked for by the user (build 10): new Swiftie poses (point 2), a new open box that things go *into* (point 3), a better

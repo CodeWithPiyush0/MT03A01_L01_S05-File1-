@@ -1,3 +1,14 @@
+# MT03A01_L01_S05 — T4: no box in an empty column (2026-12-10)
+
+User: "remove the box from the column where we have no blocks".
+
+T4's one-at-a-time screens (402, 420, 42) no longer draw the dashed box (or its pop sound) in the column that has no blocks - the
+column stays empty, as on the last (stacked) screen. The number's 0 still lights as the line says «कोई … नहीं».
+
+How: app.js - HTO_CONTRAST put(): no M.zero(). Cache ?v=20261210a.
+Validation (muted headless Chrome, T4 start to end): no .pvh-vbox at any moment; the 402 / 420 / 42 screens and the stacked
+screen shown with plain empty columns; no errors.
+
 # MT03A01_L01_S05 — live: machine pictures that failed to load now recover (2026-12-09)
 
 User (screenshot of G9 live, the blue and amber funnels broken): "why machine's assets are not loading in live version, fix it asap".

@@ -7679,7 +7679,7 @@ PVModules.HTO_CONTRAST = {
       if(i > 0){ K.setXY(G, OFF * .45, G._y); PVSFX.move(); G.animate([{ opacity: 0 }, { opacity: 0, offset: .15 }, { opacity: 1, offset: .75 }, { opacity: 1 }], { duration: 1100, easing: "ease-in-out" }); await K.glide(G, { x: 0, y: G._y }, 1100, false); C.guard(); }
       else { K.showTable({ el: M.el }); K.show(card); }
       const put = k =>{ const dg = card.digit(k); dg.classList.remove("pvh-ghost"); HTO.flash(dg, 1000);
-        if(D3[k] > 0) M.fillKind(k, D3[k], 300); else { M.zero(k); try{ sfxPop(); }catch(e){} } };   // (build 5: one by one, slower)
+        if(D3[k] > 0) M.fillKind(k, D3[k], 300); };   // (build 5: one by one, slower; user 2026-12-10: "remove the box from the column where we have no blocks" - an empty column stays empty)
       await cu("n" + i, { h: ()=> put("h"), t: ()=> put("t"), o: ()=> put("o") }, { h: .15, t: .4, o: .7 });
       HTO.KINDS.forEach(k =>{ const dg = card.digit(k); if(dg && dg.classList.contains("pvh-ghost")) put(k); });
       const z = zeroOf(n);

@@ -71,13 +71,14 @@ slides.append({
     "id": "T2", "phase": "tutorial", "eis": "iconic", "type": "HTO_MAT", "prompt_hi": "",
     "audio": {"intro": vo("vo_t2_intro", "यहाँ हमारे पास कुछ ब्लॉक्स हैं। आइए, इन्हें गिनते हैं।"),
               "count": vo("vo_t2_count", "हमारे पास 3 सैकड़े, 5 दहाइयाँ और 2 इकाइयाँ हैं।"),
-              "h": vo("vo_t2_h", "यहाँ तीन सैकड़े हैं।"),
-              "t": vo("vo_t2_t", "यहाँ पाँच दहाइयाँ हैं।"),
-              "o": vo("vo_t2_o", "यहाँ दो इकाइयाँ हैं।"),
-              "num": vo("vo_t2_num", "अंक तीन, पाँच और दो से बनी संख्या तीन सौ बावन। इसे संख्या की रचना कहते हैं।"),
-              # (SME 2026-12-10: "Update VO on T2: 352 = 300 यानि 3 सैकड़ें और 50 यानि 5 दहाइयाँ और 2 यानि 2 इकाइयाँ।" - "=" said
-              # बराबर; यानि -> यानी, सैकड़ें -> सैकड़े as everywhere in this file)
-              "expand": vo("vo_t2_expand", "तीन सौ बावन बराबर तीन सौ, यानी तीन सैकड़े, और पचास, यानी पाँच दहाइयाँ, और दो, यानी दो इकाइयाँ।")},
+              # (SME 2026-12-10, round 2: "यहाँ 3 सैकड़ें हैं, यानी 300, यहाँ 5 दहाइयाँ हैं, यानी 50, यहाँ 2 इकाइयाँ हैं, यानी 2।" - the
+              # digit boxes under the table now show 300 / 50 / 2; सैकड़ें -> सैकड़े as everywhere in this file)
+              "h": vo("vo_t2_h", "यहाँ तीन सैकड़े हैं, यानी तीन सौ।"),
+              "t": vo("vo_t2_t", "यहाँ पाँच दहाइयाँ हैं, यानी पचास।"),
+              "o": vo("vo_t2_o", "यहाँ दो इकाइयाँ हैं, यानी दो।"),
+              # (SME 2026-12-10, round 2: «तीन सौ, पचास और दो से बनी संख्या, 352। इसे संख्या की रचना कहते हैं।» and "Do not show
+              # 352 = 300 + 50 + 2 at the end" - the "expand" line and its sentence are gone)
+              "num": vo("vo_t2_num", "तीन सौ, पचास और दो से बनी संख्या, तीन सौ बावन। इसे संख्या की रचना कहते हैं।")},
     "data": {"n": 352, "mode": "compose"}})
 
 # deck slide 5 - Tutorial 3: decompose 231 (its heading "संख्या को तोड़िए" removed too - user 2026-12-07: the deck's mockups show none)
@@ -320,14 +321,11 @@ CUES = {
            "hundred": {"join": F(A("T1", "hundred"), "तो बन"), "label": F(A("T1", "hundred"), "सौ")},
            "recap": {"o": F(A("T1", "recap"), "एक इकाई"), "t": F(A("T1", "recap"), "एक दहाई"), "h": F(A("T1", "recap"), "एक सैकड़ा")}},
     "T2": {"count": {"h": F(A("T2", "count"), "3"), "t": F(A("T2", "count"), "5"), "o": F(A("T2", "count"), "2")},
-           "h": {"beat": F(A("T2", "h"), "तीन"), "digit": F(A("T2", "h"), "हैं")},
-           "t": {"beat": F(A("T2", "t"), "पाँच"), "digit": F(A("T2", "t"), "हैं")},
-           "o": {"beat": F(A("T2", "o"), "दो"), "digit": F(A("T2", "o"), "हैं")},
-           "num": {"h": F(A("T2", "num"), "तीन"), "t": F(A("T2", "num"), "पाँच"), "o": F(A("T2", "num"), "दो"),
-                   "card": F(A("T2", "num"), "तीन सौ")},
-           "expand": {"h": F(A("T2", "expand"), "तीन सौ", after="बराबर"), "hb": F(A("T2", "expand"), "तीन सैकड़े"),
-                      "t": F(A("T2", "expand"), "पचास"), "tb": F(A("T2", "expand"), "पाँच दहाइयाँ"),
-                      "o": F(A("T2", "expand"), "दो", after="पचास"), "ob": F(A("T2", "expand"), "दो इकाइयाँ")}},
+           "h": {"beat": F(A("T2", "h"), "तीन सैकड़े"), "digit": F(A("T2", "h"), "तीन सौ")},
+           "t": {"beat": F(A("T2", "t"), "पाँच"), "digit": F(A("T2", "t"), "पचास")},
+           "o": {"beat": F(A("T2", "o"), "दो इकाइयाँ"), "digit": F(A("T2", "o"), "दो", after="यानी")},
+           "num": {"h": F(A("T2", "num"), "तीन सौ"), "t": F(A("T2", "num"), "पचास"), "o": F(A("T2", "num"), "दो"),
+                   "card": F(A("T2", "num"), "तीन सौ बावन")}},
     "T3": {"num": {"card": F(A("T3", "num"), "दो सौ")},
            # (user 2026-12-09) the table's heads pulse as the line names them
            "table": {"h": F(A("T3", "table"), "सैकड़ा"), "t": F(A("T3", "table"), "दहाई"), "o": F(A("T3", "table"), "इकाई")},

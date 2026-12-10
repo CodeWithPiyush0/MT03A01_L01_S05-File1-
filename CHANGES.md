@@ -1,3 +1,81 @@
+# MT03A01_L01_S05 — game: the hundreds' bays and the tens' channels deeper, so each sweet fits inside (2026-12-10)
+
+User: "make the hundred and tens compartment little bigger as the box added is bigger than compartment. if needed to generate
+image add in the codex file".
+
+- The shelf at the back of the सैकड़ा and दहाई places is thinner and the 3 bays and 9 channels in front of it deeper (from
+  y 55 of the place, were 80 / 86; down to 190 as before), so a box of 100 and a pack of 10 (both 57 -> 190) now sit inside
+  their hollows instead of standing up out of them. Sweet sizes unchanged. The two still start level with each other.
+- No new Codex picture needed: tools/insert_tens_shelf.py re-shapes Codex's insert (the hundreds' shelf rows squeezed and
+  its bays stretched at row 316, the tens built the same way; every tray's sides now fitted as straight lines, so no row
+  steps a pixel) -> art_source/sweet_insert/box5_insert_tens_shelf.png -> assets/game/box5_insert.webp (47 KB).
+
+How: app.js HTO_SWEETS HOLE.h / HOLE.t; tools/insert_tens_shelf.py. Cache ?v=20261210i.
+
+# MT03A01_L01_S05 — T3 231 breaks into 200 + 30 + 1, T4 gold frame whole, game: packs of 10 as tall as boxes of 100 (2026-12-10)
+
+User: "in t3, we don't need to write 231 / 200 + 30 + 1 instead we can show it with animation, first we show 231 and then it
+will be broken down to 200 + 30 + 1 with some cool animation and sfx / in t4 we added gold frame but its border from left is
+missing in case of ikai / in game part the tens slot is not in the level of hundred, and tens sweet looks smaller, the
+reference SME sent I already gave you in last prompt match it".
+
+- T3: 231 comes alone. Before «इसका संख्या वाक्य है …» it swells and trembles (a rising buzz), cracks with a flash, a burst
+  of stars and a whoosh; its card is gone and its three digits spring apart to where 200, 30 and 1 stand. As the line says
+  each part the digit grows into it - its card pops round it, its zeros tumble in one by one with a pop each - and a + pops
+  in before 30 and before 1. One row again, so the table is back to its size. On «शाबाश! दो सौ इकतीस …» the three parts light.
+- T4: the gold frame is now its own box fitted inside what shows of the column (the column's own edges ran under the
+  divider and the table's border, so one side was cut off - the left one on the user's screen); all four sides show.
+- Game: a pack of 10 now stands as tall as a box of 100 (its top level with theirs), up out of its channel the way a box
+  of 100 stands up out of its bay - 20 x 134 px (was 16 x 108, 26 x 176 before the shelf); about 13.5 px a mithai, next
+  to 14.5 in a box of 100. The channels stay level with the bays under the shelf, as in the SME's picture.
+
+How: app.js HTO_MAT decompose (breakUp / grow), HTO.mat frame, HTO_CONTRAST zero cue, HTO_SWEETS SEAT.t; style.css
+.pvh-zframe, .pvh-loose (.pvh-col.pvh-zlit gone). Cache ?v=20261210h.
+
+# MT03A01_L01_S05 — SME round 2: T2 300 / 50 / 2, T3 number over its sentence, T4 zero's column, 42 without सैकड़ा, game box tens shelf (2026-12-10)
+
+SME: "T2: jab niche numbers (digit) aatey hain «यहाँ 3 सैकड़ें हैं, यानी 300, यहाँ 5 दहाइयाँ हैं, यानी 50, यहाँ 2 इकाइयाँ हैं,
+यानी 2।», replace the VO «अंक तीन, पाँच और 2 से बनी संख्या तीन सौ बावन» with: «तीन सौ, पचास और दो से बनी संख्या, 352। इसे
+संख्या की रचना कहते हैं।» Also, replace: 3 → 300, 5 → 50, 2 → 2. Do not show 300 = 300 + 50 + 2 at the end. / T3: When 231
+appears, the number sentence should be shown as: 231 / 200 + 30 + 1 and NOT like this: 231 = 200 + 30 + 1 / T4: When the VO
+plays «यहाँ शून्य बताता है कि इसमें कुछ नहीं है।», the corresponding place value box should be highlighted. Also, when 0 is
+removed from 042 and it becomes 42, the table should display only Tens and Ones, and the Hundreds box should be removed."
+
+- T2: the lines under the table are now «यहाँ तीन सैकड़े हैं, यानी तीन सौ।», «यहाँ पाँच दहाइयाँ हैं, यानी पचास।», «यहाँ दो
+  इकाइयाँ हैं, यानी दो।» and the boxes under the columns show 300, 50, 2 (were 3, 5, 2; the boxes are wider to hold them),
+  each coming on «तीन सौ» / «पचास» / «दो». Then «तीन सौ, पचास और दो से बनी संख्या, तीन सौ बावन। इसे संख्या की रचना कहते
+  हैं।» - each box lights as it is said and on «तीन सौ बावन» they join into the 352 card. The slide ends there: no
+  "352 = 300 + 50 + 2" and no line about it (vo_t2_expand is no longer used).
+  vo_t2_h / _t / _o / _num are Edge TTS stand-ins (to be recorded; lesson_vo_manifest.xlsx marks them).
+- T3: 231 stays in the middle and "200 + 30 + 1" comes in on its own row UNDER it (no "231 ="). The table and the + box
+  come in under both, as before (the table a little smaller to make room).
+- T4: on «शून्य» in each «… शून्य बताता है कि …» line the zero's column lights - a gold frame and tint in the column, its
+  head lit - until the line ends. For 42: after the 0 drops out of 042, the सैकड़ा head and column fade and the table closes
+  up to दहाई | इकाई, centred under 42. (The last screen - all three tables together - is unchanged.)
+- Game box (the SME's picture of the box; user: "Shorter tens grooves"): the दहाई place is now like the सैकड़ा place - a flat
+  shelf at the back and the 9 channels short in front of it, level with the bays (were the whole depth). The insert picture's
+  tens part re-made from Codex's own picture by tools/insert_tens_shelf.py (the hundreds' shelf copied across, the channels
+  shortened) -> art_source/sweet_insert/box5_insert_tens_shelf.png -> assets/game/box5_insert.webp. A pack of 10 is now
+  16 x 108 px in its channel (was 26 x 176; its picture's proportions kept), so its mithai are about 11 px.
+
+How: tools/lessons.py (T2 h/t/o/num lines and cues; expand removed); app.js HTO_SWEETS HOLE.t / SEAT.t, HTO.digitRow (width), HTO_MAT compose and
+decompose, HTO.mat dropHundreds, HTO_CONTRAST zero cue; style.css .pvh-col.pvh-zlit. card.json, vo_script.json, both html
+rebuilt (CRLF). Cache ?v=20261210g.
+
+# MT03A01_L01_S05 — cover: the moving stars stay off the card (2026-12-10)
+
+User: "in cover page the stars and other element is moving and we click on it that burst, I want it should remain in the bg
+and not come in main rectangular area".
+
+- The drifting stars / sparkles / dots now stay outside the cover card: the hole that hides them behind the card, and the
+  point each one starts from, were still sized for the old 1114 x 456 card - the card is now 1229 x 646, so they drifted
+  over its top and bottom. Hole = the card + 4 px each side (1237 x 654, rounded 44 = the card's 40 px corners + 4).
+- A tap anywhere on the card (or on Swiftie / the speaker on its border) never pops a star; the tap goes to the card as
+  before. Stars in the background around the card still pop when tapped.
+
+How: style.css body.is-start .sg-sky (hole size); app.js FLNMotion.sky avoidBox [1229,646], FLNMotion.skyBurst skips
+taps on .sg-card. Cache ?v=20261210g.
+
 # MT03A01_L01_S05 — T1 labels, T2's sentence line, the game's ones smaller (2026-12-10)
 
 User: "make the ones block little smaller as it still look bigger" and, from the SME: "Update VO on T2: 352 = 300 यानि

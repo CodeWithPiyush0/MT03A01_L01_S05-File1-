@@ -4919,7 +4919,7 @@ const ASSET_SIZES = {
   "assets/game/box3_back.webp": 130444,
   "assets/game/box3_front.webp": 65414,
   "assets/game/box4_back.webp": 106164,
-  "assets/game/box5_insert.webp": 56480,
+  "assets/game/box5_insert.webp": 47154,
   "assets/game/bubble.webp": 64450,
   "assets/game/candy_h.webp": 7724,
   "assets/game/candy_o.webp": 7056,
@@ -5129,11 +5129,11 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_t1_ten.ogg": 25335,
   "assets/voiceover/vo_t2_count.ogg": 20608,
   "assets/voiceover/vo_t2_expand.ogg": 39601,
-  "assets/voiceover/vo_t2_h.ogg": 7645,
+  "assets/voiceover/vo_t2_h.ogg": 13736,
   "assets/voiceover/vo_t2_intro.ogg": 19797,
-  "assets/voiceover/vo_t2_num.ogg": 30572,
-  "assets/voiceover/vo_t2_o.ogg": 7576,
-  "assets/voiceover/vo_t2_t.ogg": 7649,
+  "assets/voiceover/vo_t2_num.ogg": 30796,
+  "assets/voiceover/vo_t2_o.ogg": 11448,
+  "assets/voiceover/vo_t2_t.ogg": 13464,
   "assets/voiceover/vo_t3_done.ogg": 34110,
   "assets/voiceover/vo_t3_h.ogg": 16485,
   "assets/voiceover/vo_t3_intro.ogg": 16274,
@@ -5791,7 +5791,7 @@ function boot(){
       layers:[{rot:0,scale:1},{rot:6.2,scale:0.62},{rot:-6.2,scale:0.55}],
       r0:22, r1:72, size:[0.8,2.6], dur:[18,34], glow:[3.0,4.8],
       opacity:[0.62,0.92], shapes:["s1","s2","s3","s4","s5"], warn:true,
-      avoid:".sg-card", avoidBox:[1114,456], avoidGap:24   // [landing card clear] design px
+      avoid:".sg-card", avoidBox:[1229,646], avoidGap:24   // [landing card clear] design px (user 2026-12-10: the cover card is now 1229 x 646, was 1114 x 456 - stars drifted over it)
     },
     init: function(opts){
       var o = Object.assign({}, this.defaults, opts || {}), res = null;
@@ -5919,6 +5919,12 @@ function boot(){
         document.addEventListener("pointerdown", function(e){
           if(M.still()) return;
           if(!o.when.some(function(c){ return document.body.classList.contains(c); })) return;
+          /* (user 2026-12-10: "it should remain in the bg and not come in main rectangular area") - a tap on the cover
+             card (or Swiftie / the speaker on its border) never pops a star; it goes to the card as usual */
+          var card = document.querySelector(".sg-card");
+          if(card){ if(card.contains(e.target)) return;
+            var cr = card.getBoundingClientRect();
+            if(e.clientX >= cr.left && e.clientX <= cr.right && e.clientY >= cr.top && e.clientY <= cr.bottom) return; }
           var els = sky.querySelectorAll("i:not(.popped)");
           for(var i = 0; i < els.length; i++){
             var el = els[i], r = el.getBoundingClientRect();
@@ -6955,19 +6961,37 @@ const HTO = (function(){
       const BW = 3, IN = 10, l = colX[k] - x + (k === "h" ? 0 : 1.5), r = k === "o" ? W - 2 * BW : colX[k] - x + colW[k] - 1.5;
       const z = add(el, "div", "pvh-vbox pvh-vbox-" + k, "left:" + px(l + IN) + ";width:" + px(r - l - 2 * IN) + ";top:" + px(head + IN) + ";height:" + px(H - 2 * BW - head - 2 * IN));
       c._z = z; return z; };
+    /* (user 2026-12-10: T4's gold frame "its border from left is missing in case of ikai") the frame is its own box, fitted INSIDE
+       what shows of the column - clear of the dividers and of the table's border, which clipped the column's own edges */
+    M.frame = (k, on)=>{ const c = M.col(k); if(!c) return; if(c._fr){ c._fr.remove(); c._fr = null; } if(on === false) return;
+      const BW = 3, l = colX[k] - x + (k === "h" ? 0 : 1.5), r = k === "o" ? W - 2 * BW : colX[k] - x + colW[k] - 1.5;
+      c._fr = add(el, "div", "pvh-zframe", "left:" + px(l) + ";width:" + px(r - l) + ";top:" + px(head) + ";height:" + px(H - 2 * BW - head)); };
     M.bumpZero = k =>{ const z = M.col(k) && M.col(k)._z; if(!z || K.reduce()) return;
       z.animate([{ scale: "1" }, { scale: "1.05", offset: .45 }, { scale: "1" }], { duration: 700, easing: "ease-in-out" }); z.classList.add("pvh-vlit"); setTimeout(()=> z.classList.remove("pvh-vlit"), 1400); };
     M.all = ()=> [el, ...M.list.h, ...M.list.t, ...M.list.o];
     M.fade = ()=> M.all().forEach(e => e.classList.add("pv-gone"));
+    /* (SME 2026-12-10, round 2, T4: "when 0 is removed from 042 and it becomes 42, the table should display only Tens and Ones,
+       and the Hundreds box should be removed") the सैकड़ा head and column fade, the table closes up to दहाई | इकाई and slides
+       (with its blocks) to stay centred where it was */
+    M.dropHundreds = async ms =>{ ms = ms || 1100; const fadeMs = ms * .45, moveMs = ms - fadeMs;
+      const gone = [M.th("h"), M.col("h"), el.querySelector(".pvh-div")].filter(Boolean);
+      gone.forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fadeMs, easing: "ease-out", fill: "forwards" }));
+      await wait(fadeMs); gone.forEach(e => e.remove());
+      [...el.children].forEach(c =>{ const l = parseFloat(c.style.left); if(!isNaN(l)) c.style.left = px(l - hW); });
+      el.style.width = px(W - hW); setXY(el, el._x + hW, el._y);
+      M.x += hW; M.W = W - hW;
+      const dx = -hW / 2;
+      await Promise.all([el, ...M.list.t, ...M.list.o].map(e => glide(e, { x: e._x + dx, y: e._y }, moveMs, false)));
+      M.x += dx; };
     return M;
   }
   /* a digit box under each column (the keypad's boxes mode reads them through D._boxes(), left to right) */
-  function digitRow(par, M, y, size){
-    const sz = size || 70;
+  function digitRow(par, M, y, size, wide){
+    const sz = size || 70, wf = wide || 1.05;   // (wide: T2's boxes hold 300 / 50 / 2 - SME 2026-12-10, round 2)
     const D = add(par, "div", "pvh-digrow", "width:" + px(M.W) + ";height:" + px(sz)); setXY(D, M.x, y);
     D.box = {};
-    KINDS.forEach(k =>{ const b = add(D, "div", "pv-d pvh-dbox pvh-d" + k + " pv-qd", "width:" + px(sz * 1.05) + ";height:" + px(sz) +
-        ";font-size:" + px(sz * .62) + ";left:" + px(M.cx(k) - M.x - sz * .525)); b.textContent = "?"; D.box[k] = b; });
+    KINDS.forEach(k =>{ const b = add(D, "div", "pv-d pvh-dbox pvh-d" + k + " pv-qd", "width:" + px(sz * wf) + ";height:" + px(sz) +
+        ";font-size:" + px(sz * .62) + ";left:" + px(M.cx(k) - M.x - sz * wf / 2)); b.textContent = "?"; D.box[k] = b; });
     D._boxes = ()=> KINDS.map(k => D.box[k]);
     D.set = (k, v)=>{ const b = D.box[k]; b.innerHTML = '<span class="pv-ch">' + v + '</span>'; b.classList.remove("pv-qd"); b.classList.add("pvh-on"); pop(b); K.knock(); };
     return D;
@@ -7324,17 +7348,17 @@ PVModules.HTO_MAT = {
     if(tut) setSwMood("teach"); else { $("navBtn").style.display = "none"; setSwMood("point"); }
     const toLocal = el => G.local(K.centre(el, sc));
 
-    /* ---- deck slide 4: compose 352 - the table alone in the middle; its digit boxes come under it (all of it moving up to
-       stay centred), then the number, then "352 = 300 + 50 + 2" ---- */
+    /* ---- deck slide 4: compose 352 - the table alone in the middle; its boxes come under it (all of it moving up to
+       stay centred) with 300, 50, 2; then they become the number 352 (SME 2026-12-10, round 2: no "352 = 300 + 50 + 2" at the end) ---- */
     if(mode === "compose"){
       const dz = 76, gD = 18, cardH = 86;
       const F = HTO.fit({ cap: D3 }, A.w, A.h - (gD + cardH + 8), 2.6);   // (one row under the table now - the digits, then the number in their place)
       const M = HTO.mat(G, { cx: A.cx, y: 0, s: F.s, hRow: F.hRow, cap: D3 });
       /* (SME 2026-12-09, point 3: "the below number will form one number") the three digit boxes slide together and become ONE
          number card where they stand; it then moves left to start "352 = 300 + 50 + 2" on the same row */
-      const D = HTO.digitRow(G, M, M.H + gD, dz), yCard = M.H + gD + (dz - cardH) / 2;
+      const D = HTO.digitRow(G, M, M.H + gD, dz, 1.75), yCard = M.H + gD + (dz - cardH) / 2;
       const card = HTO.num3(G, n, A.cx, yCard, cardH, "pvh-answer");
-      const E = HTO.expansion(G, n, A.cx, yCard, cardH, true);
+      const PV = { h: 100, t: 10, o: 1 };   // (SME 2026-12-10, round 2: "replace 3 -> 300, 5 -> 50, 2 -> 2")
       [M.el, D, card].forEach(e => e.classList.add("pv-hide"));
       G.centre(A, 0, M.H);
       const join = async ()=>{
@@ -7352,44 +7376,29 @@ PVModules.HTO_MAT = {
         await G.centre(A, 0, M.H + gD + dz, 520); K.show(D);
         for(const k of HTO.KINDS){
           M.lightCol(k);
-          await cu(k, { beat: ()=> M.beatCol(k, k === "o" ? 80 : 100), digit: ()=>{ D.set(k, D3[k]); HTO.flash(D.box[k], 1100); } }, { beat: .3, digit: .75 });
-          if(D.box[k].classList.contains("pv-qd")) D.set(k, D3[k]);
+          await cu(k, { beat: ()=> M.beatCol(k, k === "o" ? 80 : 100), digit: ()=>{ D.set(k, D3[k] * PV[k]); HTO.flash(D.box[k], 1100); } }, { beat: .3, digit: .75 });
+          if(D.box[k].classList.contains("pv-qd")) D.set(k, D3[k] * PV[k]);
           M.lightCol(k, false);
         }
         let joining = null;
         await cu("num", { h: ()=> HTO.flash(D.box.h, 900), t: ()=> HTO.flash(D.box.t, 900), o: ()=> HTO.flash(D.box.o, 900), card: ()=>{ joining = join(); } }, { h: .1, t: .2, o: .3, card: .45 });
         if(joining) await joining; C.guard(); K.show(card); HTO.flash(card, 1200);
-        /* the card moves left to its place in "352 = 300 + 50 + 2", which builds card by card, each lit as it is said */
-        const P = E.parts, at = toLocal(P.n), cc = toLocal(card);
-        PVSFX.move(); await K.glide(card, { x: card._x + (at.x - cc.x), y: card._y + (at.y - cc.y) }, 520, false); C.guard();
-        K.show(P.n); P.n.classList.remove("pv-pop"); card.remove();
-        /* (SME 2026-12-10: "352 = 300 यानि 3 सैकड़ें और 50 यानि 5 दहाइयाँ और 2 यानि 2 इकाइयाँ। Animation: sync VO with numbers
-           (300 + 50 + 2); with blocks (3 सैकड़ें और 5 दहाइयाँ और 2 इकाइयाँ)") as the number is said its part of the sentence
-           comes and lights; as its blocks are said their column lights and its blocks beat - only the place being said */
-        const num = k =>{ HTO.KINDS.forEach(x =>{ M.lightCol(x, false); HTO.lit(P[x], x === k); }); };
-        const blk = k =>{ HTO.KINDS.forEach(x => M.lightCol(x, x === k)); HTO.lit(P[k]); M.beatCol(k, k === "o" ? 80 : 100); };
-        const EXP = { h: .3, hb: .4, t: .55, tb: .65, o: .78, ob: .88 };
-        await cu("expand", { h: ()=>{ K.show(P.eq); K.show(P.h); num("h"); }, hb: ()=> blk("h"),
-                             t: ()=>{ K.show(P.p1); K.show(P.t); num("t"); }, tb: ()=> blk("t"),
-                             o: ()=>{ K.show(P.p2); K.show(P.o); num("o"); }, ob: ()=> blk("o") }, EXP);
-        HTO.KINDS.forEach(k =>{ M.lightCol(k, false); HTO.lit(P[k], false); K.show(P[k]); }); [P.eq, P.p1, P.p2].forEach(e => K.show(e));
-        HTO.fx(C, "expand", { h: ()=> num("h"), hb: ()=> blk("h"), t: ()=> num("t"), tb: ()=> blk("t"), o: ()=> num("o"), ob: ()=> blk("o") }, EXP,   // (the speaker - with its lights)
-               ()=> HTO.KINDS.forEach(k =>{ M.lightCol(k, false); HTO.lit(P[k], false); }));
         GameBus.emit("hto_demo_done", { slide_id: slide.id, n });
         setNavActive(true);
       });
       return;
     }
 
-    /* ---- deck slide 5: decompose 231 - the number alone in the middle; it moves to the left of "231 = 200 + 30 + 1"; the
-       table and the + box come in under it (all of it centred again); the hand builds the hundreds, the child the tens and
+    /* ---- deck slide 5: decompose 231 - the number alone in the middle; it BREAKS into "200 + 30 + 1" where it stands (user
+       2026-12-10: "first we show 231 and then it will be broken down to 200 + 30 + 1 with some cool animation and sfx" - after the
+       SME's "not 231 = 200 + 30 + 1"); the table and the + box come in under it (all of it centred again); the hand builds the hundreds, the child the tens and
        the ones (only that half of the box live); the box goes, the rest centres; the number and its parts lit as said ---- */
     if(mode === "decompose"){
-      const rowH = 82, gT = 22, gB = 20, barH = 104;
-      const F = HTO.fit({ cap: D3 }, A.w, A.h - (rowH + gT + gB + barH), 2.6);
-      const E = HTO.expansion(G, n, A.cx, 0, rowH, true), P = E.parts;
+      const rowH = 82, gT = 22, gB = 20, barH = 104, topH = rowH;
+      const F = HTO.fit({ cap: D3 }, A.w, A.h - (topH + gT + gB + barH), 2.6);
+      const E = HTO.expansion(G, n, A.cx, 0, rowH, false), P = E.parts;
       const top = HTO.num3(G, n, A.cx, 0, rowH, "pvh-top");
-      const M = HTO.mat(G, { cx: A.cx, y: rowH + gT, s: F.s, hRow: F.hRow, cap: D3 });
+      const M = HTO.mat(G, { cx: A.cx, y: topH + gT, s: F.s, hRow: F.hRow, cap: D3 });
       const yBar = M.y + M.H + gB;
       const B = HTO.sources(G, HTO.KINDS, barH); B.place(A.cx, yBar);
       const btn = B; HTO.KINDS.forEach(k => btn[k].classList.add("off"));
@@ -7419,12 +7428,39 @@ PVModules.HTO_MAT = {
         await C.say("intro");
         await cu("num", { card: ()=>{ K.show(top); HTO.flash(top, 1200); } }, { card: .1 });
         K.show(top);
-        /* the number moves to its place in the sentence */
-        const at = toLocal(P.n), cc = toLocal(top);
-        PVSFX.move(); await K.glide(top, { x: top._x + (at.x - cc.x), y: top._y }, 520, false); C.guard();
-        K.show(P.n); P.n.classList.remove("pv-pop"); top.classList.add("pv-hide"); K.show(P.eq);
+        /* it breaks: the number swells and trembles (a rising buzz), cracks with a flash and a whoosh, its card is gone and its
+           three digits spring apart to where 200, 30 and 1 will stand. Then, as the line says each part, the digit grows into it:
+           its card pops round it and its zeros tumble in one by one (a pop each); a + pops in before 30 and before 1 */
+        const loose = {}, fs = parseFloat(top.style.fontSize) || rowH * .7, fsP = rowH * .62;
+        const breakUp = async ()=>{
+          const shiver = top.animate([{ scale: "1", rotate: "0deg" }, { scale: "1.08", rotate: "-2deg", offset: .25 }, { scale: "1.1", rotate: "2deg", offset: .5 },
+            { scale: "1.12", rotate: "-2deg", offset: .75 }, { scale: "1.14", rotate: "0deg" }], { duration: 700, easing: "ease-in", fill: "forwards" });
+          try{ _tone([330, 392, 494, 587], "triangle", .5, .05); }catch(e){}
+          await shiver.finished.catch(()=>{}); C.guard();
+          HTO.KINDS.forEach(k =>{ const c = toLocal(top.digit(k));
+            const d = K.add(G, "span", "pvh-loose pvh-n pvh-n" + k, "left:" + K.px(c.x) + ";top:" + K.px(c.y) + ";font-size:" + K.px(fs * 1.14));
+            d.textContent = top.digit(k).textContent; d._x = c.x; d._y = c.y; loose[k] = d; });
+          const cc = toLocal(top); HTO.burst(G, cc.x, cc.y, 120);
+          try{ playSfxFile("sfx_whoosh", .45); PVSFX.magic(); }catch(e){}
+          top.animate([{ opacity: 1, scale: "1.14" }, { opacity: 0, scale: "1.5" }], { duration: 260, easing: "ease-out", fill: "forwards" });
+          setTimeout(()=> top.classList.add("pv-hide"), 270);
+          await Promise.all(HTO.KINDS.map((k, j)=>{ const d = loose[k], to = toLocal(P[k].querySelector(".pvh-dg0"));
+            return d.animate([{ translate: "0px 0px", scale: "1", rotate: "0deg" },
+                              { translate: (to.x - d._x) * .55 + "px " + (-34 - (j === 1 ? 14 : 0)) + "px", scale: "1.15", rotate: (j - 1) * 14 + "deg", offset: .5 },
+                              { translate: (to.x - d._x) + "px " + (to.y - d._y) + "px", scale: String(fsP / (fs * 1.14)), rotate: "0deg" }],
+              { duration: 620, delay: j * 60, easing: "cubic-bezier(.3,.7,.35,1)", fill: "forwards" }).finished.catch(()=>{}); }));
+          C.guard(); };
+        const grow = k =>{ const d = loose[k]; if(!d) return; loose[k] = null;
+          const zs = [...P[k].querySelectorAll(".pvh-dg")].slice(1);
+          zs.forEach(z => z.style.opacity = "0");
+          K.show(P[k]); d.remove(); try{ PVSFX.appear(); }catch(e){}
+          zs.forEach((z, i)=> setTimeout(()=>{ z.style.opacity = "";
+            z.animate([{ scale: "0", translate: "-0.4em 0", rotate: "-90deg" }, { scale: "1.25", offset: .6 }, { scale: "1", translate: "0 0", rotate: "0deg" }],
+                      { duration: 380, easing: "cubic-bezier(.3,1.4,.5,1)" }); try{ PVSFX.pop(); }catch(e){} }, 220 + i * 200)); };
+        await breakUp();
         const sayP = k => HTO.KINDS.forEach(x => HTO.lit(P[x], x === k));
-        await cu("sent", { h: ()=>{ K.show(P.h); sayP("h"); }, t: ()=>{ K.show(P.p1); K.show(P.t); sayP("t"); }, o: ()=>{ K.show(P.p2); K.show(P.o); sayP("o"); } }, { h: .4, t: .62, o: .85 });
+        await cu("sent", { h: ()=>{ grow("h"); sayP("h"); }, t: ()=>{ K.show(P.p1); grow("t"); sayP("t"); }, o: ()=>{ K.show(P.p2); grow("o"); sayP("o"); } }, { h: .4, t: .62, o: .85 });
+        HTO.KINDS.forEach(grow);
         HTO.KINDS.forEach(k =>{ K.show(P[k]); HTO.lit(P[k], false); }); K.show(P.p1); K.show(P.p2);
         /* (user build 5: "the plus button should appear when we have to make blocks, so first numbers will appear then table
            then buttons") the table comes in as the sentence moves up to make room; the + box only when the blocks are to be made */
@@ -7447,7 +7483,7 @@ PVModules.HTO_MAT = {
         fin = true; busy = true; stopNudge(); B.bar.classList.add("pv-gone");
         /* the box goes; the sentence and the table grow into the room it leaves (as G2), centred */
         await HTO.grow(G, A, M.y + M.H, M.W); C.guard();
-        const doneFx = { num: ()=>{ HTO.flash(P.n, 1100); setSwMood("happy"); },
+        const doneFx = { num: ()=>{ HTO.KINDS.forEach(k => HTO.flash(P[k], 1100)); setSwMood("happy"); },
                          h: ()=>{ HTO.flash(P.h, 900); M.beatCol("h", 120); }, t: ()=>{ HTO.flash(P.t, 900); M.beatCol("t", 90); }, o: ()=>{ HTO.flash(P.o, 900); M.beatCol("o", 80); } },
               doneFb = { num: .15, h: .32, t: .45, o: .56 };
         HTO.fx(C, "done", doneFx, doneFb, ()=> setSwMood("teach"));   // (user 2026-12-09: the speaker - with its lights)
@@ -7691,9 +7727,13 @@ PVModules.HTO_CONTRAST = {
       await cu("n" + i, { h: ()=> put("h"), t: ()=> put("t"), o: ()=> put("o") }, { h: .15, t: .4, o: .7 });
       HTO.KINDS.forEach(k =>{ const dg = card.digit(k); if(dg && dg.classList.contains("pvh-ghost")) put(k); });
       const z = zeroOf(n);
-      await cu("z" + i, { zero: ()=>{ const dg = card.digit(z); HTO.lit(dg); M.bumpZero(z); try{ _tone([660, 990], "sine", .3, .08); }catch(e){} } }, { zero: .35 });
-      if(n < 100){ const dg = card.digit("h"); HTO.lit(dg, false); dg.classList.add("pvh-drop"); PVSFX.unpop(); await C.wait(700); dg.remove(); await C.wait(300); }
-      else { await C.wait(500); HTO.lit(card.digit(z), false); }
+      /* (SME 2026-12-10, round 2: "When the VO plays «… शून्य बताता है कि …», the corresponding place value box should be
+         highlighted") on «शून्य» its column lights (head and box) and stays lit to the end of the line */
+      const zcol = on =>{ M.lightCol(z, on); M.frame(z, on); if(on) M.beatHead(z); };
+      await cu("z" + i, { zero: ()=>{ const dg = card.digit(z); HTO.lit(dg); zcol(true); M.bumpZero(z); try{ _tone([660, 990], "sine", .3, .08); }catch(e){} } }, { zero: .35 });
+      if(n < 100){ const dg = card.digit("h"); await C.wait(300); zcol(false); HTO.lit(dg, false); dg.classList.add("pvh-drop"); PVSFX.unpop(); await C.wait(700); dg.remove(); await C.wait(200);
+        PVSFX.move(); await M.dropHundreds(1100); C.guard(); await C.wait(700); }
+      else { await C.wait(500); zcol(false); HTO.lit(card.digit(z), false); }
       PVSFX.move(); G.animate([{ opacity: 1 }, { opacity: 1, offset: .2 }, { opacity: 0, offset: .8 }, { opacity: 0 }], { duration: 1100, easing: "ease-in-out", fill: "forwards" }); await K.glide(G, { x: -OFF * .45, y: G._y }, 1100, false); C.guard();
       G.remove();
     }
@@ -8351,8 +8391,14 @@ PVModules.HTO_SWEETS = {
     const lean = (k, u, a, b)=> Math.atan((fx(k, u, b) - fx(k, u, a)) / (b - a)) * 180 / Math.PI;
     /* the hollows (x: the middle of the foot, y: the foot, w/h, sk: the lean) */
     const HOLE = {
-      h: { n: 3, at: j =>{ const u = (j + .5) / 3; return { x: fx("h", u, 190), y: 190, w: 166, h: 110, sk: lean("h", u, 80, 190) }; } },
-      t: { n: 9, at: j =>{ const u = (j + .5) / 9; return { x: fx("t", u, 190), y: 190, w: 24, h: 174, sk: lean("t", u, 16, 190) }; } },
+      /* (user 2026-12-10: "make the hundred and tens compartment little bigger as the box added is bigger than compartment") the
+         shelf behind them thinner, the bays and channels deeper: 55 -> 190 (were 80 / 86 -> 190), so a box of 100 (top at 57) and a
+         pack of 10 (top at 57) sit inside them. tools/insert_tens_shelf.py re-shapes Codex's picture so (split row 316) */
+      h: { n: 3, at: j =>{ const u = (j + .5) / 3; return { x: fx("h", u, 190), y: 190, w: 166, h: 135, sk: lean("h", u, 55, 190) }; } },
+      /* (SME 2026-12-10, round 2, their picture of the box: the tens as the hundreds - a flat shelf at the back, the 9 channels
+         short in front of it, level with the bays: 86 -> 190, was 16 -> 190. box5_insert's tens re-made so by
+         tools/insert_tens_shelf.py from Codex's picture, art_source/sweet_insert/box5_insert_tens_shelf.png) */
+      t: { n: 9, at: j =>{ const u = (j + .5) / 9; return { x: fx("t", u, 190), y: 190, w: 24, h: 135, sk: lean("t", u, 55, 190) }; } },
       o: { n: 10, at: j =>{ const r = Math.floor(j / 2), cy = 32 + r * 34.5; return { x: fx("o", j % 2 ? .72 : .28, cy), y: cy + 9, w: 34, h: 18, sk: 0, r }; } } };
     /* (SME 2026-12-10: "the sweets' size looks comparatively inconsistent - ones bigger, tens a little smaller, hundreds the
        smallest ... adjust it up to some extent") one mithai inside each, on screen: was about 13 px in a box of 100, 21 px in
@@ -8363,7 +8409,10 @@ PVModules.HTO_SWEETS = {
     const SEAT = {
       h: i =>{ const bay = i % 3, lv = Math.floor(i / 3), H = HOLE.h.at(bay);
         return { x: H.x + lv * [3, 0, -2][bay], y: 190 - lv * 27, w: 164, h: 133, z: lv + 1, sk: H.sk }; },
-      t: i =>{ const H = HOLE.t.at(i); return { x: H.x, y: 191, w: 26, h: 176, z: 1, sk: H.sk }; },
+      /* (user 2026-12-10: "the tens slot is not in the level of hundred, and tens sweet looks smaller") a pack of 10 stands as tall
+         as a box of 100 (its top level with theirs, y 57) in its channel - as a box of 100 stands up out of its bay - and as wide
+         as its picture's proportions (88 x 600) allow: 20 x 134 (was 16 x 108) */
+      t: i =>{ const H = HOLE.t.at(i); return { x: H.x, y: 191, w: 20, h: 134, z: 1, sk: H.sk }; },
       o: i =>{ const H = HOLE.o.at((4 - Math.floor(i / 2)) * 2 + i % 2); return { x: H.x, y: H.y - 3, w: 26, h: 22, z: 2 + H.r, sk: 0 }; } };
     /* (user 2026-12-10: "make the ones block little smaller as it still looks bigger") a loose one 31 -> 26 px wide (its mithai
        about 24 px - next to 20.5 in a pack of 10 and 14.5 in a box of 100); it sits inside its cup, the cup's rim round it */

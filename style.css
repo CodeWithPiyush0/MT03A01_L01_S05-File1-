@@ -1450,11 +1450,12 @@ body.is-end{background:#FDE9A8;}
        the frame's ~46px outer radius + 4) keeps the corners honest; it scales
        uniformly with --scale so the radius never distorts. Pairs with the sky-drift
        change in app.js that starts every lane just outside this box. --- */
+/* (user 2026-12-10) hole resized to the new cover card: 1229 x 646 + 4 px each side, rx 44 = its 40 px radius + 4 */
 body.is-start .sg-sky{
-  --sg-hole-w:calc(1122px * var(--scale,1));
-  --sg-hole-h:calc(464px * var(--scale,1));
-  -webkit-mask-image:linear-gradient(#000,#000),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1122 464'%3E%3Crect width='1122' height='464' rx='50'/%3E%3C/svg%3E");
-          mask-image:linear-gradient(#000,#000),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1122 464'%3E%3Crect width='1122' height='464' rx='50'/%3E%3C/svg%3E");
+  --sg-hole-w:calc(1237px * var(--scale,1));
+  --sg-hole-h:calc(654px * var(--scale,1));
+  -webkit-mask-image:linear-gradient(#000,#000),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1237 654'%3E%3Crect width='1237' height='654' rx='44'/%3E%3C/svg%3E");
+          mask-image:linear-gradient(#000,#000),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1237 654'%3E%3Crect width='1237' height='654' rx='44'/%3E%3C/svg%3E");
 }
 
 /* landing title (लंबाई मापना) nudged up a touch (review 2026-09-28). position:relative + top moves
@@ -3279,6 +3280,14 @@ html.dev-frame169 .stage-wrap::after{content:"";position:absolute;inset:0;pointe
 .sg-card .sg-btn.sg-btn--art.sg-btn--play:not(.sg-waiting) img{filter:none;}
 /* (SME 2026-12-09, point 4) T4's empty column: no box - it tints a moment as the line says «कोई … नहीं» */
 .pvh-col.pvh-col-lit{background:rgba(245,179,1,.16);}
+/* (SME 2026-12-10, round 2, T4) the zero's place lit while «… शून्य बताता है …» plays: a gold frame and tint, its own box inside
+   what shows of the column (user 2026-12-10: the column's own left edge went under the divider) */
+.pvh-zframe{position:absolute;box-sizing:border-box;border:5px solid #F5B301;background:rgba(245,179,1,.2);pointer-events:none;
+  animation:pvhZf .25s ease-out both;}
+@keyframes pvhZf{from{opacity:0;}to{opacity:1;}}
+/* (user 2026-12-10, T3) the digits of 231 as it breaks apart, flying to 200 / 30 / 1 */
+.pvh-loose{position:absolute;transform:translate(-50%,-50%);font-family:var(--font-hi);font-weight:800;line-height:1;z-index:8;pointer-events:none;
+  text-shadow:0 3px 0 rgba(255,255,255,.9),0 0 14px rgba(255,214,90,.9);}
 /* (SME 2026-12-09, point 6) G2's + box with a − on each half: [− block +], the two of the same make; each its own button */
 .pv-src-bar.pvh-srcbar.pvh-pm .pv-src{padding:0 16px;gap:12px;cursor:default;}
 .pv-src-bar.pvh-srcbar.pvh-pm .pv-src:active{translate:none;}

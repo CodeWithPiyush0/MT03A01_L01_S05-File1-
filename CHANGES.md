@@ -1,3 +1,12 @@
+# MT03A01_L01_S05 — game: no «नमस्ते» in its opening line (2026-12-10)
+
+User: "remove namaste from the game part as in the beginning of file it already said namaste".
+
+- The game's opening line is now «मिठाई फ़ैक्टरी में ऑर्डर आए हैं। चलिए, ऑर्डर पैक करते हैं!» (was «नमस्ते! मिठाई …»). The cover's
+  «नमस्ते दोस्त! …» is the only greeting now. vo_gs_hi is a new Edge TTS stand-in (it was one before too; to be recorded).
+
+How: tools/lessons.py (vo_gs_hi); card.json, vo_script.json, both html rebuilt (CRLF), lesson_vo_manifest.xlsx. Cache ?v=20261210k.
+
 # MT03A01_L01_S05 — T4 last screen: 42's table without the सैकड़ा column (2026-12-10)
 
 SME: "T4 ki last screen me jaha 3 tables aati hain… 42 wali me saikra wala column hatado".

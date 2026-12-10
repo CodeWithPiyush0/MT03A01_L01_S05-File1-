@@ -5100,7 +5100,7 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_gs_demo.ogg": 43979,
   "assets/voiceover/vo_gs_demo2.ogg": 23618,
   "assets/voiceover/vo_gs_end.ogg": 26315,
-  "assets/voiceover/vo_gs_hi.ogg": 25751,
+  "assets/voiceover/vo_gs_hi.ogg": 20649,
   "assets/voiceover/vo_gs_intro1.ogg": 20896,
   "assets/voiceover/vo_gs_intro2.ogg": 33521,
   "assets/voiceover/vo_gs_intro3.ogg": 24597,

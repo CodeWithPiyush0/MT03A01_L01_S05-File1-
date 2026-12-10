@@ -213,7 +213,8 @@ ROUNDS = [{"n": 342, "show": "num", "word": "तीन सौ बयालीस
 # (build 8, user 2026-12-08: "trim the introduction" and "in the first level Swiftie fills the hundreds row, showing how
 # to add": one short hello, then on the first order Swiftie puts the 3 boxes of 100 in himself, counting, and hands over.
 # vo_gs_intro1/2/3 are no longer used.)
-game_au = {"intro": vo("vo_gs_hi", "नमस्ते! मिठाई फ़ैक्टरी में ऑर्डर आए हैं। चलिए, ऑर्डर पैक करते हैं!"),
+# (user 2026-12-10: "remove namaste from the game part as in the beginning of file it already said namaste")
+game_au = {"intro": vo("vo_gs_hi", "मिठाई फ़ैक्टरी में ऑर्डर आए हैं। चलिए, ऑर्डर पैक करते हैं!"),
            "demo": vo("vo_gs_demo", "ऑर्डर है, तीन सौ बयालीस। सौ मिठाइयों का एक डिब्बा, सैकड़ा। तीन सौ के लिए, तीन डिब्बे — एक, दो, तीन!"),
            "demo2": vo("vo_gs_demo2", "अब आपकी बारी! दस मिठाइयों के पैकेट, और एक-एक मिठाई रखिए।"),
            "ask": vo("vo_gs_ask", "ऑर्डर देखिए, और बड़े डिब्बे में उतनी मिठाइयाँ रखिए।"),

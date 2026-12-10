@@ -75,7 +75,9 @@ slides.append({
               "t": vo("vo_t2_t", "यहाँ पाँच दहाइयाँ हैं।"),
               "o": vo("vo_t2_o", "यहाँ दो इकाइयाँ हैं।"),
               "num": vo("vo_t2_num", "अंक तीन, पाँच और दो से बनी संख्या तीन सौ बावन। इसे संख्या की रचना कहते हैं।"),
-              "expand": vo("vo_t2_expand", "तीन सौ बावन यानी तीन सौ, और पचास, और दो।")},
+              # (SME 2026-12-10: "Update VO on T2: 352 = 300 यानि 3 सैकड़ें और 50 यानि 5 दहाइयाँ और 2 यानि 2 इकाइयाँ।" - "=" said
+              # बराबर; यानि -> यानी, सैकड़ें -> सैकड़े as everywhere in this file)
+              "expand": vo("vo_t2_expand", "तीन सौ बावन बराबर तीन सौ, यानी तीन सैकड़े, और पचास, यानी पाँच दहाइयाँ, और दो, यानी दो इकाइयाँ।")},
     "data": {"n": 352, "mode": "compose"}})
 
 # deck slide 5 - Tutorial 3: decompose 231 (its heading "संख्या को तोड़िए" removed too - user 2026-12-07: the deck's mockups show none)
@@ -323,8 +325,9 @@ CUES = {
            "o": {"beat": F(A("T2", "o"), "दो"), "digit": F(A("T2", "o"), "हैं")},
            "num": {"h": F(A("T2", "num"), "तीन"), "t": F(A("T2", "num"), "पाँच"), "o": F(A("T2", "num"), "दो"),
                    "card": F(A("T2", "num"), "तीन सौ")},
-           "expand": {"h": F(A("T2", "expand"), "तीन सौ", after="यानी"), "t": F(A("T2", "expand"), "पचास"),
-                      "o": F(A("T2", "expand"), "दो", after="पचास")}},
+           "expand": {"h": F(A("T2", "expand"), "तीन सौ", after="बराबर"), "hb": F(A("T2", "expand"), "तीन सैकड़े"),
+                      "t": F(A("T2", "expand"), "पचास"), "tb": F(A("T2", "expand"), "पाँच दहाइयाँ"),
+                      "o": F(A("T2", "expand"), "दो", after="पचास"), "ob": F(A("T2", "expand"), "दो इकाइयाँ")}},
     "T3": {"num": {"card": F(A("T3", "num"), "दो सौ")},
            # (user 2026-12-09) the table's heads pulse as the line names them
            "table": {"h": F(A("T3", "table"), "सैकड़ा"), "t": F(A("T3", "table"), "दहाई"), "o": F(A("T3", "table"), "इकाई")},

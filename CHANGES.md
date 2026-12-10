@@ -1,3 +1,90 @@
+# MT03A01_L01_S05 — T1 labels, T2's sentence line, the game's ones smaller (2026-12-10)
+
+User: "make the ones block little smaller as it still look bigger" and, from the SME: "Update VO on T2: 352 = 300 यानि
+3 सैकड़ें और 50 यानि 5 दहाइयाँ और 2 यानि 2 इकाइयाँ। Animation: Sync VO with numbers (300 + 50 + 2); with blocks (3 सैकड़ें
+और 5 दहाइयाँ और 2 इकाइयाँ।) / In T1, Replace text with: 1 सैकड़ा = 100   1 दहाई = 10   1 इकाई = 1".
+
+- T1: the three labels now read «1 सैकड़ा = 100», «1 दहाई = 10», «1 इकाई = 1» (were «10 दहाइयाँ = 1 सैकड़ा = 100»,
+  «10 इकाइयाँ = 1 दहाई», «1 इकाई»).
+- T2: the last line is now «तीन सौ बावन बराबर तीन सौ, यानी तीन सैकड़े, और पचास, यानी पाँच दहाइयाँ, और दो, यानी दो
+  इकाइयाँ।» ("=" said बराबर; यानि -> यानी, सैकड़ें -> सैकड़े as in the rest of the lesson). In sync with it: on «तीन सौ» the
+  300 of "352 = 300 + 50 + 2" comes and lights; on «तीन सैकड़े» the hundreds column lights and its blocks beat; the same for
+  50 / «पाँच दहाइयाँ» and 2 / «दो इकाइयाँ». The speaker button replays it with the same lights.
+  vo_t2_expand was a recording; it is now an Edge TTS stand-in (vo_source/edge_tts/vo_t2_expand.mp3) - to be recorded
+  (lesson_vo_manifest.xlsx marks it STAND-IN).
+- The game: a loose one in the box 31 -> 26 px wide (its mithai about 24 px, next to 20.5 in a pack of 10 and 14.5 in a box
+  of 100); it sits inside its cup.
+
+How: app.js - HTO_MEET labels; HTO_MAT compose "expand" cues h/hb/t/tb/o/ob; HTO_SWEETS SEAT.o. tools/lessons.py - the line
+and its cues (card.json, vo_script.json, both html rebuilt). Cache ?v=20261210f.
+Validation (muted headless Chrome): T1 to its end (the new labels); T2's line frame by frame (each number, then its blocks,
+in step with the words); the game box at 999; no errors.
+
+# MT03A01_L01_S05 — the game: no progress bar; «इकाई» centred on its compartment (2026-12-10)
+
+User: "remove the progress bar, and the "inkai" text is not positioned better, it should be in the center top of compartment (box)".
+
+- The «ऑर्डर 1-2-3-4» progress pill (top left of the game) is removed, from the intro to the end.
+- The «इकाई» tag now sits at the top middle of the ones compartment as drawn on the box (it was centred on the
+  compartment's code box, which runs further right than the drawn rim).
+
+How: app.js - HTO_SWEETS: PROG / progress() and its calls removed. style.css - .sf-prog / .sf-pg-* removed;
+.sf-c-o .sf-tag left 70px -> 38px. Cache ?v=20261210e.
+Validation (muted headless Chrome): all 4 orders played and packed to the end; no pill at any point; the tag centred; no errors.
+
+# MT03A01_L01_S05 — the game: Codex's insert in the box, new fill order, no swirl (2026-12-10)
+
+User: "I've generated the assets now use it / and in hundred blocks first we fill the slot then it will stack one upon
+another, in ones filling will start from bottom / also remove the swirl transition".
+
+- The box's insert is now Codex's picture (assets/game/box5_insert.webp, from art_source/sweet_insert/box5_insert.png): the
+  3 bays, 9 channels and 10 cups are painted; the code-drawn hollows and wall shades are gone. The sweets sit on the same
+  places as before (the picture was made on that guide).
+- सैकड़ा: one box of 100 in each of the 3 bays first, then a 2nd on each, then a 3rd (was: a bay filled before the next).
+- इकाई: the front (bottom) row of cups first, left to right, then the row behind it (was: the back row first).
+- The candy-swirl scene change after Swiftie's hello is removed: the scene changes straight to the table.
+  (assets/game/swirl.webp is no longer used or preloaded; the file is left in place.)
+
+How: app.js - HTO_SWEETS: makeBox puts box5_insert over box4_back; insert() removed; SEAT.h / SEAT.o order; wipe() and the
+swirl removed; preload lists. style.css - .sf-insert in; .sf-ins/.sf-cav/.sf-wall and .sf-wipe/.sf-swirl out.
+Cache ?v=20261210d. Validation (muted headless Chrome): intro -> table with no swirl; boxes 000 / 401 / 523 / 999 checked;
+all 4 orders played and packed, the lid over the insert; no errors.
+
+# MT03A01_L01_S05 — the game's sweet box: the sweets' sizes brought closer (2026-12-10)
+
+SME (via the user): "the sweets size looks comparatively inconsistent, ones look bigger, tens little smaller than ones and
+hundred looks smallest, yes it will happen but we need to adjust it up to some extent".
+
+One mithai, as it looks in the box: was about 13 px in a box of 100, 21 px in a pack of 10, 43 px loose (1 : 1.6 : 3.2).
+Now about 14.5 / 20.5 / 29 px (1 : 1.4 : 2):
+- a loose one (इकाई) is smaller (46 -> 31 px wide), in a smaller cup; the 2 x 5 cups still fill the place;
+- a box of 100 is as wide as its bay allows (154 -> 164 px), the bays a little bigger to match;
+- a pack of 10 at its picture's own proportions (27 -> 26 px wide; it already fills its place).
+Fully equal is not possible in this box: 3 boxes of 100 must fit side by side. The buttons under the box are not changed.
+
+How: app.js - HTO_SWEETS HOLE / SEAT sizes. The Codex insert request (ROUND 4) and its guide updated to the new hollows.
+Cache ?v=20261210c. Validation (muted headless Chrome): boxes 000 / 357 / 999 checked, no errors.
+
+# MT03A01_L01_S05 — the game's sweet box: a moulded insert, every sweet in its own hollow (2026-12-10)
+
+User (SME: "it should look realistic, the way it looks in a real box of sweets - the arrangement, not the assets - each
+should fit there perfectly"): "ok go ahead with A+B as you suggested, and if new assets needed then add it in codex file".
+
+The box (slide GAME) now has a moulded insert, measured on the box picture so it fills each compartment's floor edge to edge:
+- सैकड़ा: 3 square bays across the whole floor. A bay is filled (up to 3 boxes of 100, stacked) before the next one is used.
+- दहाई: 9 long channels across the whole floor, filled left to right. Each pack leans with the box's perspective.
+- इकाई: 10 round cups in 2 x 5, like a ten-frame, filled back row first, left to right.
+- The empty hollows stay in sight; the walls throw a soft shade on the floor (light from the top left).
+- A sweet that flies in settles into its hollow: a short drop, a little squash, then still.
+Unchanged: the counts, the maximum of 9 per place, the buttons, the hints, the lid and ribbon, the ending.
+
+How: app.js - HTO_SWEETS: FL (each floor measured on box4_back), HOLE (the hollows), SEAT (each sweet's place in its hollow),
+insert() in makeBox, the settle in addUnit. style.css - .sf-ins / .sf-wall / .sf-wall-b / .sf-cav-h|t|o. Cache ?v=20261210b.
+New art asked for: CODEX_ASSETS.md ROUND 4 - box5_insert.png (the insert as a picture, with the placement guide
+art_source/sweet_insert/insert_guide.png); until it arrives the hollows are drawn in code.
+Validation (muted headless Chrome): boxes 000 / 342 / 357 / 405 / 999 checked; all 4 orders played and packed, the lid,
+ribbon and ending as before; no errors.
+
 # MT03A01_L01_S05 — T4: no box in an empty column (2026-12-10)
 
 User: "remove the box from the column where we have no blocks".

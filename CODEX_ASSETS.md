@@ -1,3 +1,39 @@
+# Art for the game «मिठाई फ़ैक्टरी» — ROUND 4 (2026-12-10) — the moulded insert in the sweet box — prompt for Codex
+
+**DONE (2026-12-10):** `art_source/sweet_insert/box5_insert.png` (2080 × 900, registered to the guide), exported
+`assets/game/box5_insert.webp` and wired in; it replaces the code-drawn hollows.
+
+Asked for by the SME: the box should look like a real sweet box, every sweet fitting its place exactly. The game now has a
+moulded insert with a hollow cut for each sweet (3 square bays for the boxes of 100, 9 long channels for the packs of 10,
+10 round cups in 2 rows of 5 for the single sweets). Today the hollows are drawn in code (soft shaded shapes); this picture
+replaces them. Put the PNG in `art_source/sweet_insert/`; I convert it to WebP and wire it in.
+
+**Placement guide (use it):** `art_source/sweet_insert/insert_guide.png` — `box4_back` at 2080 × 900 with every hollow
+outlined exactly where the game puts the sweets (blue: the 3 bays, green: the 9 channels, orange: the 10 cups; thin pink:
+each compartment's floor). The insert must match these outlines; the sweets are placed on them by code.
+
+## `box5_insert.png`, 2080 × 900 (the same canvas as `box4_back.webp`, so it lies on it exactly)
+
+> The moulded cream paper-pulp / card insert that lies **on the floor** of the open sweet box `assets/game/box4_back.webp`
+> (edit on top of that picture so it lines up, then remove the box itself: **only the insert stays**, transparent
+> everywhere else). Exactly the style of the box and the game (Treat Town style: soft, glossy 3D cartoon, rounded shapes,
+> clean outlines). Soft light from the top left.
+> - **Colour:** warm cream `#F6E3C8` / `#EFD3AE`, a little lighter than the box's floor, a very fine matte paper texture.
+> - **It fills the three floors** (the thin pink outlines in the guide) and stops at the gold walls and dividers — it does
+>   not cover them. Same perspective as the box: the side walls lean in toward the back.
+> - **Hundreds (left, blue):** 3 shallow square bays side by side, each the blue outline: their fronts on the front edge
+>   of the floor (y = 600), their backs at y ≈ 380; flat insert behind them up to the back wall.
+> - **Tens (middle, green):** 9 long, narrow, round-ended channels, each the green outline (about 48 px wide, from y = 252
+>   to y = 600), thin raised ridges between them, leaning with the box's perspective as drawn.
+> - **Ones (right, orange):** 10 round cups in 2 columns × 5 rows, each cup the orange oval (68 × 36 px), like an egg
+>   tray / ten-frame; the flat insert between the cups, with thin raised ridges.
+> - Each hollow: a soft shadow on its top-left inner side, a lit lower-right inner side, a thin lit rim — clearly sunk into
+>   the insert, but **empty** (no sweets in it). No text. Nothing cropped.
+
+(Why so exact: the code seats each sweet on its outline. A hollow in another place would show a sweet half out of its cup.)
+
+---
+
 # Art for the game «मिठाई फ़ैक्टरी» — ROUND 3 (2026-12-09) — prompt for Codex
 
 **DONE (2026-12-09):** Generated `art_source/codex3/sf_pole.png` (200 × 1220, transparent), exported

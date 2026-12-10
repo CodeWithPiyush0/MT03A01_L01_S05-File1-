@@ -1,0 +1,65 @@
+{
+  "canvas": [
+    2080,
+    900
+  ],
+  "hasAlpha": true,
+  "counts": {
+    "hundredBays": 3,
+    "tenChannels": 9,
+    "oneCups": 10
+  },
+  "registration": "Generated raster resampled to floor boundaries, bay divider landmarks and the guide cup centres/extents; no shapes generated procedurally.",
+  "cupCentres": [
+    [
+      {
+        "x": 1746.244558659218,
+        "y": 284
+      },
+      {
+        "x": 1843.5956648044694,
+        "y": 284
+      }
+    ],
+    [
+      {
+        "x": 1755.520625698324,
+        "y": 353
+      },
+      {
+        "x": 1856.9084245810056,
+        "y": 353
+      }
+    ],
+    [
+      {
+        "x": 1764.7966927374302,
+        "y": 422
+      },
+      {
+        "x": 1870.221184357542,
+        "y": 422
+      }
+    ],
+    [
+      {
+        "x": 1774.0727597765363,
+        "y": 491
+      },
+      {
+        "x": 1883.5339441340782,
+        "y": 491
+      }
+    ],
+    [
+      {
+        "x": 1783.3488268156425,
+        "y": 560
+      },
+      {
+        "x": 1896.8467039106145,
+        "y": 560
+      }
+    ]
+  ]
+}

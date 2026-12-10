@@ -3077,7 +3077,7 @@ body.vo-busy #slideHost .pvh-srcbar .pv-src{pointer-events:none !important;}
 
 /* ==================== [sweet factory] the game - «मिठाई फ़ैक्टरी» (app.js PVModules.HTO_SWEETS; build 6, reworked in builds 7-9; art by Codex since build 9) ====================
    Treat Town's plain wall; the world (.sf-cam: the machine, the belt, the boxes, the veil) is stage px and only pans; the UI
-   (.sf-ui) stands over it; .sf-wipe is Treat Town's candy-swirl scene change. The sweets are CSS until their art is made. */
+   (.sf-ui) stands over it (user 2026-12-10: the candy-swirl scene change removed). The sweets are CSS until their art is made. */
 html:has(.sf),body:has(.sf){overflow:clip;}
 .sf{left:0;top:0;width:1333px;height:750px;overflow:hidden;overflow:clip;font-family:var(--font-hi);color:#012F76;}
 .sf > *{position:absolute;}
@@ -3128,7 +3128,7 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-box{position:absolute;width:1040px;height:450px;}
 /* build 11: Codex's box in layers (box2_*, half size): the back (walls, floor, dividers) · the compartments with the sweets ·
    the front wall (hides their feet) · the lid (drops on) · the ribbon · the number on the front wall's label */
-.sf-bk,.sf-fw,.sf-lid,.sf-ribbon,.sf-ribbon img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
+.sf-bk,.sf-insert,.sf-fw,.sf-lid,.sf-ribbon,.sf-ribbon img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
 .sf-bk{z-index:0;filter:drop-shadow(0 20px 20px rgba(0,0,0,.38));}
 .sf-fw{z-index:2;filter:drop-shadow(0 16px 16px rgba(0,0,0,.32));pointer-events:none;}
 .sf-lid{z-index:3;opacity:0;pointer-events:none;}
@@ -3138,7 +3138,8 @@ html:has(.sf),body:has(.sf){overflow:clip;}
   clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);}
 .sf-c-h .sf-tag{background:#1E56B8;} .sf-c-t .sf-tag{background:#2E7D0F;} .sf-c-o .sf-tag{background:#C46A00;}
 .sf-tag{font-size:24px;padding:0 20px;top:-70px;}
-.sf-c-o .sf-tag{left:70px;}
+/* (user 2026-12-10: «इकाई» at the top middle of its compartment) the middle of the ones place's rim as drawn (box x 898) */
+.sf-c-o .sf-tag{left:38px;}
 .sf-slots{position:absolute;inset:0;}
 .sf-box .sf-u{position:absolute;transform-origin:50% 100%;filter:drop-shadow(0 2px 1px rgba(90,50,10,.22));}
 .sf-box .sf-u::before{content:"";position:absolute;left:7%;right:7%;bottom:-2px;height:5px;z-index:-1;
@@ -3148,7 +3149,9 @@ html:has(.sf),body:has(.sf){overflow:clip;}
   transform-origin:50% 100%;filter:drop-shadow(0 3px 2px rgba(80,48,16,.26));pointer-events:none;}
 .sf-tag{transition:opacity .3s;} .sf-closed .sf-tag{opacity:0;}
 .sf-shut .sf-comp{visibility:hidden;}
-.sf-shut .sf-bk{visibility:hidden;}
+.sf-shut .sf-bk,.sf-shut .sf-insert{visibility:hidden;}
+/* (2026-12-10) Codex's moulded insert on the box's floor: a hollow cut for every sweet */
+.sf-insert{z-index:0;pointer-events:none;}
 .sf-comp.sf-lit{box-shadow:0 0 0 6px #FFD84A,0 0 24px 8px rgba(255,216,74,.85);}
 .sf-comp.sf-lit .sf-u{animation:sfPulse .9s ease-in-out infinite;}
 @keyframes sfPulse{50%{scale:1.08;}}
@@ -3173,25 +3176,6 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-ui{left:0;top:0;width:1333px;height:750px;pointer-events:none;}
 .sf-ui > *{position:absolute;pointer-events:auto;}
 .sf-hide{display:none !important;}
-/* the progress (build 8): a white pill - «ऑर्डर», then four stops on a track; the order being made glows gold, a packed one
-   is a little pink gift; the track fills as orders are packed */
-.sf-prog{left:22px;top:18px;height:66px;padding:0 22px 0 18px;display:flex;align-items:center;gap:14px;border-radius:33px;
-  background:rgba(255,253,246,.96);box-shadow:0 6px 0 rgba(0,0,0,.08),0 10px 20px rgba(60,20,0,.2);}
-.sf-pg-lbl{font-weight:800;font-size:24px;color:#C2185B;}
-.sf-pg-track{position:relative;display:flex;gap:22px;align-items:center;}
-.sf-pg-track::before{content:"";position:absolute;left:20px;right:20px;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:#F3D9C4;}
-.sf-pg-fill{position:absolute;left:20px;top:50%;height:8px;margin-top:-4px;border-radius:4px;width:0;max-width:calc(100% - 40px);
-  background:linear-gradient(90deg,#FF7FB0,#E83E8C);}
-.sf-pg-s{position:relative;width:42px;height:42px;border-radius:50%;background:#FFF6EA;box-shadow:inset 0 0 0 3px #F0C9A8;display:flex;align-items:center;justify-content:center;}
-.sf-pg-s span{font-weight:800;font-size:20px;color:#C9A285;line-height:1;}
-.sf-pg-s.cur{background:#FFF3C4;box-shadow:inset 0 0 0 4px #F5B301,0 0 0 5px rgba(245,179,1,.28);animation:sfCur 1.2s ease-in-out infinite;}
-.sf-pg-s.cur span{color:#B07800;}
-@keyframes sfCur{50%{box-shadow:inset 0 0 0 4px #F5B301,0 0 0 10px rgba(245,179,1,.12);}}
-.sf-pg-gift{position:absolute;inset:-4px;opacity:0;transform:scale(.4);transition:opacity .3s,transform .4s cubic-bezier(.2,1.6,.4,1);
-  background:url("assets/game/gift_icon.webp") 0 0/100% 100%;}
-.sf-pg-s.done{background:none;box-shadow:none;}
-.sf-pg-s.done span{opacity:0;}
-.sf-pg-s.done .sf-pg-gift{opacity:1;transform:scale(1);}
 .sf-ticket{left:666px;top:6px;margin-left:-170px;width:340px;height:165px;background:url("assets/game/order_ticket.webp") 0 0/100% 100% no-repeat;transform-origin:50% 0;
   filter:drop-shadow(0 10px 14px rgba(40,10,30,.3));text-align:center;}
 .sf-tk-head{margin-top:7px;height:34px;color:#fff;font-weight:800;font-size:24px;line-height:37px;}
@@ -3231,10 +3215,6 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-pl.pulse,.sf-mi.pulse{animation:sfPulse 1s ease-in-out infinite;}
 .sf-src.off .sf-src-face{pointer-events:none;}
 .sf-pack.pvh-check{position:relative;margin-left:16px;}
-/* Treat Town's candy-swirl scene change */
-.sf-wipe{left:0;top:0;width:1333px;height:750px;z-index:60;display:none;overflow:visible;pointer-events:none;}
-.sf-wipe.on{display:block;pointer-events:auto;}
-.sf-swirl{position:absolute;left:-534px;top:-825px;width:2400px;height:2400px;}   /* (user 2026-12-09: big enough to cover a screen wider than 16:9 too) */
 /* (user 2026-12-09: "my laptop screen size is bigger and the machine feel cut outside of the 16:9 ratio") the factory is not cut at
    the stage's edge: on a screen wider (or taller) than 16:9 the machine, the belt and the veil carry on into the bands (as the
    meadow game, .stage[data-bg="meadow"]); the wall there is the bands' mirrored wall */
@@ -3242,8 +3222,7 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 /* the candy pole Swiftie peeks from (user 2026-12-09): pink and white stripes, a round pink knob, a gold foot on the floor */
 .sf-pole{left:-42px;top:118px;width:100px;height:610px;pointer-events:none;z-index:1;
   background:url("assets/game/sf_pole.webp") center/100% 100% no-repeat;}
-.sf-swirl img{width:100%;height:100%;display:block;}
-@media (prefers-reduced-motion:reduce){ .sf-comp.sf-lit .sf-u,.sf-working .sf-lamp,.sf-working .sf-m-glow,.sf-pl.pulse,.sf-mi.pulse,.sf-pg-s.cur{animation:none;} }
+@media (prefers-reduced-motion:reduce){ .sf-comp.sf-lit .sf-u,.sf-working .sf-lamp,.sf-working .sf-m-glow,.sf-pl.pulse,.sf-mi.pulse{animation:none;} }
 
 /* ===== 16:9 FRAME (user 2026-12-07; dev toggle 2026-12-08): everything OUTSIDE the 16:9 stage darkened, to show the SME
    the usable room on any screen. An outer shadow is painted only outside its box, so the stage itself is untouched and taps

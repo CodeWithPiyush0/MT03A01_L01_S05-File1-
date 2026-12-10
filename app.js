@@ -4919,6 +4919,7 @@ const ASSET_SIZES = {
   "assets/game/box3_back.webp": 130444,
   "assets/game/box3_front.webp": 65414,
   "assets/game/box4_back.webp": 106164,
+  "assets/game/box5_insert.webp": 56480,
   "assets/game/bubble.webp": 64450,
   "assets/game/candy_h.webp": 7724,
   "assets/game/candy_o.webp": 7056,
@@ -5127,7 +5128,7 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_t1_recap.ogg": 26601,
   "assets/voiceover/vo_t1_ten.ogg": 25335,
   "assets/voiceover/vo_t2_count.ogg": 20608,
-  "assets/voiceover/vo_t2_expand.ogg": 22029,
+  "assets/voiceover/vo_t2_expand.ogg": 39601,
   "assets/voiceover/vo_t2_h.ogg": 7645,
   "assets/voiceover/vo_t2_intro.ogg": 19797,
   "assets/voiceover/vo_t2_num.ogg": 30572,
@@ -5251,8 +5252,8 @@ const Assets = (function(){
     if(s.type === "HTO_PICK" && ["expand","sentence"].includes(d.mode))
       ["number_machine_body","number_funnel_blue","number_funnel_green","number_funnel_amber","number_gear"].forEach(f=>out.push("assets/number_machine/"+f+".webp"));
     if(s.type === "HTO_SWEETS"){                                                       // (build 6) the sweet factory: wall, belt, machine, sweets, Swiftie
-      ["bg_front", "swirl", "bubble", "sf_machine", "sf_machine_inside", "sf_pole", "belt_slat", "belt_roller", "belt_leg", "sweet_hundred_baked", "sweet_ten_horizontal", "sweet_ten_vertical", "mithai_one",
-       "box4_back", "box3_front", "box2_lid", "box2_ribbon", "gift_icon", "order_ticket",
+      ["bg_front", "bubble", "sf_machine", "sf_machine_inside", "sf_pole", "belt_slat", "belt_roller", "belt_leg", "sweet_hundred_baked", "sweet_ten_horizontal", "sweet_ten_vertical", "mithai_one",
+       "box4_back", "box5_insert", "box3_front", "box2_lid", "box2_ribbon", "gift_icon", "order_ticket",
        "sw_front", "sw_front_talk1", "sw_front_talk2", "sw_stand", "sw_stand_talk1", "sw_stand_talk2", "sw_wave", "sw_wave_talk1", "sw_wave_talk2", "sw_peek", "sw_walk1", "sw_walk2", "sw_walk3", "sw_walk4", "sw_cheer"]
         .forEach(f => out.push("assets/game/" + f + "." + IMG_EXT));
       out.push("assets/nudge_hand_new.svg"); }
@@ -7233,9 +7234,10 @@ PVModules.HTO_MEET = {
     const K = PVK, sc = HTO.scene(host), C = K.ctx(slide, sc), A = HTO.AREA.tut, cu = (r, f, fb)=> HTO.cu(C, r, f, fb);
     state.ownsAudio = true; setNavActive(false); setSwMood("teach"); pvReplay(C);
     const mk = (html, cls)=>{ const e = K.add(sc, "div", "pvh-label " + cls); e.innerHTML = html; e.classList.add("pv-hide"); return e; };
-    const L = [mk('<b class="pvh-n pvh-no">1</b> इकाई', "pvh-label-o"),
-               mk('<b class="pvh-n pvh-nt">10</b> इकाइयाँ = <b class="pvh-n pvh-nt">1</b> दहाई', "pvh-label-t"),
-               mk('<b class="pvh-n pvh-nh">10</b> दहाइयाँ = <b class="pvh-n pvh-nh">1</b> सैकड़ा = <b class="pvh-n pvh-nh">100</b>', "pvh-label-h")];
+    /* (SME 2026-12-10: "In T1, Replace text with: 1 सैकड़ा = 100   1 दहाई = 10   1 इकाई = 1") */
+    const L = [mk('<b class="pvh-n pvh-no">1</b> इकाई = <b class="pvh-n pvh-no">1</b>', "pvh-label-o"),
+               mk('<b class="pvh-n pvh-nt">1</b> दहाई = <b class="pvh-n pvh-nt">10</b>', "pvh-label-t"),
+               mk('<b class="pvh-n pvh-nh">1</b> सैकड़ा = <b class="pvh-n pvh-nh">100</b>', "pvh-label-h")];
     const lw = L.map(e => e.offsetWidth || 200), lh = L[0].offsetHeight || 62, GAP = 54, gapS = 6, LG = 24;
     const rodH = Math.max(180, Math.min(330, Math.floor((A.w - lw[0] - lw[1] - 2 * GAP - 9 * gapS) * K.ROD.ar / 10), A.h - LG - lh - 20));
     const S = HTO.sizes(rodH / 100);
@@ -7361,11 +7363,17 @@ PVModules.HTO_MAT = {
         const P = E.parts, at = toLocal(P.n), cc = toLocal(card);
         PVSFX.move(); await K.glide(card, { x: card._x + (at.x - cc.x), y: card._y + (at.y - cc.y) }, 520, false); C.guard();
         K.show(P.n); P.n.classList.remove("pv-pop"); card.remove();
-        const say = k =>{ HTO.KINDS.forEach(x =>{ M.lightCol(x, x === k); HTO.lit(P[x], x === k); }); };
-        await cu("expand", { h: ()=>{ K.show(P.eq); K.show(P.h); say("h"); }, t: ()=>{ K.show(P.p1); K.show(P.t); say("t"); }, o: ()=>{ K.show(P.p2); K.show(P.o); say("o"); } },
-                 { h: .35, t: .6, o: .82 });
+        /* (SME 2026-12-10: "352 = 300 यानि 3 सैकड़ें और 50 यानि 5 दहाइयाँ और 2 यानि 2 इकाइयाँ। Animation: sync VO with numbers
+           (300 + 50 + 2); with blocks (3 सैकड़ें और 5 दहाइयाँ और 2 इकाइयाँ)") as the number is said its part of the sentence
+           comes and lights; as its blocks are said their column lights and its blocks beat - only the place being said */
+        const num = k =>{ HTO.KINDS.forEach(x =>{ M.lightCol(x, false); HTO.lit(P[x], x === k); }); };
+        const blk = k =>{ HTO.KINDS.forEach(x => M.lightCol(x, x === k)); HTO.lit(P[k]); M.beatCol(k, k === "o" ? 80 : 100); };
+        const EXP = { h: .3, hb: .4, t: .55, tb: .65, o: .78, ob: .88 };
+        await cu("expand", { h: ()=>{ K.show(P.eq); K.show(P.h); num("h"); }, hb: ()=> blk("h"),
+                             t: ()=>{ K.show(P.p1); K.show(P.t); num("t"); }, tb: ()=> blk("t"),
+                             o: ()=>{ K.show(P.p2); K.show(P.o); num("o"); }, ob: ()=> blk("o") }, EXP);
         HTO.KINDS.forEach(k =>{ M.lightCol(k, false); HTO.lit(P[k], false); K.show(P[k]); }); [P.eq, P.p1, P.p2].forEach(e => K.show(e));
-        HTO.fx(C, "expand", { h: ()=> say("h"), t: ()=> say("t"), o: ()=> say("o") }, { h: .35, t: .6, o: .82 },   // (user 2026-12-09: the speaker - with its lights)
+        HTO.fx(C, "expand", { h: ()=> num("h"), hb: ()=> blk("h"), t: ()=> num("t"), tb: ()=> blk("t"), o: ()=> num("o"), ob: ()=> blk("o") }, EXP,   // (the speaker - with its lights)
                ()=> HTO.KINDS.forEach(k =>{ M.lightCol(k, false); HTO.lit(P[k], false); }));
         GameBus.emit("hto_demo_done", { slide_id: slide.id, n });
         setNavActive(true);
@@ -8247,11 +8255,7 @@ PVModules.HTO_SWEETS = {
 
     const UI = el(root, "div", "sf-ui");
     /* the progress: four orders on a track - the one being made glows, a packed one is a little gift */
-    const PROG = el(UI, "div", "sf-prog"); el(PROG, "span", "sf-pg-lbl", "ऑर्डर");
-    const PTR = el(PROG, "div", "sf-pg-track"); const PFILL = el(PTR, "i", "sf-pg-fill");
-    const PSL = rounds.map((r, i)=> el(PTR, "b", "sf-pg-s", '<span>' + (i + 1) + '</span><i class="sf-pg-gift"></i>'));
-    const progress = (doneN, cur)=>{ PSL.forEach((s, i)=>{ s.classList.toggle("done", i < doneN); s.classList.toggle("cur", i === cur); });
-      gsap.to(PFILL, { width: (rounds.length > 1 ? Math.min(doneN, rounds.length - 1) / (rounds.length - 1) * 100 : 100) + "%", duration: dur(.6), ease: "power2.out" }); };
+    /* (user 2026-12-10: "remove the progress bar") the «ऑर्डर 1-2-3-4» pill is gone */
     const TK = el(UI, "div", "sf-ticket sf-hide");
     /* Swiftie (Codex's poses, build 11): one frame, a picture per pose; pose() shows one. While talkBase is set and the voice
        plays, his beak goes closed / half / open (the talk pictures differ from their pose only in the beak); walk() loops
@@ -8284,7 +8288,6 @@ PVModules.HTO_SWEETS = {
       walkT = setInterval(()=>{ if(!C.alive()){ clearInterval(walkT); return; } f = (f + 1) % 4; pose("walk" + (f + 1)); }, 125); };
     const HAND = el(UI, "div", "sf-hand sf-hide"); img(HAND, "assets/nudge_hand_new.svg", "");
     const BUB = el(UI, "div", "sf-bubble sf-hide"); img(BUB, GA + "bubble.webp", ""); const bubP = el(BUB, "p", "");
-    const WIPE = el(sc, "div", "sf-wipe"); const SWL = el(WIPE, "div", "sf-swirl"); const swirlImg = img(SWL, GA + "swirl.webp", "");
 
     /* ---- the belt: its slats (--o) and rollers (--r) move exactly as far as the box on it; a soft click per roller ---- */
     let beltO = 0, crawl = null, lastClick = 0, clicky = false;
@@ -8331,20 +8334,44 @@ PVModules.HTO_SWEETS = {
     let BOX = null, list = { h: [], t: [], o: [] };
     const TABLE = { x: 0, y: 0, scale: 1 };
     const parcel = wx => ({ x: wx - TBX, y: BASE - (TB.h - FOOT) * PS - TB.y, scale: PS });
-    /* Reference layout: three countable hundred stacks, nine parallel ten-packs,
-       and nine equal singles in two staggered columns on the same shallow floor. */
-    const SPOT = {
-      h: { w: 150, h: 120, at: i=>{ const level = Math.floor(i / 3), col = i % 3, size = 1 - level * .015;
-        return [[96,250,404][col] + level * [3,0,-1][col], 188 - level * 29, size, level + 1]; } },
-      t: { w: 27, h: 176, at: i=>[15 + i * 28.5, 188, 1, 1] },
-      o: { w: 42, h: 34, at: i=>{ const row = Math.floor(i / 2);
-        return [(i % 2 ? 88 : 38) - row * 4.2, 188 - row * 35, 1, 9 - row]; } } };
+    /* (SME 2026-12-10, "it should look realistic, the way it looks in a real box of sweets - each should fit there perfectly")
+       a moulded insert in the box: every sweet has its own hollow, cut to fit, and the hollows fill their place edge to edge -
+       the hundreds 3 square bays, the tens 9 long channels (left to right), the ones 10 round cups in 2 x 5 like a ten-frame.
+       (user 2026-12-10: "in hundred blocks first we fill the slot then it will stack one upon another, in ones filling will
+       start from bottom") the hundreds: one box in each bay first, then a 2nd on each, then a 3rd; the ones: the front
+       (bottom) row first, left to right, then the row behind it. The insert is Codex's picture box5_insert (made on the guide
+       art_source/sweet_insert/insert_guide.png, i.e. on HOLE below); the empty hollows stay in sight; a sweet settles into
+       the next one with a little bounce.
+       FL: each place's floor measured on box4_back (compartment px) - from the back wall's foot (y 13) to the front lip
+       (y 192); its left and right edges at the back (b) and at the front (f); the side walls lean in perspective */
+    const FL = { h: { b: [32.5, 500], f: [-5.7, 500] }, t: { b: [-4, 250], f: [-3, 261] }, o: { b: [-19.7, 88.4], f: [-2.3, 129.6] } };
+    const FY0 = 13, FY1 = 192;
+    const fx = (k, u, y)=>{ const F = FL[k], v = (y - FY0) / (FY1 - FY0), L = F.b[0] + (F.f[0] - F.b[0]) * v, R = F.b[1] + (F.f[1] - F.b[1]) * v; return L + (R - L) * u; };
+    /* the lean of a line on the floor from y a (back) to y b (front), as a skewX about its foot */
+    const lean = (k, u, a, b)=> Math.atan((fx(k, u, b) - fx(k, u, a)) / (b - a)) * 180 / Math.PI;
+    /* the hollows (x: the middle of the foot, y: the foot, w/h, sk: the lean) */
+    const HOLE = {
+      h: { n: 3, at: j =>{ const u = (j + .5) / 3; return { x: fx("h", u, 190), y: 190, w: 166, h: 110, sk: lean("h", u, 80, 190) }; } },
+      t: { n: 9, at: j =>{ const u = (j + .5) / 9; return { x: fx("t", u, 190), y: 190, w: 24, h: 174, sk: lean("t", u, 16, 190) }; } },
+      o: { n: 10, at: j =>{ const r = Math.floor(j / 2), cy = 32 + r * 34.5; return { x: fx("o", j % 2 ? .72 : .28, cy), y: cy + 9, w: 34, h: 18, sk: 0, r }; } } };
+    /* (SME 2026-12-10: "the sweets' size looks comparatively inconsistent - ones bigger, tens a little smaller, hundreds the
+       smallest ... adjust it up to some extent") one mithai inside each, on screen: was about 13 px in a box of 100, 21 px in
+       a pack of 10, 43 px loose (1 : 1.6 : 3.2); now about 14.5 / 20.5 / 29 px (1 : 1.4 : 2) - the box of 100 as wide as its
+       bay allows, the pack of 10 at its picture's own proportions, the loose one smaller in a smaller cup. (Fully equal is not
+       possible in this box: 3 boxes of 100 must fit side by side in the hundreds place.) */
+    /* the i-th sweet of a place, sitting in its hollow */
+    const SEAT = {
+      h: i =>{ const bay = i % 3, lv = Math.floor(i / 3), H = HOLE.h.at(bay);
+        return { x: H.x + lv * [3, 0, -2][bay], y: 190 - lv * 27, w: 164, h: 133, z: lv + 1, sk: H.sk }; },
+      t: i =>{ const H = HOLE.t.at(i); return { x: H.x, y: 191, w: 26, h: 176, z: 1, sk: H.sk }; },
+      o: i =>{ const H = HOLE.o.at((4 - Math.floor(i / 2)) * 2 + i % 2); return { x: H.x, y: H.y - 3, w: 26, h: 22, z: 2 + H.r, sk: 0 }; } };
+    /* (user 2026-12-10: "make the ones block little smaller as it still looks bigger") a loose one 31 -> 26 px wide (its mithai
+       about 24 px - next to 20.5 in a pack of 10 and 14.5 in a box of 100); it sits inside its cup, the cup's rim round it */
     const place = k =>{
-      list[k].forEach((u, i)=>{ const S = SPOT[k], p = S.at(i, list[k].length);
-        Object.assign(u.style, { width: S.w * p[2] + "px", height: S.h * p[2] + "px", left: (p[0] - S.w * p[2] / 2) + "px", top: (p[1] - S.h * p[2]) + "px", zIndex: p[3] });
+      list[k].forEach((u, i)=>{ const p = SEAT[k](i);
+        Object.assign(u.style, { width: p.w + "px", height: p.h + "px", left: (p.x - p.w / 2) + "px", top: (p.y - p.h) + "px", zIndex: p.z });
         const seat = u.querySelector(".sf-seat-art");
-        if(seat){ const skew = k === "h" ? [-4,0,.5][i % 3] : k === "t" ? 1.4 : 0;
-          seat.style.transform = skew ? "skewX("+skew+"deg)" : "none"; }
+        if(seat) seat.style.transform = Math.abs(p.sk) > .05 ? "skewX(" + p.sk.toFixed(2) + "deg)" : "none";
       });
     };
     /* re-place a place's sweets; the ones that move glide from where they were */
@@ -8354,7 +8381,7 @@ PVModules.HTO_SWEETS = {
     function makeBox(n){
       const b = el(BOXES, "div", "sf-box"); b.style.left = TBX + "px"; b.style.top = TB.y + "px";
       const pic = (f, c)=> '<img class="' + c + '" alt="" draggable="false" src="' + GA + f + '.webp">';
-      b.innerHTML = pic("box4_back", "sf-bk") +
+      b.innerHTML = pic("box4_back", "sf-bk") + pic("box5_insert", "sf-insert") +
         KS.map(k => '<div class="sf-comp sf-c-' + k + '"><span class="sf-tag">' + WORD[k] + '</span><div class="sf-slots"></div></div>').join("") +
         pic("box3_front", "sf-fw") + pic("box2_lid", "sf-lid") +
         '<div class="sf-ribbon">' + pic("box2_ribbon", "") + '</div><span class="sf-num">' + n + '</span>';
@@ -8424,7 +8451,9 @@ PVModules.HTO_SWEETS = {
         width: b.w, height: b.h, scaleX: (turn ? a.h : a.w) / b.w, scaleY: (turn ? a.w : a.h) / b.h,
         rotation: turn ? -90 : 0, transformOrigin: "50% 50%" });
       const tl = gsap.timeline({ onComplete: ()=>{ f.remove(); u.style.visibility = "";
-        gsap.fromTo(u, { y: -3 }, { y: 0, duration: dur(.18), ease: "power2.out" }); } });
+        /* it settles into its hollow: a short drop, a little squash, then still */
+        gsap.timeline().fromTo(u, { y: -7 }, { y: 0, duration: dur(.12), ease: "power2.in" })
+          .fromTo(u, { scaleX: 1.07, scaleY: .9 }, { scaleX: 1, scaleY: 1, duration: dur(.42), ease: "elastic.out(1.1, .45)", clearProps: "scaleX,scaleY" }); } });
       tl.to(f, { x: b.x, duration: dur(.5), ease: "power1.inOut" }, 0)
         .to(f, { y: Math.min(a.y, b.y) - 90, duration: dur(.24), ease: "power2.out" }, 0)
         .to(f, { y: b.y, duration: dur(.26), ease: "power2.in" }, dur(.24))
@@ -8483,14 +8512,6 @@ PVModules.HTO_SWEETS = {
       return gsap.to(VEIL, { opacity: on ? VEIL_ON : 0, duration: dur(s || 1), ease: "power2.inOut" }); };
     if(BLEED){ gsap.killTweensOf(BLEED, "--sf-veil"); gsap.set(BLEED, { "--sf-veil": 0 }); }
 
-    /* Treat Town's candy-swirl wipe: it spins in from the middle, covers everything, the scene changes, it spins away */
-    async function wipe(mid){
-      WIPE.classList.add("on"); gsap.set(SWL, { scale: 0 }); const spin = gsap.to(swirlImg, { rotation: -360, duration: 3, ease: "none", repeat: -1 });
-      sfx("tt_camera_move", .6);
-      await tlDone(gsap.timeline().to(SWL, { scale: 1, duration: dur(1), ease: "power2.inOut" }));
-      if(!C.alive()){ spin.kill(); return; }
-      mid(); sfx("tt_bubble_pop", .5); await C.wait(350);
-      await tlDone(gsap.timeline().to(SWL, { scale: 0, duration: dur(.9), ease: "power2.in" })); spin.kill(); WIPE.classList.remove("on"); }
 
     /* the first table, at once (under the wipe, or a dev jump) */
     const firstTable = ()=>{ gsap.set(CAM, { x: CAM_PASS }); gsap.set(VEIL, { opacity: VEIL_ON }); if(BLEED) gsap.set(BLEED, { "--sf-veil": VEIL_ON }); document.documentElement.classList.add("sf-veiled");
@@ -8560,7 +8581,6 @@ PVModules.HTO_SWEETS = {
       face("happy");
       gsap.fromTo(BOX, { y: parcel(0).y }, { y: parcel(0).y - 34, yoyo: true, repeat: 1, duration: dur(.22), ease: "power1.out" });
       sfx("tt_success_chime", .7); SND.tada(); try{ confettiCannon(); }catch(e){}
-      progress(ri + 1, -1); const s = PSL[ri]; gsap.fromTo(s, { scale: .3 }, { scale: 1, duration: .55, ease: "back.out(2.4)" });
       await C.say(wr ? "ok_late" : "ok"); C.guard();
       /* it rides on, off the belt */
       sfx("sfx_whoosh", .35);
@@ -8569,7 +8589,7 @@ PVModules.HTO_SWEETS = {
     }
 
     async function endScene(){
-      fin = true; TK.classList.add("sf-hide"); progress(rounds.length, -1);
+      fin = true; TK.classList.add("sf-hide");
       sfx("tt_camera_move", .45); await camTo(CAM_INTRO, 1.4); C.guard();
       face("happy");
       /* (SME 2026-12-09, point 13: "at last the same box will be on the conveyor belt currently its another box") the four orders'
@@ -8599,10 +8619,10 @@ PVModules.HTO_SWEETS = {
       gsap.set(BAR, { y: 200, opacity: 0 }); gsap.set([MB, MF], { x: 0 }); setBelt(0);
       let start = 0;
       if(J && J.end){ gsap.set(CAM, { x: CAM_PASS }); await endScene(); return; }
-      if(J){ start = J.lvl - 1; progress(start, start); gsap.set(CAM, { x: CAM_PASS }); if(!start) firstTable(); }
+      if(J){ start = J.lvl - 1; gsap.set(CAM, { x: CAM_PASS }); if(!start) firstTable(); }
       else {
         /* ---- the intro (Treat Town's, short): the factory at work; Swiftie peeks in, steps in, says hello ---- */
-        gsap.set(CAM, { x: CAM_PEEK }); progress(0, 0); POLE.classList.remove("sf-hide");   // the pole is part of the scene from the start
+        gsap.set(CAM, { x: CAM_PEEK }); POLE.classList.remove("sf-hide");   // the pole is part of the scene from the start
         crawlOn(true, 46); puff(2);
         await C.wait(700); C.guard();
         SW.classList.remove("sf-hide"); pose("peek"); SND.boing();      // he peeks in from behind the pole
@@ -8614,14 +8634,12 @@ PVModules.HTO_SWEETS = {
         SW.style.clipPath = "";
         walk(false); talkBase = "front"; pose("front"); SND.boing();
         bubble("intro"); await C.say("intro"); C.guard(); talkBase = null;
-        /* ---- the swirl: to the first box ---- */
-        await wipe(()=>{ SW.classList.add("sf-hide"); POLE.classList.add("sf-hide"); BUB.classList.add("sf-hide"); firstTable(); });
-        C.guard();
+        /* ---- to the first box (user 2026-12-10: "remove the swirl transition" - the scene changes straight to the table) ---- */
+        SW.classList.add("sf-hide"); POLE.classList.add("sf-hide"); BUB.classList.add("sf-hide"); firstTable();
       }
 
       for(ri = start; ri < rounds.length; ri++){
         const Rd = rounds[ri]; D3 = HTO.split3(Rd.n); wr = 0; guided = null; solving = false; last = ask = ri ? "next" : "ask";
-        progress(ri, ri);
         if(ri){ await nextBox(Rd); C.guard(); }
         else { tkDrop(Rd); await C.wait(700); C.guard(); }
         await barIn(true); C.guard();

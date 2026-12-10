@@ -1,0 +1,14 @@
+{
+  "generator": "built-in image_gen",
+  "source": "C:\\Users\\ASUS\\.codex\\generated_images\\01a25095-e9b7-7861-8125-ddcb4a8030ad\\exec-9441532c-843b-4f50-94c0-687ab9c954dc.png",
+  "prompt": "Use case: precise-object-edit. Production game sprite, exact registration important. Reference1 is the REQUIRED placement guide on a2080x900canvas; reference2 is the clean original box for material/view.\nCreate ONLY a moulded warm-cream paper-pulp/card INSERT that fills the three floor polygons outlined in THIN PINK in reference1. Remove the entire pink/gold box itself from output. Everything outside those three separate floor pieces must be genuinely TRANSPARENT. Keep exact same2080x900canvas, scale, positions and perspective as the references; do not crop, enlarge, recenter or rearrange the insert. Empty space above/below remains transparent. No pink walls, no gold dividers, no coloured guide lines or text.\nCream #F6E3C8 / #EFD3AE, very fine matte paper texture, soft shaded glossy3D children's cartoon matching reference2, top-left lighting. All hollows EMPTY: inset top-left shadow, lit lower-right inner side and thin raised lit rim; they must look sunk into the floor.\nLEFT region: floor polygon approximately(170,247),(1104,247),(1104,604),(92,604). Flat cream insert in rear half, then EXACTLY THREE broad shallow rectangular/square BAYS SIDE BY SIDE in front half. Their top edges at y380, bottom edges y600, matching BLUE outlines exactly. First bay skewed toward back, next two less skewed, do not move their footprints.\nMIDDLE region: floor polygon approximately(1143,247),(1649,247),(1671,604),(1145,604). EXACTLY NINE LONG narrow round-ended channels side by side, each GREEN outline. Each about48pxwide, length348px from y252 to600. Thin raised cream ridges between the nine channels; slight lean exactly as guide. Count9, NOT8or10.\nRIGHT region: floor polygon approximately(1681,247),(1896,247),(1979,604),(1715,604). EXACTLY TEN ROUND/OVAL CUPS in TWO COLUMNS and FIVE ROWS, each ORANGE outline about68x36px. Row centres y284,353,422,491,560. Approximate column centres: row1(1746,1844), row2(1755,1857), row3(1765,1870), row4(1775,1883), row5(1784,1896); use actual guide outlines as final authority. Match empty oval cup width68height36, don't turn them into large circles. Thin ridges and flat cream between cups. Count2x5=10, NOT9.\nNo sweets or trays or candies, no text, numbers or icons. Only three cream insert floor pieces aligned perfectly to the reference guide, transparent gaps where gold walls/dividers stand, no background or standalone ground shadow.",
+  "referenceGuide": "insert_guide.png",
+  "referenceBox": "../../assets/game/box4_back.webp",
+  "raw": "box5_insert-generated.png",
+  "final": "box5_insert.png",
+  "canvas": [
+    2080,
+    900
+  ],
+  "scope": "Asset generation only, per CODEX_ASSETS Round 4 handoff."
+}

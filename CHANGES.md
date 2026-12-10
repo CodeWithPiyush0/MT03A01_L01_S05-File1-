@@ -1,3 +1,14 @@
+# MT03A01_L01_S05 — T4 last screen: 42's table without the सैकड़ा column (2026-12-10)
+
+SME: "T4 ki last screen me jaha 3 tables aati hain… 42 wali me saikra wala column hatado".
+
+- On T4's last screen (402, 420, 42 one above the other) the 42 table has only दहाई | इकाई; they stay in line under the
+  other two tables' दहाई | इकाई (its number still to the right, level with the others). The speaker's recap still lights
+  each number and its empty place; for 42 its number lights (there is no सैकड़ा column to light now).
+
+How: app.js HTO_CONTRAST (the last screen: M.dropHundreds(0, true) for 42), HTO.mat dropHundreds (stay / at once).
+Cache ?v=20261210j.
+
 # MT03A01_L01_S05 — game: the hundreds' bays and the tens' channels deeper, so each sweet fits inside (2026-12-10)
 
 User: "make the hundred and tens compartment little bigger as the box added is bigger than compartment. if needed to generate

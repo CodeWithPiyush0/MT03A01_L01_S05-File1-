@@ -6973,13 +6973,15 @@ const HTO = (function(){
     /* (SME 2026-12-10, round 2, T4: "when 0 is removed from 042 and it becomes 42, the table should display only Tens and Ones,
        and the Hundreds box should be removed") the सैकड़ा head and column fade, the table closes up to दहाई | इकाई and slides
        (with its blocks) to stay centred where it was */
-    M.dropHundreds = async ms =>{ ms = ms || 1100; const fadeMs = ms * .45, moveMs = ms - fadeMs;
+    /* stay: no slide - दहाई | इकाई keep their places (T4's last screen, the three tables one above the other); ms 0: at once */
+    M.dropHundreds = async (ms, stay)=>{ ms = ms == null ? 1100 : ms; const fadeMs = ms * .45, moveMs = ms - fadeMs;
       const gone = [M.th("h"), M.col("h"), el.querySelector(".pvh-div")].filter(Boolean);
       gone.forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fadeMs, easing: "ease-out", fill: "forwards" }));
       await wait(fadeMs); gone.forEach(e => e.remove());
       [...el.children].forEach(c =>{ const l = parseFloat(c.style.left); if(!isNaN(l)) c.style.left = px(l - hW); });
       el.style.width = px(W - hW); setXY(el, el._x + hW, el._y);
       M.x += hW; M.W = W - hW;
+      if(stay) return;
       const dx = -hW / 2;
       await Promise.all([el, ...M.list.t, ...M.list.o].map(e => glide(e, { x: e._x + dx, y: e._y }, moveMs, false)));
       M.x += dx; };
@@ -7753,6 +7755,9 @@ PVModules.HTO_CONTRAST = {
         const { M, card } = pair(G, n, String(n), R.cx - (gR + cw3) / 2, j * (rowH + gV), F3.s, 4, ch);
         card.querySelectorAll(".pvh-n").forEach(s =>{ if(s.textContent === "0") s.classList.add("pvh-lit"); });
         M.put(n);
+        /* (SME 2026-12-10: "T4 ki last screen me jaha 3 tables aati hain… 42 wali me saikra wala column hatado") 42's table has
+           no सैकड़ा column - its दहाई | इकाई stay under the other two tables' (on «बयालीस में कोई सैकड़ा नहीं» its number lights) */
+        if(n < 100) M.dropHundreds(0, true);
         three.push({ card, M, z: zeroOf(n) });
         bottom = Math.max(bottom, M.y + M.H); });
       /* (user 2026-12-09: "for page4, we need to think of some other VO when we click on speaker button") the speaker on this screen

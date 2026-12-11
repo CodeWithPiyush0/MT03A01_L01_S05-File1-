@@ -1,0 +1,62 @@
+{
+  "errors": [],
+  "cases": [
+    {
+      "name": "jump to cover during celebration",
+      "end": false,
+      "body": false,
+      "hidden": true,
+      "children": 0,
+      "handler": false
+    },
+    {
+      "name": "no delayed resurrection on cover",
+      "end": false,
+      "body": false,
+      "hidden": true,
+      "children": 0,
+      "handler": false
+    },
+    {
+      "name": "previous page during voice-over",
+      "end": false,
+      "body": false,
+      "hidden": true,
+      "children": 0,
+      "handler": false
+    },
+    {
+      "name": "no delayed resurrection on previous page",
+      "end": false,
+      "body": false,
+      "hidden": true,
+      "children": 0,
+      "handler": false
+    },
+    {
+      "name": "cover during tap laugh",
+      "end": false,
+      "body": false,
+      "hidden": true,
+      "children": 0,
+      "handler": false
+    },
+    {
+      "name": "laugh remains cleaned up",
+      "end": false,
+      "body": false,
+      "hidden": true,
+      "children": 0,
+      "handler": false
+    },
+    {
+      "name": "slide dropdown leaves celebration",
+      "end": false,
+      "body": false,
+      "hidden": true,
+      "children": 0,
+      "handler": false
+    }
+  ],
+  "canReenter": true
+}

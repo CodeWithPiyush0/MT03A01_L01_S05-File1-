@@ -1,0 +1,10 @@
+{
+  "runtime": "assets/sfx/sfx_swifty_laugh.ogg",
+  "source": "F:/CG Game/Clone_game/New folder/mystry_lights_out/assets/audios/vo/giggle_hehehe.ogg",
+  "kind": "Existing project giggle recording",
+  "durationSeconds": 2.27,
+  "edits": "Copied without re-encoding; playback volume is 0.65.",
+  "behavior": "Starts on the end-screen tap or keyboard gesture, cannot overlap itself, and stops when the action or screen ends. Uses a dedicated reusable SFX element so lesson VO is unaffected.",
+  "active": false,
+  "replacedBy": "assets/sfx/sfx_swifty_duck_laugh.wav"
+}

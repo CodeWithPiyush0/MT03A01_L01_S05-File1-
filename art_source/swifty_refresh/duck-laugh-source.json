@@ -1,0 +1,11 @@
+{
+  "runtime": "assets/sfx/sfx_swifty_duck_laugh.wav",
+  "kind": "Original procedural cartoon duck laugh SFX",
+  "generator": "tools/build_duck_laugh.cjs",
+  "durationSeconds": 2.35,
+  "sampleRate": 44100,
+  "channels": 1,
+  "peak": 0.72,
+  "rms": 0.1125537769245063,
+  "description": "Seven breathy reed-voiced chuckles with changing nasal vowel resonances; no reused human giggle recording."
+}

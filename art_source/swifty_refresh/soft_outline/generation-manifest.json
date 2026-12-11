@@ -1,0 +1,42 @@
+{
+  "generator": "built-in image_gen",
+  "purpose": "Newly regenerate the existing 36-frame sprite sheets with thin, low-contrast outlines; do not restore older artwork",
+  "assets": [
+    {
+      "key": "wave",
+      "prompt": "Use case: precise-object-edit. REGENERATE the attached WAVE SPRITE SHEET (reference1), changing ONLY its outline treatment. Reference2 is STYLE ONLY: original Swifty's thin soft grey edges, NOT a replacement pose. Keep reference1's exact6columns x6rows=36poses, row-major order, head/wing/hand angles, blinking, mouth shapes, full-body positions, yellow hoodie/smiley badge, blue shorts, satchel side, blue eyes and original colors. Do not change gesture, composition, character proportions or timeline. Critical requested correction: REMOVE THE HEAVY DARK OUTLINE around every character and around feather/hoodie/satchel silhouettes. Use the SAME LIGHT, FINE, SOFT EDGE STYLE as reference2. Outer feather contour a very thin muted grey-green #7D8780, clothing edges thin local-color shading (muted ochre #A6884A on yellow, soft brown #94795F on bag), approximately one delicate hairline at the rendered cell size; NOT thick charcoal, black or dark-brown ink, NOT sticker/cartoon black borders. Most form should be defined by softly shaded color boundaries. Keep dark pupils and mouth interior intact; the correction concerns outlines, do not fade the whole sprite or recolor eyes. Smooth clean antialiasing, no fuzzy/dirty fringe, NO white stroke/halo in place of black. No glow, new objects, effects, text or grid. Genuinely transparent background. Exactly same6x6sheet aspect3360:3300, requested resolution3360x3300. This must be newly generated polished art, faithfully tracing the36 existing poses, with gentle low-contrast outlines matching original reference2. Thin subtle silhouette contours are essential; a bold dark contour is a failed result.",
+      "editTarget": "../cleaned/wave-generated.png",
+      "styleReference": "wave-style-reference.png",
+      "generated": "wave-generated.png",
+      "runtime": "../../../assets/swifty/wave-soft.webp",
+      "preview": "wave-preview.png"
+    },
+    {
+      "key": "hint",
+      "prompt": "Use case: precise-object-edit. REGENERATE reference1 HINT SPRITE SHEET with a corrected LIGHT OUTLINE STYLE, matching reference2's original gentle edges. Reference1 is the edit target: exactly6columns x6rows =36frames, row-major, same poses/cell placement, open blue book in one hand, golden bulb in raised hand, same36hand/head angles, beak/eye states including two blinks at row4cols5and6, same timing sequence, same sky-blue circular backdrop and bulb rays. Reference2 is outline/style guidance ONLY, not a pose to repeat. Remove the heavy dark charcoal/brown stroke from the regenerated target. Feather and white-hand outer edges should use a VERY THIN low-contrast muted grey-green #7D8780 contour; yellow clothes use thin muted local ochre #A6884A, book and bulb edges soft local-color shading. Forms read from smooth shaded color edges, not thick black keylines. No dark ring around the blue circular discs. Keep naturally dark pupils, eye detail and beak interior, do not fade or wash out the entire picture. NO heavy black/dark-brown cartoon/sticker borders, no white replacement stroke or halo. Keep exact original Swifty design, proportions, clothing, colors, book/bulb details, silhouette, gestures and effects. Clean high-quality new softly shaded2D raster art with smooth subtle antialiasing. Fully transparent outside every disc and ray. No backdrop/grid/text/new objects, no new animation poses. Same6x6 aspect2280:2082, requested4560x4164. The corrected sheet must visibly have the thin subtle edges from reference2 rather than the dark bold outline in reference1.",
+      "editTarget": "../cleaned/hint-generated.png",
+      "styleReference": "hint-style-reference.png",
+      "generated": "hint-generated.png",
+      "runtime": "../../../assets/swifty/hint-soft.webp",
+      "preview": "hint-preview.png"
+    },
+    {
+      "key": "tryagain",
+      "prompt": "Use case: precise-object-edit. Newly REGENERATE reference1's RETRY/TRY-AGAIN animation sprite sheet, correcting only its overly dark outline to match reference2's original soft thin contour. Target is exactly6columns x6rows=36equal cells, row-major. Preserve every corresponding frame's shrug gesture, exact open-palm placement and arm angles, worried/kind eyebrows, head tilt, eye/blink states, beak opening, body positions, Swifty identity/proportions/clothes/satchel side, and blue circular backdrop. Reference2 is STYLE ONLY, never a pose to repeat. Remove ALL HEAVY dark charcoal/brown/black contour strokes around head, white feathers, hands, hoodie and satchel. Use delicate low-contrast muted grey-green #7D8780 hairline edges for feathers/hands, thin softly shaded muted ochre #A6884A on yellow clothes, soft local brown #94795F on satchel; most shape definition from soft color shading. Match reference2's gentle outline. No dark ring around the blue circular discs. Keep naturally dark pupils, detailed eyes and beak interiors; do not desaturate/fade the whole character. No white sticker border/halo as a substitute. Clean smooth antialiasing, softly shaded polished2D child-friendly illustration, same fills/colors, not a redesign. Fully transparent outside the discs/palms. No text/grid/background/new objects/new poses/effects. Same exact6x6grid, sheet aspect1:1, requested4080x4080. The new sheet must be visibly free of the heavy dark outer outline seen in reference1, while exactly retaining all36reference gestures and animation sequence.",
+      "editTarget": "../cleaned/tryagain-generated.png",
+      "styleReference": "tryagain-style-reference.png",
+      "generated": "tryagain-generated.png",
+      "runtime": "../../../assets/swifty/tryagain-soft.webp",
+      "preview": "tryagain-preview.png"
+    },
+    {
+      "key": "cheer",
+      "editTarget": "../cleaned/cheer-generated.png",
+      "styleReference": "cheer-style-reference.png",
+      "generated": "cheer-generated.png",
+      "runtime": "../../../assets/swifty/cheer-soft.webp",
+      "preview": "cheer-preview.png"
+    }
+  ],
+  "timings": "Existing delay arrays are retained. Wave maps its original 37 playback frames to the corresponding 36 generated poses."
+}

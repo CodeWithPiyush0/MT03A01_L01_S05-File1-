@@ -1,0 +1,35 @@
+{
+  "generator": "built-in image_gen",
+  "purpose": "Remove baked blue discs, generate transparent Swifty cutouts; one static CSS circle and white border behind all moods",
+  "assets": [
+    {
+      "key": "hint",
+      "prompt": "Use case: background-extraction, precise animation edit. Reference is the existing HINT animation sprite sheet of Swifty, SIX columns x SIX rows,36equal cells. Generate a replacement sheet of ONLY SWIFTY + HER BOOK/LIGHTBULB/RAYS on genuinely TRANSPARENT alpha. REMOVE EVERY BLUE CIRCULAR BACKDROP COMPLETELY from all36frames, including blue between wings, body and bulb and around head. Do NOT replace with white/cream/grey circles or outlines. There must be NO disc, circle, border, halo, background shape, drop shadow or scenery in any frame. The application will draw one STATIC blue circle and white border with CSS behind the cutout animation. Preserve the exact36original poses/cell sequence: same hand/book/bulb positions and motion, same eye/beak/blink states, head tilts and expressions, same yellow hoodie and smile badge, white duck feathers, blue eyes, original soft THIN low-contrast outline (no thick dark contour), colors and softly shaded2D design. Preserve cropped upper-body/bust framing down to the hoodie waist with consistent natural lower edge, no circular crop shape. Keep each character at one CONSISTENT SCALE and fixed bust/face anchor across frames, same margins and head proportions; only intended limbs, eyes, beak and little body gestures move. Exact6x6grid, row-major, no text/grid guides. All hands and bulb rays must be complete within each cell with generous transparent padding, not clipped at cell boundaries. Same sheet aspect2280:2082, requested4560x4164. This is a background removal replacement preserving animation, NOT a redesigned character or new action.",
+      "generated": "hint-generated.png",
+      "runtime": "../../../assets/swifty/hint-cutout.webp",
+      "preview": "hint-avatar-preview.png"
+    },
+    {
+      "key": "tryagain",
+      "prompt": "Use case: background-extraction, precise animation edit. Make a NEW TRANSPARENT CUTOUT RETRY sprite sheet from this exact Swifty sheet, SIX columns x SIX rows=36frames, row-major. REMOVE ALL36BLUE CIRCULAR BACKGROUNDS COMPLETELY. The result contains ONLY Swifty's white duck head, yellow-hoodie upper body, brown strap/satchel and expressive white hands. Genuine alpha transparency outside and between limbs, no colored backdrop or circular shape whatsoever. No replacement white/cream/grey disc, halo, border or ground shadow; CSS will supply one static blue circle with a white border. Preserve the existing36frame shrug sequence EXACTLY: each frame's arm/palm positions, head angle, worried/reassuring eyebrows, eyes/blinks and beak opening, same proportions, clothing and soft low-contrast thin outlines (no heavy dark border). One CONSISTENT character scale and fixed head/bust anchor in all36cells, natural unchanged cropped-bust waist edge, generous transparent padding keeping hands within cells. Preserve the soft2D shading and fill colors, no redesigned poses or character. No text, grid lines or new elements. Exact6x6sheet, square aspect, requested4080x4080. This is a background-free version of the existing animation with its original gestures, not new motion.",
+      "generated": "tryagain-generated.png",
+      "runtime": "../../../assets/swifty/tryagain-cutout.webp",
+      "preview": "tryagain-avatar-preview.png"
+    },
+    {
+      "key": "cheer",
+      "prompt": "Use case: background-extraction, precise animation edit. Replace this exact CHEER sprite sheet with a truly TRANSPARENT BACKGROUND version. Exactly6columns x6rows=36frames in the same row-major order, same fists/hand raise animation, eye/blink/beak states and gold star appearances in corresponding frames. REMOVE EVERY BLUE CIRCULAR BACKDROP COMPLETELY, including blue gaps between stars, Swifty and raised fists. Leave ONLY Swifty's upper-body cutout and the gold stars. No circle, disc, circular crop shape, border, halo, shadow, scenery, white/grey replacement backdrop or text/grid. The game will draw one stationary CSS blue circle and white border behind this moving artwork. Preserve current Swifty identity, cream-white feathers, blue eyes, yellow hoodie with smiley badge, brown crossbody satchel, softly shaded2D style and thin soft muted contours, no thick dark outline. Keep the same36poses and gesture sequence, not new motion or a redesigned model. Each frame must have CONSISTENT head/body scale and a shared face/bust anchor, with natural cropped waist edge and generous transparent margins for complete fists/stars inside the cell. Do not scale up/down during cheers; only the intended limbs/eyes/beak/body poses change. Preserve original shirt/strap details and colors. Same6x6sheet aspect2040:2436, requested4080x4872. Truly transparent alpha everywhere outside the duck and stars.",
+      "generated": "cheer-generated.png",
+      "runtime": "../../../assets/swifty/cheer-cutout.webp",
+      "preview": "cheer-avatar-preview.png"
+    },
+    {
+      "key": "idle",
+      "prompt": "Use case: background-extraction. Edit this existing Swifty TALKING/DEFAULT avatar into a clean transparent upper-body cutout. Remove the entire blue circular background, completely transparent everywhere outside Swifty and between hands/body, no disc/blue/white/grey background shape, circle, border, halo or ground shadow. Keep EXACT same pose, open beak and eye expression, one open palm on left, other small fist on right, yellow hoodie with smile badge, brown satchel strap, white duck feathers and big blue eyes. Preserve character design/proportions/colors and natural cropped upper-body/waist framing, not a circular crop. Refine only the jagged edges into smooth thin soft muted contours matching original, NO thick dark outer border. Generous transparent padding around head and both hands, full silhouette intact, centered consistent scale. One single static PNG, square canvas about800x800. It will be shown on top of a separate stationary CSS blue circle and white border, so do not draw any background or circle into this image.",
+      "generated": "idle-generated.png",
+      "runtime": "../../../assets/swifty/idle-cutout.webp",
+      "preview": "idle-avatar-preview.png"
+    }
+  ],
+  "registration": "Uniform head area and one fixed face anchor across the three 36-frame sheets and the default still; original delay arrays retained. Circle and border are not part of the runtime images."
+}

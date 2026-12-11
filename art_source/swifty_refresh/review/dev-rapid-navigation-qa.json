@@ -1,0 +1,32 @@
+{
+  "errors": [],
+  "checks": [
+    "interrupted forward transition returns to visible previous page",
+    "rapid forward/back requests mount only latest target",
+    "phase intro cancelled by dev jump",
+    "late cover-start callback cannot play intro or mount page zero",
+    "normal cover start still completes its phase intro",
+    "cancelled phase watchdog cannot return later",
+    "cancelled asset wait releases spinner and cannot mount stale page"
+  ],
+  "audio": [
+    {
+      "src": "assets/voiceover/vo_pt_tutorial.ogg",
+      "id": "G6",
+      "idx": 9,
+      "req": 9,
+      "gate": true,
+      "cover": true,
+      "valid": true
+    },
+    {
+      "src": "assets/voiceover/vo_g5_prompt.ogg",
+      "id": "G5",
+      "idx": 8,
+      "req": 8,
+      "gate": false,
+      "cover": false,
+      "valid": true
+    }
+  ]
+}

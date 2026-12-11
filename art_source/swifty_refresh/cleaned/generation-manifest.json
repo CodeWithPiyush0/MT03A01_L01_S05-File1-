@@ -1,0 +1,34 @@
+{
+  "generator": "built-in image_gen",
+  "purpose": "New clean restorations of existing Swifty animation poses; original timing retained",
+  "assets": [
+    {
+      "key": "wave",
+      "prompt": "Use case: precise-object-edit, animation restoration. Clean up the attached EXISTING Swifty animation sprite sheet. It is EXACTLY 6columns x6rows =36 equal cells, row-major animation. Produce the SAME sheet with the SAME36 specific poses in the SAME cell positions and scale, but redraw the degraded/pixelated/jagged/grey-fringed strokes as smooth clean high-quality children's cartoon line art with crisp warm charcoal outlines and clean antialiasing. This is NOT a new animation: trace each existing silhouette and each hand gesture EXACTLY as shown; preserve every wrist direction, hand's waving angle, elbow position, head tilt, mouth shape and eye-open/closed state in each corresponding frame. Keep the SAME duck identity, proportions, cream-white feathers, blue eyes, mustard yellow hoodie with smiley badge, blue shorts, brown crossbody satchel ON THE SAME SIDE in each frame. Preserve the changing raised wing/hand side exactly; no mirroring or homogenizing all36poses. Fill no gaps with invented poses. Keep full figures, margins, exact square-ish cell aspect ratio560:550 and sheet aspect3360:3300. Output requested resolution3360x3300 or higher, exact6x6grid. Remove compression noise and dirty/colored alpha fringes, preserve truly transparent background between figures. No boxes/grid lines/text/new props/decorations or effects. No cropping of hands/feet. Modern clean softly shaded2D sprite finish, same visual design, no3D transformation. Each frame must be an independent matching faithful cleaned version of its reference cell, not random redesign.",
+      "generated": "wave-generated.png",
+      "runtime": "../../../assets/swifty/wave-clean.webp",
+      "preview": "wave-preview.png"
+    },
+    {
+      "key": "hint",
+      "prompt": "Use case: precise-object-edit, animation restoration. The attached image is the exact production hint animation of Swifty: SIX columns x SIX rows,36equal cells in row-major order. Clean up this degraded existing sprite sheet into polished crisp smooth children's cartoon illustration. Output the SAME6x6sheet, same sheet aspect2280:2082, requested resolution4560x4164. Every corresponding cell MUST preserve the precise reference pose, silhouette, angle of raised hand holding bulb, book held in other hand, head tilt, eyes gaze/open/closed, beak open/closed, relative placement of glowing bulb rays, and underlying blue circular avatar background. Do not invent a different action or change the timeline. Keep the exact Swifty model: cream-white duck, big blue eyes, golden-yellow beak, yellow hoodie with smile badge, blue book, golden lightbulb, blue round background; keep all at same scale and cell position. Only improve drawing quality: smooth clean warm charcoal outlines, clean whites and attractive soft shading, eliminate pixelated GIF edges, ragged grey fringing and grain/compression noise. Restore clean circular blue disc edges, preserve truly transparent alpha outside each circle and around any bulb rays that extend outside it. No white/opaque rectangular backdrop, no grid lines, text, new elements or new expressions.36faithful cleaned reference frames, not a contact sheet of alternatives. Important blinks are in cells row4column5and6 as reference, other frames' eyes states exactly reference.",
+      "generated": "hint-generated.png",
+      "runtime": "../../../assets/swifty/hint-clean.webp",
+      "preview": "hint-preview.png"
+    },
+    {
+      "key": "tryagain",
+      "prompt": "Use case: precise-object-edit, animation restoration. Restore the EXACT attached Swifty try-again/retry sprite sheet, SIX columns x SIX rows =36 equal animation cells in row-major order. Same sheet aspect2040:2040; request4080x4080orhigher. Clean pixelated/compressed/ragged GIF-style edges into crisp smooth charcoal line art, clean cream-white plumage, polished soft shading and clean antialiased transparent cutout edges. Preserve exact duck identity, big blue eyes, golden beak, yellow hoodie with smiley badge, brown satchel, blue round avatar backdrop. Preserve EVERY reference cell's specific gesture and pose: both palms open in reassuring shrug, exact arm heights and angles, exact head/body tilts, eyebrow shapes and worried/kind expression, beak open/closed state, and eye/blink states. This is a faithful frame-by-frame redraw for quality, NOT a redesigned animation or set of alternatives. Keep same scale, framing and circular blue disc background per cell with fully transparent outside the circles and palms. No added objects/effects, no text/grid/white background. No hands cropped at the edges; allow same existing full palm silhouettes. Keep36poses precisely in6x6 positions. Do not change expression to cheerful wave or laughter. Same source timing will be used.",
+      "generated": "tryagain-generated.png",
+      "runtime": "../../../assets/swifty/tryagain-clean.webp",
+      "preview": "tryagain-preview.png"
+    },
+    {
+      "key": "cheer",
+      "prompt": "Use case: precise-object-edit, animation restoration. Faithfully clean and redraw the attached original Swifty cheering avatar sprite sheet: EXACTLY SIX columns and SIX rows=36equal cells, same sheet aspect2040:2436. Requested resolution4080x4872. Preserve each corresponding reference cell's exact pose, arm/fist position, shoulders, head/body tilt, eye/blink and beak state, star appearance/location and circular blue backdrop. Do NOT redesign the animation or reorder frames. This is a quality-restoration pass: remove GIF-compression artifacts, pixelated/ragged contours and dirty grey alpha fringe; draw smooth crisp warm charcoal outlines, clean cream-white feathers, bright blue eyes, golden beak, mustard-yellow hoodie with smiley badge, brown crossbody satchel, attractive soft cartoon shading. Same Swifty identity, model, proportions, clothing details and satchel side. The original action is excited fists raised, fists lower near chest, then lift both hands to cheer while small gold stars appear over head; follow the exact reference36frames. Keep exact6x6grid, same relative scale/framing per cell, blue circular disc behind duck, truly transparent outside discs and around stars. No opaque white rectangular background, text, grid lines, invented new props or effect sequences. Keep open hands/fists/stars complete and within their cell. Same animation and timing, only cleaner art.",
+      "generated": "cheer-generated.png",
+      "runtime": "../../../assets/swifty/cheer-clean.webp",
+      "preview": "cheer-preview.png"
+    }
+  ]
+}

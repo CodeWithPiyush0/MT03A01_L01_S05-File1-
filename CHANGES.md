@@ -1,3 +1,19 @@
+# MT03A01_L01_S05 — end screen: Swiftie's laugh is a real cartoon giggle, her frames in step with it (2026-12-11)
+
+User: "I need a laughing sfx/sound that will suit on swifty" -> (none of the TTS giggles) -> "use E but trim starting part,
+and reuse it with sync of visuals".
+
+- Tapping Swiftie after the end line now plays a recorded cartoon giggle (Freesound 243378 "Cartoon giggle laugh high pitch",
+  CC0 - free to use, no credit needed), its lead-in cut: assets/sfx/sfx_swifty_giggle.ogg, 2.42 s, 33 KB (was the
+  synthesized sfx_swifty_duck_laugh.wav, 207 KB).
+- Her 16 laugh frames now follow the giggle instead of a flat 150 ms each: the open-beak frames (2, 5, 8, 10) land on the
+  loud "ha"s, the smaller ones between, the smile as it fades, then she settles and is back at rest at about 2.8 s. The
+  frames run on the sound's own clock (a late start never puts them out of step; the wall clock when muted or silent).
+- Unused now (left in place): assets/sfx/sfx_swifty_duck_laugh.wav and assets/sfx/sfx_swifty_laugh.ogg.
+
+How: app.js endFun (LAUGH_AT / LAUGH_END, soundFile), the end-screen preload; tools/qa_laugh_sound.cjs expects the new
+file (PASS); art_source/swifty_refresh/giggle-source.json + the CC0 source mp3. Cache ?v=20261211i.
+
 # MT03A01_L01_S05 — game: no «नमस्ते» in its opening line (2026-12-10)
 
 User: "remove namaste from the game part as in the beginning of file it already said namaste".

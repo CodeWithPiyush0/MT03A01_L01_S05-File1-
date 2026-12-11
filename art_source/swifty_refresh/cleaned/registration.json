@@ -1,0 +1,42 @@
+{
+  "wave": {
+    "generated": "art_source/swifty_refresh/cleaned/wave-generated.png",
+    "reference": "art_source/swifty_refresh/cleaned/wave-reference.png",
+    "runtime": "assets/swifty/wave-clean.webp",
+    "physicalFrames": 36,
+    "logicalFrames": 37,
+    "originalDelaysRetained": true,
+    "registration": "Each generated cell registered to corresponding original silhouette bounds; detached alpha specks removed.",
+    "bytes": 2393966
+  },
+  "hint": {
+    "generated": "art_source/swifty_refresh/cleaned/hint-generated.png",
+    "reference": "assets/swifty/hint.webp",
+    "runtime": "assets/swifty/hint-clean.webp",
+    "physicalFrames": 36,
+    "logicalFrames": 36,
+    "originalDelaysRetained": true,
+    "registration": "Each generated cell registered to corresponding original silhouette bounds; detached alpha specks removed.",
+    "bytes": 1369938
+  },
+  "tryagain": {
+    "generated": "art_source/swifty_refresh/cleaned/tryagain-generated.png",
+    "reference": "assets/swifty/tryagain.webp",
+    "runtime": "assets/swifty/tryagain-clean.webp",
+    "physicalFrames": 36,
+    "logicalFrames": 36,
+    "originalDelaysRetained": true,
+    "registration": "Each generated cell registered to corresponding original silhouette bounds; detached alpha specks removed.",
+    "bytes": 1320236
+  },
+  "cheer": {
+    "generated": "art_source/swifty_refresh/cleaned/cheer-generated.png",
+    "reference": "assets/swifty/cheer.webp",
+    "runtime": "assets/swifty/cheer-clean.webp",
+    "physicalFrames": 36,
+    "logicalFrames": 36,
+    "originalDelaysRetained": true,
+    "registration": "Each generated cell registered to corresponding original silhouette bounds; detached alpha specks removed.",
+    "bytes": 1322496
+  }
+}

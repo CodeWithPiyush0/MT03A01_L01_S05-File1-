@@ -1,0 +1,15 @@
+{
+  "errors": [],
+  "first": {
+    "src": "assets/sfx/sfx_swifty_giggle.ogg",
+    "duration": 2.422902,
+    "volume": 0.65,
+    "state": "laugh",
+    "voPlaying": false
+  },
+  "noOverlap": true,
+  "returnsToRest": true,
+  "keyboardSound": true,
+  "navigationStopsSound": true,
+  "respectsMute": true
+}

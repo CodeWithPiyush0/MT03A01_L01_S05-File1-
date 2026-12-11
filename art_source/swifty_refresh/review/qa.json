@@ -1,0 +1,61 @@
+{
+  "errors": [],
+  "failedAssets": [],
+  "wave": {
+    "w": 560,
+    "h": 550,
+    "frame": "3"
+  },
+  "artwork": {
+    "wave": {
+      "src": "assets/swifty/wave-soft.webp",
+      "outline": "soft-generated"
+    },
+    "hint": {
+      "src": "assets/swifty/hint-soft.webp",
+      "outline": "soft-generated"
+    },
+    "tryagain": {
+      "src": "assets/swifty/tryagain-soft.webp",
+      "outline": "soft-generated"
+    },
+    "cheer": {
+      "src": "assets/swifty/cheer-soft.webp",
+      "outline": "soft-generated"
+    }
+  },
+  "rest": {
+    "role": "button",
+    "label": "Swifty को हँसाने के लिए दबाएँ",
+    "frame": "0"
+  },
+  "blinks": true,
+  "tapLaughReturns": true,
+  "keyboardLaugh": true,
+  "cleanup": {
+    "children": 0,
+    "handler": null,
+    "role": null
+  },
+  "heads": [
+    {
+      "key": "hint",
+      "w": 380,
+      "h": 347,
+      "background": "url(\"assets/swifty/hint-soft.webp\")"
+    },
+    {
+      "key": "tryagain",
+      "w": 340,
+      "h": 340,
+      "background": "url(\"assets/swifty/tryagain-soft.webp\")"
+    },
+    {
+      "key": "cheer",
+      "w": 340,
+      "h": 406,
+      "background": "url(\"assets/swifty/cheer-soft.webp\")"
+    }
+  ],
+  "reducedMotionTap": true
+}

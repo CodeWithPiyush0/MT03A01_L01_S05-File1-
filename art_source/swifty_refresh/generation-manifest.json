@@ -1,0 +1,17 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "file": "hands-generated.png",
+      "prompt": "Use case: precise-object-edit. Edit the attached transparent sprite. Swifty duck in yellow hoodie has both outstretched white hands abruptly cut off at vertical edges of the ORIGINAL central504px-wide image, now padded with transparent margin on both sides. COMPLETE only the missing outer hand/wing tips into the transparent side margins. Each hand should have soft rounded white feather/finger lobes, complete curved outlines, matching the visible existing hand size, direction and pose. Keep the EXACT same outstretched arm gesture, body, expression, clothing, head, feet, proportions, scale, framing and position. Do not shorten/repose arms or make a different pose. This is a continuation/outpaint repair of cut silhouettes. Transparent background, whole canvas744x896, keep body placement identical and leave generous empty margin outside completed hands. Do not add things, glow, coloured halo, shadow or backdrop. Clean alpha edge. Preserve all original central pixels in appearance.",
+      "purpose": "Complete clipped hands; original body frames retained"
+    },
+    {
+      "file": "laugh-generated.png",
+      "prompt": "Use case: identity-preserve. Production 2D sprite animation for children's game. Reference is Swifty the exact white duck mascot: cream white feathers, blue eyes, yellow beak and feet, mustard hoodie with smiley badge, blue shorts, brown crossbody satchel. Preserve exact model, line art, colors, proportions and softly shaded flat cartoon style. Create one transparent PNG SPRITE SHEET, FOUR columns and FOUR rows, exactly16 equal square cells in row-major order. Request2048x2048. Every cell holds ONE full-body Swifty, same standing scale, feet baseline around90%cell height, neutral head near15%cell height. Generous margin around whole silhouette, no clipping hands/head/feet or cross-cell overlap. No grid lines, text, shadows on ground, props or background. New action: an exuberant contagious belly laugh (Hindi 'lot pot ke hansna'), holding tummy and bending/swaying with laughter, affectionate kid-friendly. Frames:0 neutral smile hands down like reference;1 eyes starting to squint hands moving toward tummy;2 eyes shut laughing open beak palms on belly;3 knees slightly bent shoulders bounce;4 bend at waist toward left laughing;5 deeper left lean head tipped back;6 centre low bend with tummy held;7 lean right;8 deeper right lean laughing;9 centre belly laugh;10 shoulders bounce and head back;11 left little lean;12 right little lean;13 straightening;14 laughing eases to smile hands lowering;15 neutral reference pose. Visible beak changes and expressive closed happy eyes during laughter. Natural sequential movement, NOT16 unrelated poses; consistent body size and face. Keep original standing/waving animations out of this asset; this is the NEW tap-to-laugh bonus.",
+      "purpose": "New optional end-screen belly laugh"
+    }
+  ],
+  "gesturePreservation": "Existing wave/hint/retry/cheer are not generated. Native source frames are repackaged with original timings.",
+  "runtime": "../../assets/swifty/"
+}

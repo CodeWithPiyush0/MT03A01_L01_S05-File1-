@@ -343,18 +343,21 @@ function replayTap(slide, src){
 }
 function stopAudio(){
   _playTok++;
-  if(currentAudio){ try{ currentAudio.pause(); }catch(e){} currentAudio=null; }
+  voEl.onended = voEl.onerror = null;
+  try{ voEl.pause(); }catch(e){}
+  currentAudio=null;
   setPlaying(false);
 }
 /* play(src, onEnd): real clip if the path exists; silent beat if missing/blocked. */
-function play(src, onEnd){
+function play(src, onEnd, owner){
+  if(owner !== undefined && owner !== _mountTok) return;
   stopAudio(); setPlaying(true);
-  const tok = _playTok;
-  let done=false; const fire=()=>{ if(done || tok !== _playTok) return; done=true; currentAudio=null; setPlaying(false); if(onEnd) onEnd(); };
+  const tok = _playTok, mount = _mountTok;
+  let done=false; const fire=()=>{ if(done || tok !== _playTok || mount !== _mountTok) return; done=true; currentAudio=null; setPlaying(false); if(onEnd) onEnd(); };
   if(src){
     const a = voEl; currentAudio = a;
     let retried = false;
-    a.onended = fire;
+    a.onended = ()=>{ if(a.ended) fire(); };
     /* the clip's blob: copy failed (Assets): the file's own URL, once; anything else - a silent beat, then on */
     a.onerror = ()=>{ if(tok !== _playTok) return;
       if(!retried && /^blob:/.test(a.src)){ retried = true; a.src = src; a.play().catch(()=>{ if(tok === _playTok) setTimeout(fire, 1200); }); return; }
@@ -382,6 +385,7 @@ function play(src, onEnd){
    currentAudio / the play() chain). Two pooled elements, reused - never one per call.
    Silently no-ops if the file is missing or playback is blocked. */
 const _sfxPool = [new Audio(), new Audio(), new Audio(), new Audio(), new Audio(), new Audio()]; let _sfxNext = 0;
+const _swiftyLaughSfx = new Audio(); _swiftyLaughSfx.preload = "auto";
 /* (user 2026-11-30: "many sfx is not playing") a player that is not sounding first - a new sound never cuts one that is */
 const _sfxFree = ()=>{ for(let k = 0; k < _sfxPool.length; k++){ const a = _sfxPool[(_sfxNext + k) % _sfxPool.length];
     if(a.paused || a.ended){ _sfxNext += k + 1; return a; } }
@@ -478,22 +482,19 @@ const SW_POSE = { talk:"talking", point:"talking", idle:"talking", happy:"celebr
                   hint:"hint", teach:"hint", idea:"hint", tryagain:"tryagain" };
 const SW_STILL = (() => { try { const q=new URLSearchParams(location.search);
   return q.has("still") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch(e){ return false; } })();
-let swMood = "point", _celebUrl = "", _celebKey = null;
+let swMood = "point";
 function swApplyPose(){ /* [20a] retired: heads no longer couple to isPlaying (setSwMood drives them). */ }
 function setSwMood(m){ swMood = m;
   const img = document.getElementById("swBuddyImg"), w = document.getElementById("swBuddy");
   if(!img) return;
+  if(window.SwiftieSprites) SwiftieSprites.clear(img);
   const expr = SW_POSE[m] || "talking";
-  const animated = expr !== "talking" && !SW_STILL;   // resting face is the static talking head
+  const animated = expr !== "talking" && !SW_STILL;
   img.onerror = () => { img.onerror = null; img.src = "assets/mascot.webp"; };   // [mascot-10]
-  const src = "assets/" + (animated ? "gif/" : "") + "sw_head_" + expr + (animated ? "_anim" : "") + ".webp";
-  /* [mascot-08] replay play-once: a slide's first cheer plays from frame 0 - a fresh blob: URL of the one download
-     ([loading]: it was "?r=<slide start>", a new 380KB download on every slide that cheered) */
-  if(animated && expr === "celebrate"){
-    if(_celebKey !== state.slideStart){ if(_celebUrl.indexOf("blob:") === 0) URL.revokeObjectURL(_celebUrl);
-      _celebUrl = Assets.fresh(src); _celebKey = state.slideStart; }
-    img.src = _celebUrl;
-  } else img.src = src;
+  // Only the character changes. The blue disc and white border live in CSS.
+  img.src = "assets/swifty/idle-cutout.webp";
+  const key = {hint:"hint",tryagain:"tryagain",celebrate:"cheer"}[expr];
+  if(key && window.SwiftieSprites) SwiftieSprites.image(img, key, {still:SW_STILL});
   if(w){ w.dataset.expr = expr; w.classList.toggle("anim", animated);
          w.classList.remove("react"); void w.offsetWidth; w.classList.add("react"); } }   // .react pop kept from MTG
 /* ===== FLN ANIMATION KIT: confetti (call site) BEGIN =====
@@ -526,24 +527,27 @@ function audioFor(slide, key){
 }
 /* Play a SEQUENCE of audio sources back-to-back. Each one finishes (or
    falls back to silent beat if missing) before the next starts. */
-function playChain(srcs, i, onDone){
+function playChain(srcs, i, onDone, owner = _mountTok){
+  if(owner !== _mountTok) return;
   i = i || 0;
   if(i >= srcs.length){ if(onDone) onDone(); return; }
-  play(srcs[i], () => playChain(srcs, i+1, onDone));
+  play(srcs[i], () => playChain(srcs, i+1, onDone, owner), owner);
 }
 /* On slide mount, play prompt → phoneme/word_name → instruction in order.
    KG learners can't read prompt_hi — the chain gives them both the
    instruction AND the cue (letter sound or picture name) audibly.
    onDone fires after the whole chain finishes (used to gate the नav button). */
 function autoPlayChain(slide, onDone){
+  const owner = _mountTok;
+  const done = ()=>{ if(owner === _mountTok && CARD.slides[state.idx] === slide && onDone) onDone(); };
   const order = ["prompt","phoneme","shape_name","word_name","instruction"];
   const chain = [];
   for(const k of order){
     const src = audioFor(slide, k);
     if(src) chain.push(src);
   }
-  if(chain.length) playChain(chain, 0, onDone);
-  else if(onDone) onDone();
+  if(chain.length) playChain(chain, 0, done, owner);
+  else done();
 }
 
 /* nav button: enable/disable the kit-style pill. When it becomes active (the
@@ -1138,11 +1142,11 @@ const PVK = (function(){
           let raf = 0;
           const tick = ()=>{ if(!C.alive()) return; const d = voEl.duration;
             if(isFinite(d) && d > 0 && srcOf(voEl) === src) fireTo(voEl.currentTime / d); raf = requestAnimationFrame(tick); };
-          play(src, ()=>{ cancelAnimationFrame(raf); fireTo(1); res(); });
+          play(src, ()=>{ cancelAnimationFrame(raf); if(C.alive()) fireTo(1); res(); }, mtok);
           raf = requestAnimationFrame(tick);
         }).then(()=> C.guard());
       },
-      sayNum(n){ return new Promise(r => play("assets/voiceover/vo_num_" + n + "." + AUDIO_EXT, r)).then(()=> C.guard()); }
+      sayNum(n){ C.guard(); return new Promise(r => play("assets/voiceover/vo_num_" + n + "." + AUDIO_EXT, r, mtok)).then(()=> C.guard()); }
     };
     return C;
   }
@@ -3903,7 +3907,8 @@ const PVModules = {
       /* (user 2026-12-09: "next button of endscreen should not be grayed out, it should be normal state … enabled all the time")
          the arrow is in its normal look from the start and stays so (it hands off once); pvEndReady() adds its glow as the line ends */
       const eb = $("endBtn"); eb.classList.add("show"); eb.disabled = false;
-      setTimeout(()=>{ if(CARD.slides[state.idx] === slide) pvEndReady(); }, 15000);
+      const endMountToken = _mountTok;
+      setTimeout(()=>{ if(endMountToken === _mountTok && document.body.classList.contains("is-end") && CARD.slides[state.idx] === slide) pvEndReady(); }, 15000);
       state.endBtnPending = false;
       if(new URLSearchParams(location.search).has("dev") && !$("dlResults")){
         const dl = document.createElement("button"); dl.id = "dlResults"; dl.textContent = "⬇ results JSON";
@@ -4513,14 +4518,17 @@ const PVLanding = {
    fills the same area - only the density and pace change.
    The original is kept as _starBurstOld, unreferenced, to make this reversible. */
 function starBurst(){ FLNMotion.starBurst.fire({ host: "#confetti" }); }
+function clearCelebration(){
+  const cb = document.getElementById("celBox");
+  if(cb){ if(cb._stopFun) cb._stopFun(); if(cb._stopCelebration) cb._stopCelebration(); cb.replaceChildren(); cb.hidden = true; delete cb.dataset.state; }
+  const es = $("endScreen"); if(es) es.classList.remove("show", "hint-glow");
+  const eb = $("endBtn"); if(eb){ eb.classList.remove("show", "hint-glow"); eb.disabled = false; delete eb.dataset.done; }
+  const cf = $("confetti"); if(cf) cf.replaceChildren();
+  state.endBtnPending = false;
+  document.body.classList.remove("is-end");
+}
 function clearHost(){
-  document.body.classList.remove("is-end");   // r4: clear immersive end state when leaving celebration
-  /* user 2026-10-23: going back from the celebration (dev menu) left its Swifty on screen - the end screen, its button and
-     the kit's Swifty are put away whenever another page mounts */
-  { const es = $("endScreen"); if(es) es.classList.remove("show", "hint-glow");
-    const eb = $("endBtn"); if(eb){ eb.classList.remove("show", "hint-glow"); eb.disabled = false; delete eb.dataset.done; }
-    const cb = document.getElementById("celBox"); if(cb) cb.innerHTML = "";
-    const cf = $("confetti"); if(cf) cf.innerHTML = ""; state.endBtnPending = false; }
+  clearCelebration();
   $("slideHost").innerHTML = "";
   { const bl = document.documentElement; try{ if(window.gsap) gsap.killTweensOf(bl, "--sf-veil"); }catch(e){} bl.style.removeProperty("--sf-veil"); bl.classList.remove("sf-veiled"); }   // (the game's veil on the bands - user 2026-12-09)
   $("hintBtn").classList.remove("show");
@@ -4533,12 +4541,27 @@ function clearHost(){
 /* [loading] a slide mounts once its own files are in (Assets.whenSlide: at once, same tick, when they already are).
    The token keeps the LAST request: two quick jumps never mount the older slide on top of the newer. */
 let _mountTok = 0;
+let _pendingMountCancel = null;
+function beginNavigation(){
+  const token = ++_mountTok;
+  if(_pendingMountCancel){ _pendingMountCancel(); _pendingMountCancel = null; }
+  Assets.cancelWaits();
+  cancelPhaseTransition();
+  stopAudio(); stopNudge(); clearCelebration();
+  state.replayAudio = null; state.seqTalk = false; state.speakerLive = false;
+  setNavActive(false);
+  const host = $("slideHost"); if(host) host.classList.remove("q-out", "q-in", "slide-in", "pv-mounting");
+  window.__qIn = false;
+  document.dispatchEvent(new Event("lesson-navigation"));
+  return token;
+}
 /* (user 2026-12-09: "when I move forward and backward using devmenu the VO of previous page clash with the current page or sometime VO of
    last page plays") the page being left is stopped the moment another is asked for - its voice cut, its hand gone, and its context
    dead (K.ctx's alive() checks this token), so nothing of it can start a line while the next page's files come in or it slides out;
    window.__reqIdx: the page asked for (the dev menu's ◀ ▶ count from it, not from the page still on screen) */
-function mountSlide(idx){ const t = ++_mountTok; window.__reqIdx = idx; stopAudio(); try{ stopNudge(); }catch(e){}
-  Assets.whenSlide(idx, ()=>{ if(t !== _mountTok) return;
+function mountSlide(idx){ const t = beginNavigation(); window.__reqIdx = idx;
+  _pendingMountCancel = Assets.whenSlide(idx, ()=>{ if(t !== _mountTok) return;
+    _pendingMountCancel = null;
     /* from one question to the next (guided / practice, same phase): the old screen slides out, the new one slides in */
     const cur = CARD.slides[state.idx], nx = CARD.slides[idx], host = $("slideHost");
     const q = s => s && (s.phase === "guided" || s.phase === "practice") && s.type !== "CELEBRATION";
@@ -4699,8 +4722,20 @@ function _fitGateTitle(){
 let _peekUrl = "";
 const _gatedPhases = new Set();   // each phase gate plays ONCE (Start→tutorial, →guided, →practice)
 let _gateToken = 0;
+let _cancelPhaseGate = null;
+function cancelPhaseTransition(){
+  ++_gateToken;
+  if(_cancelPhaseGate){ _cancelPhaseGate(); _cancelPhaseGate = null; }
+  const gate = $("phaseGate"); if(gate) gate.classList.remove("show", "pg-up", "pg-talk", "pg-sink");
+  const title = $("phaseGateTitle"); if(title){ title.textContent = ""; title.classList.remove("pg-pop"); }
+  const img = $("phaseGateImg"); if(img) img.onload = null;
+  $("stage").classList.remove("blurred", "gating"); document.body.classList.remove("gating");
+  window.removeEventListener("resize", _fitGateTitle);
+}
 function phaseBlurTransition(cb, toPhase){
+  cancelPhaseTransition();
   const tok = ++_gateToken;
+  const mount = _mountTok;
   const _idxAtGateOpen = (typeof state !== "undefined") ? state.idx : -1;
   stopNudge(); stopAudio();
   const gate = $("phaseGate"), img = $("phaseGateImg"), cv = $("phaseGateCv");
@@ -4721,23 +4756,26 @@ function phaseBlurTransition(cb, toPhase){
   GameBus.emit("phase_transition", { to: toPhase });
   const closeGate = ()=>{ gate.classList.remove("show"); $("stage").classList.remove("blurred", "gating"); document.body.classList.remove("gating"); };
   setNavActive(false);
-  let _gateDone = false, _capT = null, _capAt = 0;
+  let _gateDone = false, _capT = null, _capAt = 0, _watchT = null, _sinkT = null;
+  _cancelPhaseGate = ()=>{ clearTimeout(_capT); clearTimeout(_watchT); clearTimeout(_sinkT); if(!_gateDone) _gatedPhases.delete(toPhase); _gateDone = true; };
   const finishGate = ()=>{
-    if(_gateDone) return;                       // cb() must mount the next slide exactly once
+    if(_gateDone || tok !== _gateToken || mount !== _mountTok) return;
     _gateDone = true;
     gate.classList.add("pg-sink");
-    setTimeout(()=> _tearDownGate(), gate.classList.contains("pg-talk") ? 340 : 0);
+    _sinkT = setTimeout(()=> _tearDownGate(), gate.classList.contains("pg-talk") ? 340 : 0);
   };
   const _tearDownGate = ()=>{
+    if(tok !== _gateToken || mount !== _mountTok) return;
     gate.classList.remove("show", "pg-sink");
     clearTimeout(_capT); if(title){ title.textContent = ""; title.classList.remove("pg-pop"); }
     $("stage").classList.remove("blurred");
-    if(cb && (_idxAtGateOpen < 0 || state.idx === _idxAtGateOpen)) cb();   // mounts the next slide
     $("stage").classList.remove("gating");      // header returns once the slide is in
     document.body.classList.remove("gating");
+    clearTimeout(_watchT); _cancelPhaseGate = null; window.removeEventListener("resize", _fitGateTitle);
+    if(cb && (_idxAtGateOpen < 0 || state.idx === _idxAtGateOpen)) cb();
   };
   const GATE_WATCHDOG_MS = 12000;
-  setTimeout(()=>{ if(tok === _gateToken) finishGate(); }, GATE_WATCHDOG_MS);
+  _watchT = setTimeout(()=>{ if(tok === _gateToken && mount === _mountTok) finishGate(); }, GATE_WATCHDOG_MS);
   const voId = PHASE_GATE_VO[toPhase];
   const voSrc = (voId && CARD.assets && CARD.assets.audio && CARD.assets.audio[voId]) || null;
   /* the headline arrives with its words: PHASE_GATE_CUE_MS into the clip, counted from when it is heard */
@@ -4762,11 +4800,11 @@ function phaseBlurTransition(cb, toPhase){
   };
   _armCaption();
   play(voSrc, ()=>{
-    if(tok !== _gateToken){ closeGate(); return; }               // a newer gate superseded us
+    if(tok !== _gateToken || mount !== _mountTok) return;
     const PEEK_MS = 1200;                                          // he is shown at least this long
     const CAP_HOLD_MS = 1600;                                      // and the line whole for .7s (wipe .9s + .7s)
     (function waitPeek(){
-      if(tok !== _gateToken){ closeGate(); return; }
+      if(tok !== _gateToken || mount !== _mountTok) return;
       const left = Math.max(PEEK_MS - (Date.now() - _peekStart), _capAt ? CAP_HOLD_MS - (Date.now() - _capAt) : 0);
       if(left > 0){ setTimeout(waitPeek, Math.min(left, 120)); return; }
       finishGate();
@@ -5006,6 +5044,9 @@ const ASSET_SIZES = {
   "assets/sfx/sfx_next.ogg": 1538,
   "assets/sfx/sfx_nudge.ogg": 3537,
   "assets/sfx/sfx_play.ogg": 3094,
+  "assets/sfx/sfx_swifty_duck_laugh.wav": 207314,
+  "assets/sfx/sfx_swifty_giggle.ogg": 32987,
+  "assets/sfx/sfx_swifty_laugh.ogg": 31718,
   "assets/sfx/sfx_whoosh.ogg": 3670,
   "assets/sfx/sfx_wrong.ogg": 6095,
   "assets/sfx/tt_belt_strain.ogg": 10586,
@@ -5028,6 +5069,28 @@ const ASSET_SIZES = {
   "assets/sw_head_hint.webp": 36812,
   "assets/sw_head_talking.webp": 37384,
   "assets/sw_head_tryagain.webp": 48836,
+  "assets/swifty/cel_idle.webp": 1484264,
+  "assets/swifty/cel_jump.webp": 1568376,
+  "assets/swifty/cel_talk.webp": 1467892,
+  "assets/swifty/cheer-clean.webp": 1322496,
+  "assets/swifty/cheer-cutout.webp": 979832,
+  "assets/swifty/cheer-soft.webp": 1226676,
+  "assets/swifty/cheer.webp": 826980,
+  "assets/swifty/hint-clean.webp": 1369938,
+  "assets/swifty/hint-cutout.webp": 947670,
+  "assets/swifty/hint-soft.webp": 1217522,
+  "assets/swifty/hint.webp": 891574,
+  "assets/swifty/idle-cutout.webp": 18826,
+  "assets/swifty/laugh.webp": 738324,
+  "assets/swifty/rest.webp": 76858,
+  "assets/swifty/sheets.js": 4025,
+  "assets/swifty/tryagain-clean.webp": 1320236,
+  "assets/swifty/tryagain-cutout.webp": 811698,
+  "assets/swifty/tryagain-soft.webp": 1193626,
+  "assets/swifty/tryagain.webp": 704178,
+  "assets/swifty/wave-clean.webp": 2393966,
+  "assets/swifty/wave-soft.webp": 2101024,
+  "assets/swifty/wave.webp": 1987036,
   "assets/voiceover/sfx_celebrate.ogg": 8344,
   "assets/voiceover/vo_cel.ogg": 12334,
   "assets/voiceover/vo_g1_correct.ogg": 18296,
@@ -5159,7 +5222,7 @@ const Assets = (function(){
   let q; try{ q = new URLSearchParams(location.search); }catch(e){ q = { has: ()=> false }; }
   const OFF = q.has("noprefetch");
   const HTTP = /^https?:$/.test(location.protocol);           // file:// can't fetch(): every element loads its own file there
-  const items = new Map(), perSlide = [], blobs = new Map(), urls = new Map();
+  const items = new Map(), perSlide = [], blobs = new Map(), urls = new Map(), pendingWaits = new Set();
   let seq = 0, active = 0, started = false, hold = false;
   const A = (CARD.assets || {});
   const known = src => Object.prototype.hasOwnProperty.call(ASSET_SIZES, src);
@@ -5246,7 +5309,8 @@ const Assets = (function(){
     [].concat(...(d.people || []).map(p => p.who), ...(d.total ? [d.total.who] : [])).forEach(w => out.push(pvChar(w)));
     (d.count_clips || []).forEach(id => out.push(vo(id)));
     if(s.type === "ADD_GAME"){ ["green", "gold"].forEach(k => out.push("assets/game-build-unit-" + k + ".svg")); out.push("assets/game_meadow_overhead.svg"); img("game_meadow"); (d.kids || []).forEach(k => [pvChar(k.who), pvChar(k.who, true), pvChar(k.who, "cheer"), pvChar(k.who, "side")].forEach(f => f && out.push(f))); }
-    if(s.type === "CELEBRATION"){ img("end_screen"); out.push(art("sw_lg_celebrating_anim.webp")); out.push(vo("sfx_celebrate")); }
+    if(s.type === "CELEBRATION"){ img("end_screen"); out.push(art("sw_lg_celebrating_anim.webp")); out.push(vo("sfx_celebrate"));
+      ["cel_jump","cel_talk","cel_idle","rest","laugh"].forEach(k=>out.push("assets/swifty/"+k+".webp")); out.push("assets/sfx/sfx_swifty_giggle.ogg"); }
     if(s.phase === "tutorial" && s.type !== "CELEBRATION") img("start_mascot");      // the tutorial card's Swiftie
     if(/^HTO_/.test(s.type)) img("pv_flat_matched");                                        // the hundreds (build 4: the softer-edged flat)
     if(s.type === "HTO_PICK" && ["expand","sentence"].includes(d.mode))
@@ -5288,6 +5352,7 @@ const Assets = (function(){
       perSlide[i] = [...new Set(list)].filter(known);
       perSlide[i].forEach(src => add(src, i));
     });
+    ["hint","tryagain","cheer","idle"].forEach(k=>add("assets/swifty/"+k+"-cutout.webp", UI));
     /* ...and EVERY other shipped file: the bar reaches 100% only when the whole lesson is local */
     Object.keys(ASSET_SIZES).forEach(src => add(src, REST));
   }
@@ -5308,9 +5373,12 @@ const Assets = (function(){
     start();
     let fired = false, spun = false;
     const t0 = setTimeout(()=>{ if(!fired){ spun = true; spin(true); } }, 300);
-    const go = ()=>{ if(fired) return; fired = true; clearTimeout(t0); clearTimeout(t1); if(spun) spin(false); cb(); };
+    const cancel = ()=>{ if(fired) return; fired = true; clearTimeout(t0); clearTimeout(t1); if(spun) spin(false); pendingWaits.delete(cancel); };
+    const go = ()=>{ if(fired) return; fired = true; clearTimeout(t0); clearTimeout(t1); if(spun) spin(false); pendingWaits.delete(cancel); cb(); };
     const t1 = setTimeout(go, 8000);
+    pendingWaits.add(cancel);
     whenDone(pend, go);
+    return cancel;
   }
   function start(){ if(!started){ started = true; init(); } pump(); }
   /* critical(extra, cb): cb once the landing's own files are in, and the extra promise (Swiftee's wave) has settled */
@@ -5375,7 +5443,7 @@ const Assets = (function(){
       }
     }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
   }
-  return { CRIT: CRIT, GATE: GATE, UI: UI, REST: REST, start: start, critical: critical, whenSlide: whenSlide,
+  return { CRIT: CRIT, GATE: GATE, UI: UI, REST: REST, start: start, critical: critical, whenSlide: whenSlide, cancelWaits(){ [...pendingWaits].forEach(cancel=>cancel()); },
            ready: ready, blob: src => blobs.get(src) || null, blobOf: blobOf, url: url, fresh: fresh };
 })();
 /* (user 2026-12-09: "why machine's assets are not loading in live version") a picture whose file fails - a stale cached "not found"
@@ -5452,6 +5520,7 @@ function boot(){
      NB the waiting state is .sg-waiting + aria-disabled, NOT the disabled attribute - a disabled
      button swallows the tap that has to start a blocked greeting. */
   let _greetingHeard = false, _startIdleT = 0, _startWatchT = 0, _starting = false;
+  document.addEventListener("lesson-navigation", ()=>{ _starting = false; clearTimeout(_startIdleT); clearTimeout(_startWatchT); });
   const onLandingNow = ()=> { const g = $("startGate"); return g && !g.classList.contains("hidden"); };
   const startWaiting = ()=>{ const b = $("sgBtn"); return !b || b.classList.contains("sg-waiting"); };
   const disarmStartPulse = ()=>{ clearTimeout(_startIdleT); _startIdleT = 0; const b = $("sgBtn"); if(b) b.classList.remove("idle-pulse"); };
@@ -5504,79 +5573,10 @@ function boot(){
   window.addEventListener("pointerdown", ()=>{ if(onLandingNow() && !startWaiting()) armStartPulse(); }, true);
   const sgVo = $("sgVo"); if(sgVo) sgVo.onclick = (e)=>{ e.stopPropagation();
     if(replayTap(null, "landing_chip")) playLanding(); };   // [QA 11] the landing chip reports audio_replayed too
-  /* ---- [landing mascot player] (review 2026-09-29: "swifty is getting glitched ... at the starting only"). Measured
-     on the landing with a frame-by-frame screen recording: in about half the loads Chrome paints NOTHING where Swifty
-     is for 1-2 frames, exactly when the <img>'s animated WebP (alpha) steps to its next frame while the landing
-     is busy starting up - with the original HI01 file too. A canvas cannot blink like that: it keeps its last picture
-     until the next one is drawn. So where the browser can decode the file itself (WebCodecs ImageDecoder), Swifty is
-     drawn on a canvas at its displayed size, the next frame always decoded ahead. Anything missing or failing (no
-     ImageDecoder, a decode error, not ready when the loader lifts) keeps the plain <img> and its restart below.
-     [loading] ONE download (2026-10-01): the clip used to be fetched for the decoder AND pulled by the <img src> beside
-     it - 1.6MB twice on the landing's critical path, and once more by the ?r= restart. The <img> has only a data-src
-     now: the file is fetched once (index.html starts it with the page, on http(s)), the decoder reads those bytes,
-     and the <img> path shows them as a blob: URL. file:// can't fetch(): there the plain <img src>, as before.
-     `ready` settles once Swiftee can be shown - one of the things the boot loader waits for. ---- */
-  const sgMascotPlayer = (()=>{
-    const img = document.querySelector(".sg-mascot");
-    if(!img) return null;
-    const url = img.getAttribute("data-src") || (img.getAttribute("src") || "").split("?")[0], TYPE = "image/webp";
-    let dec = null, count = 0, first = null, ok = false, dead = false, blob = null, blobUrl = "", pending = true;
-    const shown = ()=> new Promise(res =>{
-      if(img.complete && img.naturalWidth) return res();
-      img.onload = ()=> res(); img.onerror = ()=>{ img.style.display = "none"; res(); };
-    });
-    const show = src =>{ img.removeAttribute("data-src"); img.src = src; return shown(); };
-    const ready = (async ()=>{                                     // fetch + decode start at once, under the loader
-      let buf = null;
-      try{ const b = await Assets.blobOf(url); if(b){ blob = new Blob([b], { type: TYPE }); buf = await blob.arrayBuffer(); } }catch(e){}   // the loader's one download (Assets, CRIT)
-      if(!buf){ pending = false; return show(url); }
-      try{
-        if(typeof ImageDecoder !== "undefined" && !(ImageDecoder.isTypeSupported && !(await ImageDecoder.isTypeSupported(TYPE)))){
-          dec = new ImageDecoder({ data: buf, type: TYPE });
-          await dec.tracks.ready; count = dec.tracks.selectedTrack.frameCount;
-          first = (await dec.decode({ frameIndex: 0 })).image;
-          ok = count > 0 && !dead;
-        }
-      }catch(e){ ok = false; }
-      pending = false;
-      if(!ok) return show(blobUrl = URL.createObjectURL(blob));
-    })().catch(()=>{ ok = false; pending = false; });
-    function start(){                                              // the loader lifting; false = keep the <img>
-      if(!ok || !img.isConnected){ dead = true; return false; }
-      try {
-        const r = img.getBoundingClientRect(), W = Math.max(1, Math.round(r.width * (window.devicePixelRatio || 1)));
-        const H = Math.max(1, Math.round(W * first.displayHeight / first.displayWidth));
-        const cv = document.createElement("canvas"); cv.className = img.className; cv.width = W; cv.height = H;
-        cv.setAttribute("role", "img"); cv.setAttribute("aria-label", img.getAttribute("alt") || "");
-        const ctx = cv.getContext("2d"); ctx.imageSmoothingQuality = "high";
-        const draw = f => { ctx.clearRect(0, 0, W, H); ctx.drawImage(f, 0, 0, W, H); };   // one task: never shown half-drawn
-        draw(first); img.replaceWith(cv);
-        let i = 0, cur = first, due = performance.now() + (cur.duration || 90000) / 1000;   // VideoFrame.duration is in us
-        let next = count > 1 ? dec.decode({ frameIndex: 1 }) : null;
-        const step = async ()=>{
-          if(!next){ cur.close(); dec.close(); return; }             // plays once: the last frame stays drawn
-          let n; try { n = (await next).image; } catch(e){ return; }  // a failed decode: the frame on show simply stays
-          const wait = due - performance.now();
-          if(wait > 1) await new Promise(res => setTimeout(res, wait));
-          draw(n); cur.close(); cur = n; i++;
-          due = Math.max(due, performance.now() - 30) + (n.duration || 90000) / 1000;
-          next = i + 1 < count ? dec.decode({ frameIndex: i + 1 }) : null;   // decoded while this one is on show
-          step();
-        };
-        step();
-        return true;
-      } catch(e){ dead = true; return false; }
-    }
-    /* the plain <img>: the wave from frame 0 again - a fresh blob: URL of the same bytes (file://: a cache-bust of the
-       local file). Still downloading (the watchdog lifted the loader first): it shows from frame 0 when it lands. */
-    function restart(){
-      if(!img.isConnected || pending) return;
-      const old = blobUrl;
-      if(blob){ img.src = blobUrl = URL.createObjectURL(blob); if(old) URL.revokeObjectURL(old); }
-      else img.src = url + "?r=" + Date.now();
-    }
-    return { start, restart, ready };
-  })();
+  /* The original wave, repackaged at native resolution as a sprite sheet.
+     One canvas keeps the last frame painted while the cover is busy loading.
+     The gesture, existing frame timings and play-once behavior are retained. */
+  const sgMascotPlayer = window.SwiftieSprites ? SwiftieSprites.landing(document.querySelector(".sg-mascot")) : null;
   // ---- [engine JS] r4/P2 boot loader: the loader until the LANDING's own files are in (Assets: CRIT + Swiftee's wave),
   // then it dismisses ITSELF into the landing (NO tap gate) - the rest of the lesson keeps loading behind the landing.
   // A 10s watchdog never strands the child; .done dedups the two. The same handler adds body.loaded (unblocks the
@@ -5638,9 +5638,12 @@ function boot(){
     // peeking Swiftie + "चलिए शुरू करें"; it hides once the tutorial mounts (in the callback).
     // [loading] the gate's Swiftie and slide 0 are almost always in long before this tap; if not, a spinner holds here.
     _starting = true;
+    const startOwner = _mountTok;
     Assets.whenSlide(0, ()=>{
+      if(startOwner !== _mountTok || !onLandingNow()){ _starting = false; return; }
       _gatedPhases.add("tutorial");
       phaseBlurTransition(()=>{
+        if(startOwner !== _mountTok || !onLandingNow()) return;
         _starting = false;
         $("startGate").classList.add("hidden");
         document.body.classList.remove("is-start");   // blue bg only on the title screen
@@ -6442,7 +6445,8 @@ function buildDevNav(){
   const sync = ()=>{ const i = cur(); const s = CARD.slides[i]; if(document.activeElement !== sel) sel.value = i;
     lbl.textContent = (i+1) + "/" + CARD.slides.length + (s ? " · " + s.id : ""); };
   const go = (i)=>{ i = Math.max(0, Math.min(i, CARD.slides.length - 1)); leaveStart(); mountSlide(i); sync(); };
-  land.onclick = ()=>{ const sg = $("startGate"); if(sg){ sg.classList.remove("hidden"); document.body.classList.add("is-start"); } };
+  land.onclick = ()=>{ beginNavigation(); clearHost(); state.replayAudio = null;
+    const sg = $("startGate"); if(sg){ sg.classList.remove("hidden"); document.body.classList.add("is-start"); } };
   first.onclick = ()=> go(0); prev.onclick = ()=> go(cur() - 1); next.onclick = ()=> go(cur() + 1); last.onclick = ()=> go(CARD.slides.length - 1);
   /* Game parts are nested in the main slide menu, not a second toolbar. */
   const gi = CARD.slides.findIndex(s => s.type === "ADD_GAME");
@@ -6721,6 +6725,52 @@ PVLanding.intro();   // [landing pv] the picture comes in with the greeting
   if(typeof SlideModules === "undefined" || !SlideModules.CELEBRATION || typeof CARD === "undefined"
      || !CARD.end_anim || typeof SwiftieCelebration === "undefined") return;
   const EA = CARD.end_anim;
+  // Original PNG frames at higher resolution, with padded and repaired hands.
+  EA.base = "assets/swifty/";
+  EA.meta.fw = 720; EA.meta.fh = 585;
+  EA.meta.shabaash.src = "cel_jump.webp";
+  EA.meta.talk.src = "cel_talk.webp"; EA.meta.idle.src = "cel_idle.webp";
+
+  function endFun(box){
+    let stopped=false,raf=0,laughAt=0,laughT0=0,blinkingUntil=0,nextBlink=performance.now()+3200;
+    /* (user 2026-12-11: «"E" but trim starting part, and reuse it with sync of visuals») the giggle is a recorded cartoon giggle
+       (Freesound 243378, CC0), its lead-in cut; Swiftie's frames follow its bursts: the open-beak frames (2, 5, 8, 10) on the
+       loud "ha"s, the smaller ones between, the smile as it fades, then she settles. LAUGH_AT: [frame, ms into the sound];
+       the clock is the sound's own (so a late start never puts them out of step), the wall clock when there is no sound */
+    const sound=_swiftyLaughSfx, soundFile="assets/sfx/sfx_swifty_giggle.ogg";
+    const LAUGH_AT=[[1,0],[2,280],[3,400],[4,540],[5,720],[6,880],[7,1060],[8,1330],[9,1430],[10,1480],[11,1620],[5,1780],[9,1930],[12,2080],[13,2280],[14,2480],[15,2630]],
+          LAUGH_END=2780;
+    sound.pause(); sound.volume=.65; sound.setAttribute('data-asset',soundFile); sound.src=Assets.url(soundFile); sound.load();
+    const stopLaughSound=()=>{sound.pause();try{sound.currentTime=0;}catch(e){}};
+    box.innerHTML='<div class="swc-sprite"><div class="swc-art"></div></div>';
+    const art=box.querySelector('.swc-art'); art.style.aspectRatio='720 / 585';
+    box.firstChild.style.animation='none';
+    box.dataset.state='rest'; box.classList.add('swc-playful');
+    box.setAttribute('role','button');box.setAttribute('aria-label','Swifty को हँसाने के लिए दबाएँ');box.setAttribute('aria-disabled','false');box.tabIndex=0;
+    function show(key,i){const m=SWIFTY_SHEETS[key];art.style.backgroundImage='url("'+m.src+'")';
+      art.style.backgroundSize=(m.cols*100)+'% '+(m.rows*100)+'%';
+      art.style.backgroundPosition=(m.cols===1?0:i%m.cols*100/(m.cols-1))+'% '+(m.rows===1?0:Math.floor(i/m.cols)*100/(m.rows-1))+'%';
+      box.dataset.funFrame=i;
+    }
+    const laugh=()=>{if(stopped||laughAt||isPlaying||box.dataset.state!=='rest')return;
+      laughAt=laughT0=performance.now();box.dataset.state='laugh';box.setAttribute('aria-disabled','true');
+      stopLaughSound();
+      // Start within the tap/key gesture, including browsers with strict audio activation.
+      sound.play().catch(()=>{});
+    };
+    box.onclick=e=>{e.stopPropagation();laugh();};
+    box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();laugh();}};
+    const stop=()=>{stopped=true;cancelAnimationFrame(raf);stopLaughSound();box.onclick=box.onkeydown=null;box.classList.remove('swc-playful');box.removeAttribute('role');box.removeAttribute('aria-label');box.removeAttribute('aria-disabled');box.removeAttribute('tabindex');delete box.dataset.state;delete box.dataset.funFrame;box._stopFun=null;window.removeEventListener('pagehide',stop);};
+    box._stopFun=stop;window.addEventListener('pagehide',stop);
+    function tick(now){if(stopped||!box.isConnected||!document.body.classList.contains('is-end')){stop();return;}
+      if(laughAt){if(!sound.paused&&sound.currentTime>0)laughT0=now-sound.currentTime*1000;
+        const e=now-laughT0;let f=LAUGH_AT[0][0];for(const [k,t] of LAUGH_AT){if(e>=t)f=k;else break;}
+        if(e<LAUGH_END)show('laugh',f);else{stopLaughSound();laughAt=0;nextBlink=now+3200;box.dataset.state='rest';box.setAttribute('aria-disabled','false');show('rest',0);}
+      }else{if(now>=nextBlink){blinkingUntil=now+130;nextBlink=now+3200+Math.random()*1800;}show('rest',now<blinkingUntil?1:0);}
+      raf=requestAnimationFrame(tick);
+    }
+    show('rest',0);raf=requestAnimationFrame(tick);
+  }
   /* the three sheets (~2 MB) are fetched quietly 12 s after the lesson loads, so on a first visit
      they are in the cache long before the last page: the kit only starts loading them when the
      celebration mounts, and on a slow connection the jump (350 ms in) would play before its sheet
@@ -6774,8 +6824,10 @@ PVLanding.intro();   // [landing pv] the picture comes in with the greeting
       box.style.cssText = "width:300px;height:" + h + "px;position:relative;z-index:2";
       img.parentNode.insertBefore(box, img); }
     if(!box) return r;
+    box.hidden = false;
     if(img) img.style.display = "none";
-    box.innerHTML = "";
+    if(box._stopFun) box._stopFun();
+    box.innerHTML = "";box.dataset.state='celebrating';
     /* [r106] SHE JUMPS AND CELEBRATES FIRST, THEN SPEAKS. Yasir: "in the last celebration screen Swifty
        jumps and celebrates, then starts speaking - the VO should only play when she starts speaking".
        So the line is NOT played by the page on arrival (ownsAudio): the jump - the kit's own शाबाश
@@ -6803,14 +6855,25 @@ PVLanding.intro();   // [landing pv] the picture comes in with the greeting
       get currentTime(){ const t = clock.currentTime; return t > 0 ? Math.max(0.001, t + shift) : 0; }
     };
     const t0 = performance.now(), mt = _mountTok;
+    let celebrationStopped = false, voicePlayer = null;
+    box._stopCelebration = ()=>{ celebrationStopped = true; if(voicePlayer) voicePlayer.stop(); box._stopCelebration = null; };
     (function jump(){
-      if(!sp.isConnected || CARD.slides[state.idx] !== slide || mt !== _mountTok) return;
+      if(celebrationStopped || !sp.isConnected || CARD.slides[state.idx] !== slide || mt !== _mountTok) return;
       const k = Math.floor((performance.now() - t0) / FMS);
       if(k < frames.length){ showF(frames[k]); requestAnimationFrame(jump); return; }
       /* the jump is over: the line starts, and the kit takes over the moment it is sounding */
       const src = (typeof audioFor === "function") ? audioFor(slide, "prompt") : null;
-      if(src) play(src, ()=>{ if(CARD.slides[state.idx] === slide) pvEndReady(); }); else pvEndReady();   // (the arrow lit as the line ends - user 2026-12-02)
-      const h = SwiftieCelebration.play({ host: box, meta: M, base: EA.base, bits: bits2, step_ms: step, audio: clock2 });
+      let h=null;
+      const finish=()=>{if(celebrationStopped||CARD.slides[state.idx]!==slide||mt!==_mountTok)return;pvEndReady();
+        Promise.all([SwiftieSprites.prepare('rest'),SwiftieSprites.prepare('laugh')]).then(loaded=>{
+          if(celebrationStopped||!loaded.every(Boolean)||!box.isConnected||mt!==_mountTok||CARD.slides[state.idx]!==slide)return;
+          if(h)h.stop();endFun(box);
+        });
+      };
+      box.dataset.state='speaking';
+      if(src) play(src,finish); else finish();
+      h = SwiftieCelebration.play({ host: box, meta: M, base: EA.base, bits: bits2, step_ms: step, audio: clock2 });
+      voicePlayer = h;
       h.el.style.animation = "none"; h.el.style.position = "absolute"; h.el.style.inset = "0";
       h.el.style.visibility = "hidden";
       (function swap(){

@@ -1,0 +1,11 @@
+{
+  "runtime": "assets/sfx/sfx_swifty_giggle.ogg",
+  "source": "https://freesound.org/people/JohnsonBrandEditing/sounds/243378/",
+  "title": "Cartoon giggle laugh high pitch (JohnsonBrandEditing)",
+  "license": "Creative Commons 0 (public domain) - no attribution required",
+  "sourceFile": "art_source/swifty_refresh/freesound_243378_cartoon_giggle_CC0.mp3 (Freesound HQ preview)",
+  "cut": "0.12 s silence + source 16.50-18.80 s, 0.22 s fade-out, loudnorm I=-16 TP=-1.5, 44.1 kHz mono Vorbis q6",
+  "ffmpeg": "ffmpeg -i freesound_243378_cartoon_giggle_CC0.mp3 -filter_complex \"aevalsrc=0:d=0.12:s=48000[s];[0]atrim=16.50:18.80,asetpts=PTS-STARTPTS,afade=t=out:st=2.08:d=0.22[g];[s][g]concat=n=2:v=0:a=1,loudnorm=I=-16:TP=-1.5\" -ar 44100 -ac 1 -c:a libvorbis -q:a 6 sfx_swifty_giggle.ogg",
+  "durationSeconds": 2.42,
+  "syncedIn": "app.js endFun LAUGH_AT (frame times on the giggle's bursts)"
+}

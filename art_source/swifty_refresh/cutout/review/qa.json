@@ -1,0 +1,75 @@
+{
+  "errors": [],
+  "moods": [
+    {
+      "key": "hint",
+      "circle": {
+        "x": 300,
+        "y": 80,
+        "w": 132,
+        "h": 132,
+        "border": "4px",
+        "borderColor": "rgb(255, 255, 255)",
+        "bg": "rgb(124, 207, 246)",
+        "radius": "50%",
+        "animation": "none"
+      },
+      "whiteBorderFraction": 1,
+      "maxBorderPixelChange": 0,
+      "src": "url(\"assets/swifty/hint-cutout.webp\")"
+    },
+    {
+      "key": "tryagain",
+      "circle": {
+        "x": 300,
+        "y": 80,
+        "w": 132,
+        "h": 132,
+        "border": "4px",
+        "borderColor": "rgb(255, 255, 255)",
+        "bg": "rgb(124, 207, 246)",
+        "radius": "50%",
+        "animation": "none"
+      },
+      "whiteBorderFraction": 1,
+      "maxBorderPixelChange": 0,
+      "src": "url(\"assets/swifty/tryagain-cutout.webp\")"
+    },
+    {
+      "key": "cheer",
+      "circle": {
+        "x": 300,
+        "y": 80,
+        "w": 132,
+        "h": 132,
+        "border": "4px",
+        "borderColor": "rgb(255, 255, 255)",
+        "bg": "rgb(124, 207, 246)",
+        "radius": "50%",
+        "animation": "none"
+      },
+      "whiteBorderFraction": 1,
+      "maxBorderPixelChange": 0,
+      "src": "url(\"assets/swifty/cheer-cutout.webp\")"
+    }
+  ],
+  "alignment": {
+    "hint": {
+      "meanHeadArea": 14552.75,
+      "headAreaCV": 0.0018884881947681155
+    },
+    "tryagain": {
+      "meanHeadArea": 14564.166666666666,
+      "headAreaCV": 0.0014705374864656489
+    },
+    "cheer": {
+      "meanHeadArea": 14555.833333333334,
+      "headAreaCV": 0.0019454160812221529
+    },
+    "idle": {
+      "meanHeadArea": 14453,
+      "headAreaCV": 0
+    }
+  },
+  "stillMode": true
+}

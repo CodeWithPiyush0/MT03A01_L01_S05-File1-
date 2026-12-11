@@ -1,0 +1,138 @@
+{
+  "repaired": [
+    {
+      "frame": 5,
+      "side": "left"
+    },
+    {
+      "frame": 5,
+      "side": "right"
+    },
+    {
+      "frame": 16,
+      "side": "left"
+    },
+    {
+      "frame": 16,
+      "side": "right"
+    },
+    {
+      "frame": 17,
+      "side": "left"
+    },
+    {
+      "frame": 17,
+      "side": "right"
+    },
+    {
+      "frame": 22,
+      "side": "left"
+    },
+    {
+      "frame": 22,
+      "side": "right"
+    },
+    {
+      "frame": 23,
+      "side": "left"
+    },
+    {
+      "frame": 23,
+      "side": "right"
+    },
+    {
+      "frame": 24,
+      "side": "left"
+    },
+    {
+      "frame": 24,
+      "side": "right"
+    },
+    {
+      "frame": 25,
+      "side": "left"
+    },
+    {
+      "frame": 25,
+      "side": "right"
+    },
+    {
+      "frame": 26,
+      "side": "left"
+    },
+    {
+      "frame": 26,
+      "side": "right"
+    },
+    {
+      "frame": 27,
+      "side": "left"
+    },
+    {
+      "frame": 27,
+      "side": "right"
+    },
+    {
+      "frame": 28,
+      "side": "left"
+    },
+    {
+      "frame": 28,
+      "side": "right"
+    },
+    {
+      "frame": 29,
+      "side": "left"
+    },
+    {
+      "frame": 29,
+      "side": "right"
+    },
+    {
+      "frame": 30,
+      "side": "left"
+    },
+    {
+      "frame": 30,
+      "side": "right"
+    }
+  ],
+  "frameMargins": [
+    199,
+    189,
+    169,
+    159,
+    142,
+    122,
+    146,
+    149,
+    154,
+    156,
+    158,
+    158,
+    158,
+    158,
+    157,
+    143,
+    118,
+    142,
+    171,
+    188,
+    178,
+    159,
+    132,
+    117,
+    123,
+    128,
+    129,
+    130,
+    125,
+    116,
+    119,
+    142,
+    170,
+    189,
+    212,
+    211
+  ]
+}

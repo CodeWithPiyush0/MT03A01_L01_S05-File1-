@@ -1,3 +1,14 @@
+# MT03A01_L01_S05 — Swiftie stays inside her blue circle (2026-12-13)
+
+User: "In celebration the swifty is getting out the circle please fix it asap" (File8 and File2, same sprite sheets).
+
+- The avatar mask let everything above the circle's middle show, so in the cheer mood her raised hands and the stars went
+  past the white border (top and both sides), and in the hint mood the light bulb did. The mask is now the circle alone:
+  every mood (cheer, hint, try again, idle) is clipped to the blue disc; the white border still sits on top.
+- Checked every 5th frame of cheer / hint / try again in the circle: nothing outside it; tools/qa_avatar_circle.cjs PASS (File8).
+
+How: style.css .mascot-circle .mascot-img --avatar-mask (the top-half rectangle removed). Cache style.css ?v=20261213a (was 20261211i).
+
 # MT03A01_L01_S05 — end screen: Swiftie's laugh is a real cartoon giggle, her frames in step with it (2026-12-11)
 
 User: "I need a laughing sfx/sound that will suit on swifty" -> (none of the TTS giggles) -> "use E but trim starting part,

@@ -92,7 +92,9 @@ slides.append({
               "you": vo("vo_t3_you", "अब आप दहाई और इकाई के ब्लॉक्स बनाइए।"),
               "t": vo("vo_t3_t", "इस बटन पर टैप करके 3 दहाई के बंडल रखिए।"),
               "o": vo("vo_t3_o", "इस बटन पर टैप करके 1 इकाई का ब्लॉक रखिए।"),
-              "done": vo("vo_t3_done", "शाबाश! दो सौ इकतीस यानी दो सौ, और तीस, और एक। इसे संख्या का विघटन कहते हैं।")},
+              # (lead review 2026-12-14: «can't we use a simpler term?» - user: "we'll change the VO 'sankhyaon ka vighatan yaani
+              # sankhyaon ko todna'") - an Edge stand-in until the VO is re-recorded
+              "done": vo("vo_t3_done", "शाबाश! दो सौ इकतीस यानी दो सौ, और तीस, और एक। इसे संख्याओं का विघटन यानी संख्याओं को तोड़ना कहते हैं।")},
     "data": {"n": 231, "mode": "decompose"}})
 
 # deck slide 6 - Tutorial 4: zero holds a place (402, 420, 42) - one table at a time, then all three (remove "शून्य का कमाल")
@@ -120,7 +122,10 @@ g1 = {"prompt": vo("vo_g1_prompt", "ब्लॉक्स गिनिए और
       "w2_o": vo("vo_g1_w2_o", "यहाँ तीन इकाइयाँ हैं।"),
       # (user build 4: "first time we introduce the keypad, there I think we need to teach the kid what to do with hand nudge") -
       # the demo hand: the hundreds blocks -> the keypad -> the box; it presses nothing (the answer is the child's)
-      "teach": vo("vo_g1_teach", "पहले सैकड़े के ब्लॉक गिनिए। फिर कीपैड पर वह अंक दबाइए — वह इस डिब्बे में लिख जाएगा।")}
+      "teach": vo("vo_g1_teach", "पहले सैकड़े के ब्लॉक गिनिए। फिर कीपैड पर वह अंक दबाइए — वह इस डिब्बे में लिख जाएगा।"),
+      # (user 2026-12-14: "for 3rd wrong attempt ... it should play «यहाँ 5 बंडल हैं, तो सही संख्या यह है», and for inactivity «सही
+      # संख्या यह है»") the 3rd try: its w2 line, then this one; the idle reminder after it: this one alone
+      "right_is": RIGHT_IS}
 g1["correct_late"] = late(g1["correct"])
 slides.append({"id": "G1", "phase": "guided", "eis": "iconic", "type": "HTO_MAT", "prompt_hi": "ब्लॉक्स गिनिए और सही संख्या लिखिए।",
                "audio": g1, "data": {"n": 153, "mode": "read", "teach": True}})
@@ -167,14 +172,17 @@ def pick_eq(sid, n, options, title, prompt, correct, wr2):
 
 
 # deck slides 11-13 - Guided 4: 400 + 60 + 2 = ? -> pick the number
+# (user 2026-12-14: "I've updated 5 new VOs") vo_g5/g6/g7_prompt re-recorded reading the sum - «चार सौ जोड़ साठ जोड़ दो — …»
+# (was «चार सैकड़े, 6 दहाइयाँ और दो इकाइयाँ — …»); vo_g8/g9_wr2 re-recorded ending «… होती हैं।» (the «—» after «में» is the
+# speaker's pause there - the places' cues are timed after it)
 slides.append(pick_eq("G5", 462, [264, 462, 400602], "400 + 60 + 2 से कौन-सी संख्या बनेगी?",
-                      "चार सैकड़े, 6 दहाइयाँ और दो इकाइयाँ — इनसे कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
+                      "चार सौ जोड़ साठ जोड़ दो — इनसे कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
                       "शाबाश! चार सौ बासठ।", "चार सैकड़े, छः दहाइयाँ, और 2 इकाइयाँ।"))
 slides.append(pick_eq("G6", 308, [308, 380, 30008], "300 + 0 + 8 से कौन-सी संख्या बनेगी?",
-                      "तीन सैकड़े, शून्य दहाइयाँ और आठ इकाइयाँ — इनसे कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
+                      "तीन सौ जोड़ शून्य जोड़ आठ — इनसे कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
                       "शाबाश! तीन सौ आठ।", "तीन सैकड़े, शून्य दहाइयाँ और आठ इकाइयाँ।"))
 slides.append(pick_eq("G7", 240, [240, 204, 20040], "200 + 40 + 0 से कौन-सी संख्या बनेगी?",
-                      "दो सैकड़े, चार दहाइयाँ और शून्य इकाइयाँ — इनसे कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
+                      "दो सौ जोड़ चालीस जोड़ शून्य — इनसे कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
                       "शाबाश! दो सौ चालीस।", "दो सैकड़े, चार दहाइयाँ और शून्य इकाइयाँ।"))   # (deck: «शाबाश! तीन सौ आठ।» - slide 12's, copied)
 
 
@@ -191,9 +199,9 @@ def pick_sent(sid, n, options, word, wr2):
 
 # deck slides 14, 15 - the number sentence for a number (the options one under the other, as the deck's mockup)
 slides.append(pick_sent("G8", 607, ["60 + 7", "6 + 0 + 7", "600 + 0 + 7"], "607",
-                        "संख्या 607 में, छः सैकड़े, शून्य दहाइयाँ और सात इकाइयाँ।"))
+                        "संख्या 607 में — छः सैकड़े, शून्य दहाइयाँ और सात इकाइयाँ होती हैं।"))
 slides.append(pick_sent("G9", 853, ["8 + 5 + 3", "300 + 50 + 8", "800 + 50 + 3"], "आठ सौ तिरपन",
-                        "संख्या 853 में, आठ सैकड़े, पाँच दहाइयाँ और तीन इकाइयाँ।"))
+                        "संख्या 853 में — आठ सैकड़े, पाँच दहाइयाँ और तीन इकाइयाँ होती हैं।"))
 
 # THE GAME (not in the deck: the SME asked for it verbally, after Trouble-In-Treat Town - its candy factory, conveyor, chef,
 # music and SFX; user 2026-12-07 "add game part on our own at last"; user 2026-12-08 chose "candy orders"). Each order is a
@@ -241,9 +249,9 @@ slides.append({"id": "GAME", "phase": "practice", "eis": "symbolic", "type": "HT
                "audio": game_au,
                # no_head: the game has its own Swiftie and speaker, no header band; bg "factory": the bleed bands carry on the factory's own
                # wall (bg_front - user 2026-12-09: not the old Treat Town picture), and darken with its veil;
-               # lines: Swiftie's bubbles
+               # lines: Swiftie's bubble - (lead review 2026-12-14) the intro in two parts, the 2nd on «चलिए»; no bubble at the end
                "data": {"rounds": [{"n": r["n"], "show": r["show"]} for r in ROUNDS], "no_head": True, "bg": "factory",
-                        "lines": {k: VO[game_au[k]] for k in ("intro", "end")}}})
+                        "lines": {"intro": [t.strip() + "।" for t in VO[game_au["intro"]].rstrip("।").split("।")]}}})
 
 slides.append({"id": "CEL", "phase": "practice", "eis": "enactive", "type": "CELEBRATION", "prompt_hi": "", "audio": {"prompt": CEL_VO}, "data": {}})
 
@@ -321,9 +329,11 @@ def F(role_cid, *phrases, **kw):
 S = {s["id"]: s for s in slides}
 A = lambda sid, role: S[sid]["audio"][role]
 CUES = {
-    "T1": {"one": {"cube": F(A("T1", "one"), "यह"), "label": F(A("T1", "one"), "यानी")},
-           "ten": {"rod": F(A("T1", "ten"), "तो बन"), "label": F(A("T1", "ten"), "यानी")},
-           "hundred": {"join": F(A("T1", "hundred"), "तो बन"), "label": F(A("T1", "hundred"), "सौ")},
+    # (lead review 2026-12-14: «1 इकाई बोल रहे हैं, तो 1 इकाई नीचे आ सकता है, फिर जब बोलें यानी 1, तो उसके सामने = 1 और पॉप हो जाए»)
+    # word: the label «1 इकाई» comes in; label: its «= 1» pops
+    "T1": {"one": {"cube": F(A("T1", "one"), "यह"), "word": F(A("T1", "one"), "एक इकाई"), "label": F(A("T1", "one"), "यानी")},
+           "ten": {"rod": F(A("T1", "ten"), "तो बन"), "word": F(A("T1", "ten"), "एक दहाई"), "label": F(A("T1", "ten"), "यानी")},
+           "hundred": {"join": F(A("T1", "hundred"), "तो बन"), "word": F(A("T1", "hundred"), "एक सैकड़ा"), "label": F(A("T1", "hundred"), "सौ")},
            "recap": {"o": F(A("T1", "recap"), "एक इकाई"), "t": F(A("T1", "recap"), "एक दहाई"), "h": F(A("T1", "recap"), "एक सैकड़ा")}},
     "T2": {"count": {"h": F(A("T2", "count"), "3"), "t": F(A("T2", "count"), "5"), "o": F(A("T2", "count"), "2")},
            "h": {"beat": F(A("T2", "h"), "तीन सैकड़े"), "digit": F(A("T2", "h"), "तीन सौ")},
@@ -371,9 +381,13 @@ for sid in ("G5", "G6", "G7", "G8", "G9"):
                          "o": F(au["wr2"], [w for w in ws[2] if w][0], after="दहाइयाँ")},
                  "prompt": {"opts": F(au["prompt"], "सही")}}
     if sid in ("G5", "G6", "G7"):
-        pw = re.findall(r"(\S+) सैकड़े|(\S+) दहाइयाँ|(\S+) इकाइयाँ", VO[au["prompt"]])
-        CUES[sid]["prompt"].update({"h": F(au["prompt"], [w for w in pw[0] if w][0]), "t": F(au["prompt"], [w for w in pw[1] if w][0], after="सैकड़े"),
-                                    "o": F(au["prompt"], [w for w in pw[2] if w][0], after="दहाइयाँ")})
+        # «चार सौ जोड़ साठ जोड़ दो — …»: h on «चार सौ», t on «साठ», o on «दो». The 2026-12-14 takes pause after every part and
+        # every «जोड़» - 7 stretches of speech (the sum's 5, the question, the ask): the parts start the 1st, 3rd and 5th; a take
+        # paced otherwise falls back to the words' places in the line
+        ph, pt, po = [x.strip() for x in VO[au["prompt"]].split("—")[0].split("जोड़")]
+        sg, dl = segments(au["prompt"], 7), clip_len(au["prompt"])
+        CUES[sid]["prompt"].update({"h": round(sg[0][0] / dl, 3), "t": round(sg[2][0] / dl, 3), "o": round(sg[4][0] / dl, 3)} if sg else
+                                   {"h": F(au["prompt"], ph), "t": F(au["prompt"], pt, after=ph + " जोड़"), "o": F(au["prompt"], po, after=pt + " जोड़")})
     if sid in ("G8", "G9"):
         CUES[sid]["prompt"]["num"] = F(au["prompt"], str(S[sid]["data"]["n"]))
 CUES["GAME"] = {k: {p: F(A("GAME", k), w) for p, w in zip("hto", ws)} for k, ws in GAME_HINT_WORDS.items()}
@@ -381,6 +395,7 @@ for k, (hw, tw, ow) in GAME_HINT_WORDS.items():
     CUES["GAME"][k]["t"] = F(A("GAME", k), tw, after=hw); CUES["GAME"][k]["o"] = F(A("GAME", k), ow, after=tw)
 CUES["GAME"]["demo"] = {"1": F(A("GAME", "demo"), "एक,", after="तीन डिब्बे"), "2": F(A("GAME", "demo"), "दो,", after="तीन डिब्बे"),
                         "3": F(A("GAME", "demo"), "तीन!", after="तीन डिब्बे")}
+CUES["GAME"]["intro"] = {"two": F(A("GAME", "intro"), "चलिए")}
 for sid, c in CUES.items():
     S[sid]["data"]["cues"] = c
 

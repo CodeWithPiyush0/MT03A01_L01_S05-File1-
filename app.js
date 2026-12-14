@@ -1780,7 +1780,7 @@ Object.assign(PVK, (function(){
       const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || busy || over) return;
         const vis = pvIdleVisual();                                                // (checklist: the 1st reminder is the line only)
         if(SPLIT){ if(stepping){ arm(); return; } if(!open && ready && cur >= 0) openPad();   // (user build 4, G1: "the keypad does not opens but the inactivity VO keep playing" - a shut keypad opens)
-          if(vis){ if(guide != null) lightSplit(); else if(boxes()[cur]) K.repulse(boxes()[cur]); } }   // (the keypad is open by itself: no hand on the box)
+          if(vis){ if(guide != null) lightSplit(); else if(cfg.idlePad && open) K.repulse(pad); else if(boxes()[cur]) K.repulse(boxes()[cur]); } }   // (the keypad is open by itself: no hand on the box; cfg.idlePad - MT03A01_L01_S05 G1, lead 2026-12-14: the keypad pulses)
         else if(!vis){}
         else if(!open){ if(C.slide.type === "MENTAL_ADD") K.repulse(cfg.nudge || ans); else placeNudge(cfg.nudge || ans); }   // (user 2026-11-20, lead review as File6: no hand on the practice pages, the box pulses)
         else if(guide != null) lightKey(); else if(typed.length >= N) K.repulse(ok);   // the answer counter's hand (the decks); cfg.nudge: G4's one box (user 2026-11-02)
@@ -1796,7 +1796,8 @@ Object.assign(PVK, (function(){
         /* (user 2026-12-01: "hand nudge should show in each page where the keypad need to show, even though user does not have to
            tap on it") the hand on the box first, then the keypad opens by itself and the hand goes with it (openPad); a hand
            already on it (G4's "अब इस डिब्बे में…") - at once */
-        const nh = $("nudgeHand"), had = !!(nh && nh.classList.contains("show")), bx = boxes()[cur];
+        /* (cfg.noBoxHand - MT03A01_L01_S05 G1, lead review 2026-12-14: no hand on the box; the keypad comes at once) */
+        const nh = $("nudgeHand"), had = !!(nh && nh.classList.contains("show")) || !!cfg.noBoxHand, bx = boxes()[cur];
         if(!had && bx) placeNudge(bx);
         /* (user build 4) the keypad MUST come: while something holds it (a line, a step) it tries again, never gives up */
         const tryOpen = ()=>{ if(!C.alive() || over || open) return; if(ready && !busy && !stepping) openPad(); else setTimeout(tryOpen, 300); };
@@ -1849,7 +1850,7 @@ Object.assign(PVK, (function(){
       }
       Object.values(keys).forEach(b => b.addEventListener("click", ()=>{
         if(!C.alive() || busy || over || !open || b.classList.contains("locked")) return;
-        stopNudge(); arm(); PVSFX.tap();
+        stopNudge(); pad.classList.remove("pulse"); arm(); PVSFX.tap();
         if(SPLIT){ if(b._k === "⌫" || b._k === "✓" || stepping || cur < 0) return;
           vals[cur] = b._k; K.knock(); stepping = true; render(); pop(boxes()[cur]);
           Object.values(keys).forEach(x => x.classList.remove("hint-on"));
@@ -4955,7 +4956,7 @@ const ASSET_SIZES = {
   "assets/game/box2_lid.webp": 83380,
   "assets/game/box2_ribbon.webp": 119366,
   "assets/game/box3_back.webp": 130444,
-  "assets/game/box3_front.webp": 65414,
+  "assets/game/box3_front.webp": 54394,
   "assets/game/box4_back.webp": 106164,
   "assets/game/box5_insert.webp": 47154,
   "assets/game/bubble.webp": 64450,
@@ -5005,7 +5006,7 @@ const ASSET_SIZES = {
   "assets/game/sweet_1.webp": 4616,
   "assets/game/sweet_hundred_baked.webp": 133732,
   "assets/game/sweet_ten_horizontal.webp": 31838,
-  "assets/game/sweet_ten_vertical.webp": 32300,
+  "assets/game/sweet_ten_vertical.webp": 32686,
   "assets/game/sweet_tray_10.webp": 27034,
   "assets/game/swirl.webp": 68310,
   "assets/game/ten_tray_empty.webp": 13210,
@@ -5122,21 +5123,21 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_g4_wr3.ogg": 9263,
   "assets/voiceover/vo_g5_correct.ogg": 12156,
   "assets/voiceover/vo_g5_correct_late.ogg": 6475,
-  "assets/voiceover/vo_g5_prompt.ogg": 29253,
+  "assets/voiceover/vo_g5_prompt.ogg": 29075,
   "assets/voiceover/vo_g5_wr2.ogg": 18927,
   "assets/voiceover/vo_g6_correct.ogg": 12012,
   "assets/voiceover/vo_g6_correct_late.ogg": 5382,
-  "assets/voiceover/vo_g6_prompt.ogg": 28751,
+  "assets/voiceover/vo_g6_prompt.ogg": 32298,
   "assets/voiceover/vo_g6_wr2.ogg": 17037,
   "assets/voiceover/vo_g7_correct.ogg": 11262,
   "assets/voiceover/vo_g7_correct_late.ogg": 6633,
-  "assets/voiceover/vo_g7_prompt.ogg": 29472,
+  "assets/voiceover/vo_g7_prompt.ogg": 32557,
   "assets/voiceover/vo_g7_wr2.ogg": 17486,
   "assets/voiceover/vo_g8_prompt.ogg": 17435,
-  "assets/voiceover/vo_g8_wr2.ogg": 23207,
+  "assets/voiceover/vo_g8_wr2.ogg": 25590,
   "assets/voiceover/vo_g8_wr3.ogg": 11622,
   "assets/voiceover/vo_g9_prompt.ogg": 17788,
-  "assets/voiceover/vo_g9_wr2.ogg": 29275,
+  "assets/voiceover/vo_g9_wr2.ogg": 25528,
   "assets/voiceover/vo_g9_wr3.ogg": 12780,
   "assets/voiceover/vo_gm_ask.ogg": 21874,
   "assets/voiceover/vo_gm_end.ogg": 25606,
@@ -5197,7 +5198,7 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_t2_num.ogg": 38418,
   "assets/voiceover/vo_t2_o.ogg": 13020,
   "assets/voiceover/vo_t2_t.ogg": 13850,
-  "assets/voiceover/vo_t3_done.ogg": 35389,
+  "assets/voiceover/vo_t3_done.ogg": 41507,
   "assets/voiceover/vo_t3_h.ogg": 17666,
   "assets/voiceover/vo_t3_intro.ogg": 13901,
   "assets/voiceover/vo_t3_num.ogg": 11699,
@@ -5639,7 +5640,9 @@ function boot(){
     // [loading] the gate's Swiftie and slide 0 are almost always in long before this tap; if not, a spinner holds here.
     _starting = true;
     const startOwner = _mountTok;
-    Assets.whenSlide(0, ()=>{
+    /* (lead review 2026-12-14: "the play button should have a sfx" - it had Grade 2's, but the whoosh, the music and the next screen's
+       line started with it and covered it) the Play sound on its own first; the whoosh and the first screen 0.3 s later */
+    setTimeout(()=> Assets.whenSlide(0, ()=>{
       if(startOwner !== _mountTok || !onLandingNow()){ _starting = false; return; }
       _gatedPhases.add("tutorial");
       phaseBlurTransition(()=>{
@@ -5649,7 +5652,7 @@ function boot(){
         document.body.classList.remove("is-start");   // blue bg only on the title screen
         mountSlide(0);
       }, "tutorial");
-    }, "tutorial");
+    }, "tutorial"), 300);
   };
 
   // tapping आगे clears any pending nav-nudge, and sounds the standard next-button SFX
@@ -7268,6 +7271,11 @@ const HTO = (function(){
   const lit = (el, on)=>{ if(!el) return; clearTimeout(el._litT); el.classList.toggle("pvh-lit", on !== false); if(on !== false && K.beat) K.beat([el], 0); };
   const flash = (el, ms)=>{ if(!el) return; lit(el); el._litT = setTimeout(()=> el.classList.remove("pvh-lit"), ms || 1200); };
   const pulse = el => flash(el, 1300);
+  /* the engine's hand with its fingertip ON el's middle (placeNudge puts it under el, where a keypad's lower keys would cut it off) */
+  const nudgeOn = el =>{ if(!el) return; placeNudge(el); const nh = $("nudgeHand"), host = document.querySelector(".slide-stage"); if(!nh || !host) return;
+    const r = el.getBoundingClientRect(), sw = host.getBoundingClientRect(), k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+    nh.style.left = ((r.left - sw.left + r.width / 2) / k - NH.TIP_X) + "px"; nh.style.top = ((r.top - sw.top + r.height * .55) / k - NH.TIP_Y) + "px";
+    nh.style.clipPath = ""; nh.classList.add("show"); };
   /* sounds: a rising note per copy, and the "it became one" sparkle */
   const note = i =>{ try{ const f = 523.25 * Math.pow(2, i / 6); _tone([f, f * 1.5], "triangle", .16, .07); }catch(e){} };
   const fuseSfx = big =>{ try{ playSfxFile("sfx_whoosh", .45); PVSFX.magic(); setTimeout(()=> _tone(big ? [784, 988, 1175, 1568] : [784, 1047, 1319], "sine", big ? .6 : .45, .08), 140); }catch(e){} };
@@ -7308,7 +7316,7 @@ const HTO = (function(){
     PVSFX.move(); return glide(G, { x: cx - lc, y: A.cy - hC / 2 }, ms, false).catch(()=>{}); }
 
   return { FLAT, WORD, KINDS, SRC, AREA, split3, placeVal, sizes, blk, geom, fit, mat, digitRow, num3, expansion, machine, group, scene, waiting, cu, fx,
-           amber, lit, flash, pulse, note, fuseSfx, burst, sources, checkBtn, quiet, grow };
+           amber, lit, flash, pulse, nudgeOn, note, fuseSfx, burst, sources, checkBtn, quiet, grow };
 })();
 const HTO_JOIN = HTO.FLAT.JOIN;
 
@@ -7324,9 +7332,12 @@ PVModules.HTO_MEET = {
     state.ownsAudio = true; setNavActive(false); setSwMood("teach"); pvReplay(C);
     const mk = (html, cls)=>{ const e = K.add(sc, "div", "pvh-label " + cls); e.innerHTML = html; e.classList.add("pv-hide"); return e; };
     /* (SME 2026-12-10: "In T1, Replace text with: 1 सैकड़ा = 100   1 दहाई = 10   1 इकाई = 1") */
-    const L = [mk('<b class="pvh-n pvh-no">1</b> इकाई = <b class="pvh-n pvh-no">1</b>', "pvh-label-o"),
-               mk('<b class="pvh-n pvh-nt">1</b> दहाई = <b class="pvh-n pvh-nt">10</b>', "pvh-label-t"),
-               mk('<b class="pvh-n pvh-nh">1</b> सैकड़ा = <b class="pvh-n pvh-nh">100</b>', "pvh-label-h")];
+    /* (lead review 2026-12-14: «1 इकाई bol rahe hain, toh 1 इकाई neeche aa sakta hai, phir jab bolein यानी 1, toh uske samne = 1 aur pop
+       ho jaye, same for दहाई and सैकड़ा») a label in two parts: «1 इकाई» comes on «एक इकाई», «= 1» pops in after it on «यानी एक».
+       The «= 1» keeps its room while hidden, so «1 इकाई» never moves */
+    const L = [mk('<span class="pvh-lw"><b class="pvh-n pvh-no">1</b> इकाई</span><span class="pvh-leq">= <b class="pvh-n pvh-no">1</b></span>', "pvh-label-o"),
+               mk('<span class="pvh-lw"><b class="pvh-n pvh-nt">1</b> दहाई</span><span class="pvh-leq">= <b class="pvh-n pvh-nt">10</b></span>', "pvh-label-t"),
+               mk('<span class="pvh-lw"><b class="pvh-n pvh-nh">1</b> सैकड़ा</span><span class="pvh-leq">= <b class="pvh-n pvh-nh">100</b></span>', "pvh-label-h")];
     const lw = L.map(e => e.offsetWidth || 200), lh = L[0].offsetHeight || 62, GAP = 54, gapS = 6, LG = 24;
     const rodH = Math.max(180, Math.min(330, Math.floor((A.w - lw[0] - lw[1] - 2 * GAP - 9 * gapS) * K.ROD.ar / 10), A.h - LG - lh - 20));
     const S = HTO.sizes(rodH / 100);
@@ -7356,13 +7367,18 @@ PVModules.HTO_MEET = {
     /* only the one being said is lit (its label yellow, the block glowing) */
     const focus = i =>{ for(let j = 0; j < 3; j++){ const [b, l] = item(j); if(b) b.classList.toggle("pvh-glow", j === i); HTO.lit(l, false); }
       if(i == null) return; const [b, l] = item(i); if(!l.classList.contains("pv-hide")) HTO.lit(l); if(b && K.beat) K.beat([b], 0); };
-    const showLabel = i =>{ placeLabel(i); K.show(L[i]); focus(i); };
+    /* showWord(i): the label with its word only («1 इकाई»); showLabel(i): its «= 1» pops in (the word first if it is not up yet) */
+    const showWord = i =>{ placeLabel(i); if(L[i].classList.contains("pv-hide")){ L[i].classList.add("pvh-eqoff"); K.show(L[i]); } focus(i); };
+    const showLabel = i =>{ showWord(i); if(!L[i].classList.contains("pvh-eqoff")) return; L[i].classList.remove("pvh-eqoff");
+      const q = L[i].querySelector(".pvh-leq");
+      if(q && !K.reduce()) q.animate([{ scale: ".2", opacity: 0 }, { scale: "1.3", opacity: 1, offset: .55 }, { scale: "1" }], { duration: 460, easing: "cubic-bezier(.3,1.3,.5,1)" });
+      try{ PVSFX.pop(); }catch(e){} focus(i); };
     K.run(C, async ()=>{
       await C.wait(250);
       await C.say("intro");
       /* «यह एक इकाई है» - one cube, in the middle */
       const putCube = ()=>{ if(cube) return; cube = HTO.blk(sc, "o", X[0] - S.G / 2, base - S.cH, S); K.pop(cube); HTO.burst(sc, X[0], base - S.cH / 2, 70); PVSFX.appear(); PVSFX.land(); focus(0); };
-      await cu("one", { cube: putCube, label: ()=> showLabel(0) }, { cube: .1, label: .6 });
+      await cu("one", { cube: putCube, word: ()=>{ putCube(); showWord(0); }, label: ()=>{ putCube(); showLabel(0); } }, { cube: .1, word: .25, label: .6 });
       putCube(); showLabel(0);
       /* «दस इकाइयाँ एक के ऊपर एक रखें» - the cube moves aside, ten copies of it fly up into a stack; «तो बन गई एक दहाई» - a rod */
       focus(null); await layout(2, false, 520); C.guard();
@@ -7374,8 +7390,10 @@ PVModules.HTO_MEET = {
       let stacking = null, fused = false;
       const toRod = ()=>{ if(fused || !C.alive()) return; fused = true; rod = HTO.blk(sc, "t", X[1] - S.rodW / 2, base - S.rodH, S);
         cubes.forEach(c => c.remove()); K.pop(rod); HTO.burst(sc, X[1], base - S.rodH / 2, S.rodH * .5); HTO.fuseSfx(false); focus(1); };
-      await cu("ten", { go: ()=>{ stacking = stackTen(); focus(null); }, rod: ()=>{ (stacking || Promise.resolve()).then(toRod, ()=>{}); }, label: ()=>{ (stacking || Promise.resolve()).then(()=>{ toRod(); showLabel(1); }, ()=>{}); } },
-               { go: .02, rod: .55, label: .8 });
+      await cu("ten", { go: ()=>{ stacking = stackTen(); focus(null); }, rod: ()=>{ (stacking || Promise.resolve()).then(toRod, ()=>{}); },
+                        word: ()=>{ (stacking || Promise.resolve()).then(()=>{ toRod(); showWord(1); }, ()=>{}); },
+                        label: ()=>{ (stacking || Promise.resolve()).then(()=>{ toRod(); showLabel(1); }, ()=>{}); } },
+               { go: .02, rod: .55, word: .65, label: .8 });
       if(stacking) await stacking; C.guard(); toRod(); showLabel(1);
       /* «अब दस दहाइयों को एक साथ रखें» - the two move aside, ten copies of the rod fly in side by side; «तो बन गया एक सैकड़ा» - they
          close up (each over its neighbour's side face, exactly how the flat is built) and become the hundred */
@@ -7390,7 +7408,8 @@ PVModules.HTO_MEET = {
         if(!C.alive()) return;
         flat = HTO.blk(sc, "h", X[2] - S.flatW / 2, base - S.rodH, S); rods.forEach(r => r.remove()); K.pop(flat);
         HTO.burst(sc, X[2], base - S.rodH / 2, S.rodH * .75); HTO.fuseSfx(true); focus(2); })());
-      await cu("hundred", { go: ()=>{ laying = layTen(); focus(null); }, join: ()=>{ join(); }, label: ()=>{ join().then(()=> showLabel(2), ()=>{}); } }, { go: .02, join: .5, label: .85 });
+      await cu("hundred", { go: ()=>{ laying = layTen(); focus(null); }, join: ()=>{ join(); }, word: ()=>{ join().then(()=> showWord(2), ()=>{}); },
+                            label: ()=>{ join().then(()=> showLabel(2), ()=>{}); } }, { go: .02, join: .5, word: .65, label: .85 });
       await join(); C.guard(); showLabel(2);
       await layout(3, false, 520); C.guard();
       /* the recap: each lit as it is said, the others not */
@@ -7448,6 +7467,9 @@ PVModules.HTO_MAT = {
         let joining = null;
         await cu("num", { h: ()=> HTO.flash(D.box.h, 900), t: ()=> HTO.flash(D.box.t, 900), o: ()=> HTO.flash(D.box.o, 900), card: ()=>{ joining = join(); } }, { h: .1, t: .2, o: .3, card: .45 });
         if(joining) await joining; C.guard(); K.show(card); HTO.flash(card, 1200);
+        /* (lead review 2026-12-14: «is screen par end me 352 ka pop hona jab band ho jaye, phir next button aana chahiye») the → only once
+           352's glow and pop are over */
+        await C.wait(1400); C.guard();
         GameBus.emit("hto_demo_done", { slide_id: slide.id, n });
         setNavActive(true);
       });
@@ -7606,20 +7628,23 @@ PVModules.HTO_MAT = {
       const teach = async P =>{ P.openFirst(); stopNudge(); await C.wait(450); C.guard();
         HTO.fx(C, "teach", ()=> teachLine(P));   // (user 2026-12-09: the speaker - the hand shows the way again)
         await teachLine(P); };
+      /* (lead review 2026-12-14: "where we have keypad, remove hand nudge while introducing, instead show hand nudge on the keypad what
+         we need to type, basically we'll tell the user first answer (hundred) and then he'll understand what and where to tap") no hand
+         going blocks -> keypad -> box: on «कीपैड पर वह अंक दबाइए» the hand taps the hundreds' digit on the keypad (1 for 153) and stays
+         there till the child presses a key; the hundreds still pulse on «सैकड़े के ब्लॉक», the box still lights on «इस डिब्बे» */
       const teachLine = async P =>{
-        const H = K.hand(sc), at = e => K.centre(e, sc), blk = M.list.h[0] || M.col("h");
-        const key = i => P.pad.querySelectorAll(".pv-key")[i], below = (e, dy)=>{ const c = at(e); return { x: c.x, y: c.y + dy }; };
+        const key = v => [...P.pad.querySelectorAll(".pv-key")].find(b => b._k === v);
         try{
           await cu("teach", {
-            count: ()=>{ H.on(at(blk)); M.lightCol("h"); M.beatCol("h", 0); },
-            /* along the keypad's top row, 1 -> 3: "these keys" - no key pressed, none singled out, never resting on one */
-            pad: ()=>{ M.lightCol("h", false); H.to(below(key(0), 16), 600).then(()=> C.alive() && H.to(below(key(2), 16), 1500)); },   // (still moving when the line reaches «इस डिब्बे»)
-            box: ()=>{ H.to(at(D.box.h), 700).then(()=>{ if(C.alive()) HTO.flash(D.box.h, 1100); }); } },
+            count: ()=>{ M.lightCol("h"); M.beatCol("h", 0); },
+            pad: ()=>{ M.lightCol("h", false); HTO.nudgeOn(key(String(D3.h))); },
+            box: ()=>{ HTO.flash(D.box.h, 1100); } },
             { count: .08, pad: .43, box: .75 });
-        } finally { M.lightCol("h", false); H.off(); setTimeout(()=> H.el.remove(), 400); } };
+        } finally { M.lightCol("h", false); } };
       K.run(C, async ()=>{
         await C.wait(200);
-        await K.numpad(C, { answer: n, target: D, split: true, ltr: true, keepRight: true, noShake: true, colCheck: true, reask: "prompt",
+        /* (lead review 2026-12-14) noBoxHand: no hand on each box as its turn comes; idlePad: a child who waits sees the keypad pulse */
+        await K.numpad(C, { answer: n, target: D, split: true, ltr: true, keepRight: true, noShake: true, colCheck: true, reask: "prompt", noBoxHand: true, idlePad: true,
           padAt: { x: padX, y: A.cy - PADH / 2 },
           onReady: P =>{ P.place(padX, A.cy - (P.pad.offsetHeight || PADH) / 2);
             cu("prompt", { show: ()=>{ K.showTable({ el: M.el }); M.fill(n, 120); }, boxes: ()=> K.show(D), h: ()=> pulse("h"), t: ()=> pulse("t"), o: ()=> pulse("o") },
@@ -7632,11 +7657,15 @@ PVModules.HTO_MAT = {
           sayCorrect: ()=> HTO.grow(G, A, M.H + gD + dz, M.W, 560, cx, 1.25).then(()=> cu("correct", { card: join }, { card: .45 })).then(()=> join()),
           /* (SME 2026-12-09, point 5) one column at a time: its own three levels - «ध्यान से देखिए, कितने …», then «यहाँ … है», then
              that line with only the right key lit; the next column only once this one is right */
+          /* (user 2026-12-14: "for 3rd wrong attempt the VO of 2nd wrong attempt repeat, but it should play «यहाँ 5 बंडल हैं, तो सही
+             संख्या यह है», and for inactivity it should play «सही संख्या यह है»") from the 3rd: the column's «यहाँ … है» line, then
+             «सही संख्या यह है।» with only the right key lit; the idle reminder (and the speaker) after it: «सही संख्या यह है।» alone */
           ladder: async (w, P, j)=>{
             const ks = j != null ? [HTO.KINDS[j]] : wrongOf(P.last);
             if(w >= 3) P.guideKeys();
             await say(ks, w);
-            P.reask = ()=> say(ks, w); } });
+            if(w >= 3 && C.has("right_is")){ C.guard(); await C.say("right_is"); P.reask = "right_is"; }
+            else P.reask = ()=> say(ks, w); } });
       });
       return;
     }
@@ -7772,8 +7801,11 @@ PVModules.HTO_CONTRAST = {
     const zeroOf = n =>{ const D3 = HTO.split3(n); return n < 100 ? "h" : HTO.KINDS.find(k => D3[k] === 0); };
     const tint = (M, k, ms)=>{ const c = M.col(k); if(!c) return; c.classList.add("pvh-col-lit"); clearTimeout(c._tt); c._tt = setTimeout(()=> c.classList.remove("pvh-col-lit"), ms || 1500); };
     /* a table at (tx = its middle, y) with its number on the right, level with the table's body */
-    const pair = (G, n, s3, tx, y, s, hRow, h)=>{ const M = HTO.mat(G, { cx: tx, y, s, hRow, cap });
-      const card = HTO.num3(G, s3, 0, 0, h, "pvh-side"); K.setXY(card, M.x + M.W + gR + card.offsetWidth / 2, y + M.head + (M.H - M.head) / 2 - h / 2);
+    /* (lead review 2026-12-14: "when all three table appears, align the numbers in the right") the numbers' RIGHT edges in one line
+       (cw: the widest number's width), so 402 / 420 / 42 stand digit under digit by place */
+    const pair = (G, n, s3, tx, y, s, hRow, h, cw)=>{ const M = HTO.mat(G, { cx: tx, y, s, hRow, cap });
+      const card = HTO.num3(G, s3, 0, 0, h, "pvh-side"), w = card.offsetWidth;
+      K.setXY(card, M.x + M.W + gR + (cw ? Math.max(cw, w) - w / 2 : w / 2), y + M.head + (M.H - M.head) / 2 - h / 2);
       return { M, card }; };
     /* (user 2026-12-09, on the SME's point 4: "all 3 the table and number should be like it was earlier, just at last when we show
        all the table together … vertically") 402, 420, 42 one at a time exactly as before - the number above its table */
@@ -7809,13 +7841,13 @@ PVModules.HTO_CONTRAST = {
       /* all three one above the other (SME 2026-12-09, point 4), each number on its right, in from the right. They use the whole
          card's height, so they stand right of Swiftie's corner */
       const T3 = HTO.AREA.tut, R = { x0: T3.sw.x + 12, x1: T3.x1, y0: T3.y0 - 8, y1: T3.y1 + 6 }; R.w = R.x1 - R.x0; R.h = R.y1 - R.y0; R.cx = (R.x0 + R.x1) / 2; R.cy = (R.y0 + R.y1) / 2;
-      const gV = 14, ch = 74, cw3 = cw0 * ch / cardH;
+      const gV = 14, ch = 74, cw3 = Math.max(...nums.map(v =>{ const t = HTO.num3(sc, String(v), 0, -999, ch, "pvh-side"), w = t.offsetWidth || cw0 * ch / cardH; t.remove(); return w; }));
       const F3 = HTO.fit({ cap, hRow: 4 }, R.w - gR - cw3, (R.h - 2 * gV) / 3, 1.6);
       const G = HTO.group(sc);
       let bottom = 0; const three = [];
       const rowH = HTO.geom({ cap, hRow: 4 }, F3.s).H;
       nums.forEach((n, j)=>{
-        const { M, card } = pair(G, n, String(n), R.cx - (gR + cw3) / 2, j * (rowH + gV), F3.s, 4, ch);
+        const { M, card } = pair(G, n, String(n), R.cx - (gR + cw3) / 2, j * (rowH + gV), F3.s, 4, ch, cw3);
         card.querySelectorAll(".pvh-n").forEach(s =>{ if(s.textContent === "0") s.classList.add("pvh-lit"); });
         M.put(n);
         /* (SME 2026-12-10: "T4 ki last screen me jaha 3 tables aati hain… 42 wali me saikra wala column hatado") 42's table has
@@ -7831,8 +7863,14 @@ PVModules.HTO_CONTRAST = {
                                                      ()=> three.forEach(t => t.M.lightCol(t.z, false))); }
       G.centre(R, 0, bottom); K.setXY(G, OFF * .45, G._y);
       PVSFX.move(); G.animate([{ opacity: 0 }, { opacity: 0, offset: .15 }, { opacity: 1, offset: .75 }, { opacity: 1 }], { duration: 1100, easing: "ease-in-out" }); await K.glide(G, { x: 0, y: G._y }, 1100, false); C.guard();
+      /* (lead review 2026-12-14: "at last of t4 when all table appears it feels silent so we need some VO there" - user: the recap line)
+         the recap plays by itself as the three come in, each number and its empty place lit as it is said; the → after it (and never
+         sooner than the old 5 s look) */
+      const t0 = Date.now();
+      if(C.has("recap")){ await cu("recap", { n0: ()=> hit(0), n1: ()=> hit(1), n2: ()=> hit(2) }, { n0: .03, n1: .33, n2: .66 }).catch(()=>{});
+        three.forEach(t => t.M.lightCol(t.z, false)); C.guard(); }
       GameBus.emit("hto_demo_done", { slide_id: slide.id });
-      await C.wait(d.next_after_ms || 5000);
+      await C.wait(Math.max(800, (d.next_after_ms || 5000) - (Date.now() - t0)));
       setNavActive(true);
     });
   }
@@ -8438,9 +8476,12 @@ PVModules.HTO_SWEETS = {
     const tkDrop = Rd =>{ ticket(Rd); gsap.killTweensOf(TK); TK.classList.remove("sf-hide", "sf-done");
       gsap.fromTo(TK, { y: -260, rotation: -6, opacity: 1, scale: 1 }, { y: 0, rotation: 0, duration: dur(.9), ease: "elastic.out(1, .6)" }); sfx("tt_bubble_pop", .5); };
 
-    /* ---- the big sweet box: three places; a lid with the number closes it; the ribbon and bow it gets inside the machine ---- */
+    /* ---- the big sweet box: three places; a lid closes it; the ribbon and bow it gets inside the machine ---- */
     let BOX = null, list = { h: [], t: [], o: [] };
-    const TABLE = { x: 0, y: 0, scale: 1 };
+    /* (lead review 2026-12-14: "increase the size of hundred compartment - there is space in left and right side" - user: "whole box
+       a bit bigger") the open box 8% bigger on the table, its middle where it was; its top a little higher, clear of the bar below
+       and under the ticket */
+    const TABLE = { x: -TB.w * .04, y: -13, scale: 1.08 };
     const parcel = wx => ({ x: wx - TBX, y: BASE - (TB.h - FOOT) * PS - TB.y, scale: PS });
     /* (SME 2026-12-10, "it should look realistic, the way it looks in a real box of sweets - each should fit there perfectly")
        a moulded insert in the box: every sweet has its own hollow, cut to fit, and the hollows fill their place edge to edge -
@@ -8493,15 +8534,16 @@ PVModules.HTO_SWEETS = {
     };
     /* re-place a place's sweets; the ones that move glide from where they were */
     const relayout = (k, skip)=>{ const was = list[k].map(u => u === skip ? null : at(u)); place(k);
+      const bs = (BOX && +gsap.getProperty(BOX, "scale")) || 1;   // (stage px -> the box's own px: the table box is scaled, TABLE)
       list[k].forEach((u, i)=>{ if(!was[i]) return; const n = at(u); if(Math.abs(was[i].x - n.x) + Math.abs(was[i].y - n.y) < 1) return;
-        gsap.fromTo(u, { x: was[i].x - n.x, y: was[i].y - n.y }, { x: 0, y: 0, duration: .35, ease: "power2.out" }); }); };
+        gsap.fromTo(u, { x: (was[i].x - n.x) / bs, y: (was[i].y - n.y) / bs }, { x: 0, y: 0, duration: .35, ease: "power2.out" }); }); };
     function makeBox(n){
       const b = el(BOXES, "div", "sf-box"); b.style.left = TBX + "px"; b.style.top = TB.y + "px";
       const pic = (f, c)=> '<img class="' + c + '" alt="" draggable="false" src="' + GA + f + '.webp">';
       b.innerHTML = pic("box4_back", "sf-bk") + pic("box5_insert", "sf-insert") +
         KS.map(k => '<div class="sf-comp sf-c-' + k + '"><span class="sf-tag">' + WORD[k] + '</span><div class="sf-slots"></div></div>').join("") +
         pic("box3_front", "sf-fw") + pic("box2_lid", "sf-lid") +
-        '<div class="sf-ribbon">' + pic("box2_ribbon", "") + '</div><span class="sf-num">' + n + '</span>';
+        '<div class="sf-ribbon">' + pic("box2_ribbon", "") + '</div>';   // (lead review 2026-12-14: "remove white box and number" - no plate on box3_front, no number)
       b.comp = {}; b.slots = {}; KS.forEach(k =>{ b.comp[k] = b.querySelector(".sf-c-" + k); b.slots[k] = b.comp[k].querySelector(".sf-slots"); });
       gsap.set(b, { transformOrigin: "0 0" });
       list = { h: [], t: [], o: [] }; return b; }
@@ -8548,10 +8590,16 @@ PVModules.HTO_SWEETS = {
         (last === "hint" ? hint() : C.say(last)).then(()=>{ busy = false; sync(); arm(); }, ()=>{}); }, IDLE_MS); };
     /* File8's solve: the next wrong place - it wiggles, «इसमें सैकड़ा कम / ज़्यादा है।», only its helping button live, the hand on it
        once the line ends; none left - the pack button pulses, the hand on it (the order's line for the idle reminder) */
+    /* (lead review 2026-12-14: "for wrong attempt, highlight or pop the number as well") the order's number pops and its digits
+       light (ks: which) while the line plays; tkOff puts them out */
+    const tkPop = ks =>{ const body = TK.querySelector(".sf-tk-body");
+      if(body) gsap.fromTo(body, { scale: 1 }, { scale: 1.16, yoyo: true, repeat: 1, duration: dur(.22), ease: "power2.out", transformOrigin: "50% 60%" });
+      KS.forEach(x => HTO.lit(TK.piece(x), ks.includes(x))); };
+    const tkOff = ()=> KS.forEach(x => HTO.lit(TK.piece(x), false));
     const step = async ()=>{ guided = KS.find(k => !right(k)) || null;
       if(!guided){ last = ask; busy = false; sync(); arm(); nudge(pack); return; }
-      const k = guided; last = k + (cnt(k) < D3[k] ? "_less" : "_more"); busy = true; sync(); wig(k);
-      try{ await C.say(last); }catch(e){ if(!C.alive()) return; }
+      const k = guided; last = k + (cnt(k) < D3[k] ? "_less" : "_more"); busy = true; sync(); wig(k); tkPop([k]);   // (the place named: its digit)
+      try{ await C.say(last); }catch(e){ if(!C.alive()) return; }finally{ tkOff(); }
       busy = false; sync(); arm(); if(guided === k) nudge(target()); };
     const changed = ()=>{ if(guided && right(guided)){ guided = null; stopNudge(); try{ PVSFX.magic(); }catch(e){} step().catch(()=>{}); return; }
       sync(); arm(); if(guided) nudge(target()); };
@@ -8608,8 +8656,9 @@ PVModules.HTO_SWEETS = {
       sfxWrongSoft(); K.shake(pack, 8);   // (user 2026-12-09: "the incorrect sfx should be same as the file" - the lesson's sfx_wrong, not tt_wrong_tap)
       try{
         KS.forEach(k =>{ if(!right(k)) wig(k); });
+        if(wr === 1) tkPop(KS);   // (lead review 2026-12-14: the order's number pops and glows with «ऑर्डर में संख्या फिर से देखिए»)
         await C.wait(450);
-        if(wr === 1){ last = "w1"; await C.say("w1"); }
+        if(wr === 1){ last = "w1"; try{ await C.say("w1"); }finally{ tkOff(); } }
         else { solving = true; await step(); return; }   // (point 13 - File8: the places one at a time)
       }catch(e){ if(!C.alive()) return; }   // (a line cut short must never leave the box locked)
       busy = false; sync(); arm();
@@ -8617,8 +8666,12 @@ PVModules.HTO_SWEETS = {
 
     /* ---- the UI in and out; Swiftie's bubble ---- */
     const barIn = on => tlDone(gsap.timeline().to(BAR, { y: on ? 0 : 200, opacity: on ? 1 : 0, duration: dur(.5), ease: on ? "power3.out" : "power2.in" }));
-    const bubble = role =>{ bubP.innerHTML = ""; el(bubP, "span", "").textContent = lines[role] || ""; BUB.classList.remove("sf-hide");
+    const bubble = text =>{ bubP.innerHTML = ""; el(bubP, "span", "").textContent = text || ""; BUB.classList.remove("sf-hide");
       gsap.fromTo(BUB, { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: dur(.45), ease: "back.out(1.7)" }); sfx("tt_bubble_pop", .5); };
+    /* (lead review 2026-12-14: "break the text in two parts - first till the first full stop, then it is removed and the rest
+       appears") the bubble goes, and comes back with the next part */
+    const bubbleNext = text =>{ gsap.killTweensOf(BUB);
+      gsap.to(BUB, { scale: .8, opacity: 0, duration: dur(.18), ease: "power1.in", onComplete: ()=>{ if(C.alive()) bubble(text); } }); };
     const bubbleOut = ()=> gsap.to(BUB, { scale: .7, opacity: 0, duration: dur(.3), onComplete: ()=> BUB.classList.add("sf-hide") });
     const camTo = (x, s)=> tlDone(gsap.timeline().to(CAM, { x, duration: dur(s || 1.2), ease: "power2.inOut" }));   // (the wall stays: it is far)
     /* (user 2026-12-09: "when the table opens the outside of the 16:9 ratio is not dark as rest of screen") the bands outside the stage
@@ -8660,13 +8713,12 @@ PVModules.HTO_SWEETS = {
       TK.classList.add("sf-done"); SND.stamp(); sfx("tt_correct_tap", .5);
       KS.forEach((k, i)=> list[k].forEach((u, j)=> gsap.fromTo(u, { scale: 1 }, { scale: 1.12, yoyo: true, repeat: 1, duration: .16, delay: i * .12 + j * .02 })));
       await C.wait(650); C.guard(); barIn(false); stopNudge();
-      const lid = BOX.querySelector(".sf-lid"), num = BOX.querySelector(".sf-num");
+      const lid = BOX.querySelector(".sf-lid");
       sfx("tt_panel_open", .45); BOX.classList.add("sf-closed");
       await tlDone(gsap.timeline()                                  // the lid drops on from above, lands with a bump
         .fromTo(lid, { y: -190, opacity: 0 }, { y: 0, opacity: 1, duration: dur(.5), ease: "power2.in" })
         .add(()=>{ BOX.classList.add("sf-shut"); SND.lid(); })
-        .to(lid, { y: -12, duration: dur(.12), ease: "power1.out" }).to(lid, { y: 0, duration: dur(.18), ease: "bounce.out" })
-        .fromTo(num, { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: dur(.4), ease: "back.out(2)" }, "-=.1")); C.guard();
+        .to(lid, { y: -12, duration: dur(.12), ease: "power1.out" }).to(lid, { y: 0, duration: dur(.18), ease: "bounce.out" })); C.guard();
       await C.wait(350); C.guard();
       gsap.to(TK, { y: -280, rotation: 8, opacity: 0, duration: dur(.6), ease: "power2.in", onComplete: ()=> TK.classList.add("sf-hide") });   /* fades as it leaves: on tall screens the band above the stage is visible */
       /* back onto the belt, the factory lights up */
@@ -8710,12 +8762,15 @@ PVModules.HTO_SWEETS = {
       sfx("tt_camera_move", .45); await camTo(CAM_INTRO, 1.4); C.guard();
       face("happy");
       /* (SME 2026-12-09, point 13: "at last the same box will be on the conveyor belt currently its another box") the four orders'
-         own boxes - closed, wrapped, their numbers on the lids - in two stacks of two on the belt, dropping in one by one */
-      const ES = .25, EW = TB.w * ES, ESTEP = (430 - 82) * ES, ECX = 587, EG = 16;
+         own boxes - closed, wrapped - in two stacks of two on the belt, dropping in one by one */
+      /* (lead review 2026-12-14: "stacking of box does not look good, the top boxes are in the air") a top box stood on the back
+         edge of the lid under it (box y 82), so the lower bow showed in front of it; now its foot (box y 429) is on the lid's
+         front part (the lid's top ends at box y 296): it rests on it, a thin strip of that lid in front. No number (no plate) */
+      const ES = .25, EW = TB.w * ES, ESTEP = (429 - 282) * ES, ECX = 587, EG = 16;
       const pic = (f, c)=> '<img class="' + c + '" alt="" draggable="false" src="' + GA + f + '.webp">';
       const ends = rounds.map((r, i)=>{ const b = el(DECO, "div", "sf-box sf-closed sf-shut sf-wrapped sf-endbox");
         b.innerHTML = pic("box4_back", "sf-bk") + pic("box3_front", "sf-fw") + pic("box2_lid", "sf-lid") +
-                      '<div class="sf-ribbon">' + pic("box2_ribbon", "") + '</div><span class="sf-num">' + r.n + '</span>';
+                      '<div class="sf-ribbon">' + pic("box2_ribbon", "") + '</div>';
         const col = i % 2, lvl = Math.floor(i / 2);
         gsap.set(b, { transformOrigin: "0 0", left: 0, top: 0, x: ECX - EW - EG / 2 + col * (EW + EG), y: BASE - (TB.h - FOOT) * ES - lvl * ESTEP, scale: ES });
         return b; });
@@ -8726,7 +8781,7 @@ PVModules.HTO_SWEETS = {
       sfx("tt_celebrate", .6); SND.tada(); try{ confettiCannon(); }catch(e){}
       await jump(); C.guard(); await C.wait(300);
       talkBase = "front"; pose("front");
-      BUB.classList.add("sf-b-end"); bubble("end"); await C.say("end"); talkBase = null;
+      await C.say("end"); talkBase = null;   // (lead review 2026-12-14: "at the last, remove speech bubble" - the line only)
       await jump(); await C.wait(500);
       recordResult(slide, wrongAll === 0);
       completeSlide(wrongAll === 0);
@@ -8750,7 +8805,9 @@ PVModules.HTO_SWEETS = {
         await Promise.all([camTo(CAM_INTRO, 1.3), tlDone(gsap.timeline().fromTo(SW, { x: -200 }, { x: 30, duration: dur(1.3), ease: "power1.out", onUpdate: swClip, onStart: swClip }))]); C.guard();
         SW.style.clipPath = "";
         walk(false); talkBase = "front"; pose("front"); SND.boing();
-        bubble("intro"); await C.say("intro"); C.guard(); talkBase = null;
+        const intro = [].concat(lines.intro || "");   // (lead review 2026-12-14) its two sentences, the 2nd on «चलिए»
+        bubble(intro[0]);
+        await HTO.cu(C, "intro", { two: ()=>{ if(intro[1]) bubbleNext(intro[1]); } }, { two: .45 }); C.guard(); talkBase = null;
         /* ---- to the first box (user 2026-12-10: "remove the swirl transition" - the scene changes straight to the table) ---- */
         SW.classList.add("sf-hide"); POLE.classList.add("sf-hide"); BUB.classList.add("sf-hide"); firstTable();
       }

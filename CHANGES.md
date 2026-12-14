@@ -1,3 +1,90 @@
+# MT03A01_L01_S05 — 5 re-recorded VOs; T3 as before; G1's 3rd wrong try (2026-12-14)
+
+User: "1) I've updated 5 new VOs that will be used in the file, so now implement all these VOs 2) in t3, remove "231=", make it
+like it was earlier 3) In g1, for 3rd wrong attempt, the VO of 2nd wrong attempt repeat, but it should play "yaha 5 bundle hi to
+sahi sankhya ye hai" and for inactivity it should play "sahi sankhya ye hai"".
+
+1. The five takes (dropped in assets/voiceover/ as mp3) are in, finished like the other recordings (tools/build_vo.py --from:
+   pauses, x1.028, lead/tail, -18.5 LUFS, Ogg/Opus). The lesson's text for them is what they say (cues, manifest):
+   - vo_g5_prompt «चार सौ जोड़ साठ जोड़ दो — इनसे कौन-सी संख्या बनेगी? सही संख्या चुनिए।» ⚑ it came as "vo_g6_prompt.mp3", but its
+     words are G5's (400 + 60 + 2), so it is G5's line
+   - vo_g6_prompt «तीन सौ जोड़ शून्य जोड़ आठ — …» (came as "vo_g6_prompt (1).mp3")
+   - vo_g7_prompt «दो सौ जोड़ चालीस जोड़ शून्य — …»
+     (G5-G7 were «चार सैकड़े, 6 दहाइयाँ और दो इकाइयाँ — …»; the heading «400 + 60 + 2 से …» is unchanged)
+   - vo_g8_wr2 «संख्या 607 में — छः सैकड़े, शून्य दहाइयाँ और सात इकाइयाँ होती हैं।» ⚑ the transcription heard «670» (as it did on
+     vo_g8_prompt) - most likely a mishearing; check by ear
+   - vo_g9_wr2 «संख्या 853 में — आठ सैकड़े, पाँच दहाइयाँ और तीन इकाइयाँ होती हैं।»
+   Cues: G5-G7's 400 / 60 / 2 (funnels and parts) light as each is said - timed from the takes' own pauses (she pauses after every
+   part and every «जोड़»), within ~0.05 s; G8/G9's places light after «…में» (the सैकड़ा on the word, the others up to ~0.4 s early).
+   The takes moved out of assets/ to vo_source/recorded/; the takes they replace to vo_source/recorded_replaced/.
+2. T3: «231 =» removed - the top row is «200 + 30 + 1» again, as before the lead review. The closing line stays the new one
+   («…इसे संख्याओं का विघटन यानी संख्याओं को तोड़ना कहते हैं।») - ⚑ still the Edge stand-in (not among the five takes).
+3. G1: from the 3rd wrong try on a box - its «यहाँ … है।» line, then «सही संख्या यह है।» (the recorded vo_right_is), only the
+   right key lit: e.g. «यहाँ पाँच बंडल हैं। सही संख्या यह है।» (was: the 2nd try's line again). The idle reminder after it (and
+   the speaker): «सही संख्या यह है।» alone.
+
+How: build_vo.py --from; tools/lessons.py (the five lines; G5-G7's prompt cues from the takes' pauses; G1 gets right_is);
+app.js (HTO_MAT decompose: the «231 =» code gone; read: ladder from w >= 3 says right_is, P.reask = "right_is"); style.css (the
+unused .pvh-off gone); node tools/gen_asset_sizes.js; python tools/gen_vo_manifest.py (99 clips, 1 to record - vo_t3_done).
+Cache app.js / style.css ?v=20261214c. Muted checks: T3 to its end (no «231 =»); G1 - hundreds right, then three wrong tens:
+w1_t, w2_t, then w2_t + vo_right_is with key 5 lit, the idle reminders vo_right_is; G5-G9 play their new clips with their
+lights; no errors, no missing files.
+
+# MT03A01_L01_S05 — the lead's review (2026-12-14)
+
+The lead's 12 points, as the user passed them on; the user's choices where a point had options.
+
+1. Cover - the Play button's sound. The lesson already used Grade 2's Play sound (assets/sfx/sfx_play.ogg - the same file in every
+   Grade 2 lesson), but the first page's whoosh and voice started in the same instant and covered it. User: "make tap sound
+   clear" - the Play sound now plays first, on its own; the first page (its whoosh and voice) follows 0.3 s later.
+2. T1 - «एक इकाई» brings «1 इकाई» down under the cube; «यानी एक» pops «= 1» next to it. The same for «एक दहाई» / «= 10» and
+   «एक सैकड़ा» / «= 100» (new cues `word` on each line; `label` pops the «= …»).
+3. T2 - the → button comes only after 352's pop and glow have ended (was: at the same moment).
+4. T3 - «231 =» now stands in front of «200 + 30 + 1» at the top and pops in with «दो सौ इकतीस यानी…». The line's term made
+   simpler, as the user decided: «शाबाश! दो सौ इकतीस यानी दो सौ, और तीस, और एक। इसे संख्याओं का विघटन यानी संख्याओं को
+   तोड़ना कहते हैं।» (was «…इसे संख्या का विघटन कहते हैं।»). ⚑ vo_t3_done is an Edge stand-in (hi-IN-SwaraNeural) until it is
+   re-recorded - the manifest lists it as "STAND-IN - record"; the SME's take of the old line is kept in vo_source/recorded/.
+5. T4 - on the last screen (all three tables) 402, 420 and 42 are right-aligned (their ones under each other). It is no longer
+   silent: the existing recorded recap plays by itself - «चार सौ दो में कोई दहाई नहीं, चार सौ बीस में कोई इकाई नहीं, और
+   बयालीस में कोई सैकड़ा नहीं है।» - each table's place lighting as it is named; then the → button.
+6. Keypad (G1 - the only keypad page): no hand on the blocks or on the boxes while the keypad is introduced. The hand goes to
+   the keypad, on the key of the first answer (1, the hundreds), on «कीपैड», and stays until the child taps. When the child
+   waits, the keypad pulses (on the 2nd reminder - the 1st is the line only, as everywhere).
+7. G5-G9 - no gold ring round the machine's screen / windows when they light; the lit digits glow instead.
+8. Game intro - the bubble shows «मिठाई की फ़ैक्टरी में कुछ ऑर्डर आए हैं।» first; on «चलिए» it goes and comes back with
+   «चलिए, ऑर्डर के हिसाब से मिठाइयाँ पैक करते हैं।».
+9. Game - the white plate and the number on the box are gone (user: "remove plate and number"): box3_front's plate painted
+   out, its polka dots carried on (the two dots beside it re-spaced so the rows stay even); no number on the box at any
+   point, the four end boxes included.
+10. Game - सैकड़ा / दहाई / इकाई bigger: the ribbon tags on the box 24 -> 30 px, the names under the sweets 22 -> 26 px.
+11. Game - the whole box 8% bigger on the table (user: "whole box a bit bigger"), its middle where it was, clear of the ticket
+    and the bar. The pack of 10 now shows its green tray in its channel, as the box of 100 shows its blue one (user: "the tens
+    box should also be partially visible"): sweet_ten_vertical's inner walls re-coloured from gold-brown to the pack's own
+    green (the sweets, rim and «10» front unchanged).
+12. Game - a wrong pack: the order's number pops and its digits light while «ऑर्डर में संख्या फिर से देखिए» plays; from the 2nd
+    wrong pack, when a line names a place («इसमें सैकड़ा कम है»), that place's digit lights with it.
+13. Game end - no speech bubble (Swiftie still says the line). The top boxes now stand on the lids of the boxes under them: a
+    top box was placed on the back edge of the lower lid (box y 82), so the lower box's bow showed in front of it and it looked
+    as if it floated; its foot is now on the lid's front part (box y 282 - the lid's top ends at 296).
+
+How:
+- app.js: cover Play (sgBtn: the first page 300 ms after the sound); HTO_MEET (showWord / showLabel, `word` cues); HTO_MAT
+  compose (the → after the card's flash), decompose (numIn: «231 =» slides the row right and pops in), read (no K.hand in the
+  teach line; HTO.nudgeOn on the answer's key; numpad cfg noBoxHand / idlePad); HTO_CONTRAST (pair() right-aligns, the recap
+  plays on the last screen); HTO_SWEETS (TABLE scale 1.08; no .sf-num; tkPop / tkOff; bubbleNext; endScene ESTEP 147, no
+  bubble); K.numpad (idlePad, noBoxHand); HTO.nudgeOn.
+- style.css: .pvh-leq / .pvh-eqoff / .pvh-off; .pv-pad.pulse; .pvm-screen / .pvm-win lit -> digit glow (pvmDgGlow);
+  .sf-tag 30 px; .sf-src-lbl 26 px; .sf-num removed.
+- tools/lessons.py: T1 `word` cues; vo_t3_done's text; the game intro's two parts (data.lines.intro) and its cue `two`;
+  no end bubble line.
+- Art (originals kept): assets/game/box3_front.webp (art_source/box_perspective/box3_front-with-plate.webp; plate_off.py);
+  assets/game/sweet_ten_vertical.webp (art_source/baked_mithai/sweet_ten_vertical-pre-lead-review.webp; ten_green.py,
+  ten_vertical_green.png).
+- VO: python tools/edge_vo.py vo_t3_done; tools/lessons.py; node tools/gen_asset_sizes.js; python tools/gen_vo_manifest.py
+  (99 clips, 1 to record). Cache style.css and app.js ?v=20261214b (both html).
+- Muted checks (Chrome): all 15 slides load, no errors, no missing files; each point above seen on screen / timed against
+  its voice.
+
 # MT03A01_L01_S05 — the recorded voice-overs replace the stand-ins (2026-12-14)
 
 User: "I've added the Updated VOs in the folder, please replace it with the existing (old) VOs" (assets/voiceover/voiceovers/, 99 mp3).

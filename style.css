@@ -2885,6 +2885,12 @@ html.dev-frame169 #devNav{z-index:2147483600;}   /* the dev menu stays above the
   line-height:1.15;color:#012F76;white-space:nowrap;z-index:6;transition:background .2s,border-color .2s;}
 .pvh-label b{font-size:36px;}
 .pvh-label-h{border-color:#8DB4F0;} .pvh-label-t{border-color:#9BD27A;} .pvh-label-o{border-color:#F3BE73;}
+/* (lead review 2026-12-14) T1's label in two parts: «1 इकाई» first, «= 1» after (it keeps its room while hidden) */
+.pvh-leq{display:inline-block;margin-left:.26em;}
+.pvh-label.pvh-eqoff .pvh-leq{visibility:hidden;}
+/* (lead review 2026-12-14, G1) a child who waits: the keypad pulses (a few beats each reminder) */
+.pv-pad.pulse{animation:pvBtnPulse 1.15s cubic-bezier(.34,.62,.3,1) 3;}
+@media (prefers-reduced-motion:reduce){ .pv-pad.pulse{animation:none;} }
 
 /* the Grade 2 + box (File6/7/8/10's .pv-src-bar), bigger for a tablet, a half for each kind */
 .pv-src-bar.pvh-srcbar{border-radius:30px;}
@@ -3144,6 +3150,8 @@ html:has(.sf),body:has(.sf){overflow:clip;}
   clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);}
 .sf-c-h .sf-tag{background:#1E56B8;} .sf-c-t .sf-tag{background:#2E7D0F;} .sf-c-o .sf-tag{background:#C46A00;}
 .sf-tag{font-size:24px;padding:0 20px;top:-70px;}
+/* (lead review 2026-12-14: "increase the font size of label (ikai, dahai, saikra)") 24 -> 30 px, the ribbon taller by as much, its foot where it was */
+.sf-tag{font-size:30px;padding:0 22px;top:-76px;height:50px;line-height:53px;}
 /* (user 2026-12-10: «इकाई» at the top middle of its compartment) the middle of the ones place's rim as drawn (box x 898) */
 .sf-c-o .sf-tag{left:38px;}
 .sf-slots{position:absolute;inset:0;}
@@ -3162,8 +3170,7 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-comp.sf-lit .sf-u{animation:sfPulse .9s ease-in-out infinite;}
 @keyframes sfPulse{50%{scale:1.08;}}
 .sf-ribbon{opacity:0;pointer-events:none;z-index:4;}
-.sf-num{position:absolute;left:410px;top:322px;width:220px;height:86px;opacity:0;z-index:5;
-  font-weight:800;font-size:74px;line-height:92px;text-align:center;color:#012F76;}
+/* (lead review 2026-12-14: "remove white box and number") .sf-num - the number on the front wall's plate - is gone, and the plate with it */
 
 /* ---- the sweets ---- */
 .sf-u{position:relative;flex:none;background:0 0/100% 100% no-repeat;}
@@ -3212,7 +3219,7 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-src-ic{height:70px;display:flex;align-items:center;justify-content:center;}
 .sf-src-h .sf-u{scale:.88;} .sf-src-t .sf-u,.sf-src-o .sf-u{scale:1;}
 .sf-src-ic .sf-u{transform-origin:50% 50%;}
-.sf-src-lbl{font-weight:800;font-size:22px;line-height:1;}
+.sf-src-lbl{font-weight:800;font-size:26px;line-height:1;}   /* (lead review 2026-12-14: the place names bigger, 22 -> 26 px) */
 .sf-src-h .sf-src-lbl{color:#1E56B8;} .sf-src-t .sf-src-lbl{color:#2E7D0F;} .sf-src-o .sf-src-lbl{color:#C46A00;}
 .sf-pl,.sf-mi{width:50px;height:50px;border-radius:50%;border:0;padding:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:38px;line-height:50px;text-align:center;flex:none;}
 .sf-pl{background:#FCB717;color:#012F76;box-shadow:inset 0 -5px 0 #D98E00,0 3px 0 rgba(0,0,0,.12);}
@@ -3319,7 +3326,7 @@ html.dev-frame169 .stage-wrap::after{content:"";position:absolute;inset:0;pointe
 @keyframes pvhPulseO{0%,100%{transform:scale(1);}50%{transform:scale(1.24);}}
 .pvh-n.pvh-fly{position:absolute;transform:translate(-50%,-50%);font-family:var(--font-hi);font-weight:800;z-index:12;pointer-events:none !important;}
 /* (SME 2026-12-09, point 13) the end scene's boxes: the game's own packed box, lid on, ribbon round it, its number showing */
-.sf-endbox .sf-lid,.sf-endbox .sf-num,.sf-endbox .sf-ribbon{opacity:1;}
+.sf-endbox .sf-lid,.sf-endbox .sf-ribbon{opacity:1;}
 /* (user 2026-12-09: "the complete pages feels empty" - chose the NUMBER MACHINE; then "I've added the new assets … add some cool sfx …
    remove ikai, dahai and saikra text and add some cool animation") G5-G9: the generated machine art (body, three funnels, gears) -
    no words on it. Idle: the gears turn, the lights chase, the ? ? ? twinkle. A place lit: its funnel glows. Fed: the funnel's rim flashes, an orb in the place's colour runs down into the window, the window lands its digit with a
@@ -3341,13 +3348,13 @@ html.dev-frame169 .stage-wrap::after{content:"";position:absolute;inset:0;pointe
 @keyframes pvmBlink{0%,100%{background:#FFF1C4;box-shadow:none;}40%{background:#FFC21A;box-shadow:0 0 8px #FFC21A,0 0 2px #fff inset;}}
 .pvm.run .pvm-bulbs i{animation-duration:.4s;animation-delay:calc(var(--i) * .1s);}
 .pvm-screen{position:absolute;box-sizing:border-box;z-index:2;overflow:hidden;border-radius:14px;transition:box-shadow .2s;}
-.pvm-screen.pvh-lit{box-shadow:0 0 0 3px #F5CB54,0 0 18px 4px rgba(255,214,90,.7);}
+/* (lead review 2026-12-14: "In G5 to G9, remove the golden border box from the machine when it gets highlighted") the screen / a window
+   lit gets no gold frame: the digits on it glow and breathe (the lesson's lit-digit look) - rules after .pvm-win-*.on below */
 .pvm-screen::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;
   background:linear-gradient(100deg,transparent 20%,#baffef66 48%,transparent 76%);transform:translateX(-110%);}
 .pvm.run .pvm-screen::after{opacity:1;animation:pvmScan .85s ease-out 2;}
 @keyframes pvmScan{to{transform:translateX(110%);}}
 .pvm-win{position:absolute;top:11%;bottom:11%;border-radius:10px;background:#081a3e66;border:1px solid #ffffff18;display:flex;align-items:center;justify-content:center;transition:box-shadow .2s;}
-.pvm-win.pvh-lit{box-shadow:inset 0 0 0 2px #F5CB54,0 0 14px 2px rgba(255,214,90,.65);}
 .pvm-win.land{animation:pvmLand .5s ease-out;}
 @keyframes pvmLand{0%{background:#ffffff55;}100%{background:#081a3e66;}}
 .pvm-dg{display:inline-block;font-family:var(--font-hi);font-weight:800;line-height:1;color:#6F8CC0;font-size:calc(var(--W) * .105);}
@@ -3356,6 +3363,10 @@ html.dev-frame169 .stage-wrap::after{content:"";position:absolute;inset:0;pointe
 .pvm-win-h.on .pvm-dg{color:#8DBBFF;text-shadow:0 0 12px rgba(141,187,255,.65);}
 .pvm-win-t.on .pvm-dg{color:#8FE36A;text-shadow:0 0 12px rgba(143,227,106,.6);}
 .pvm-win-o.on .pvm-dg{color:#FFB54D;text-shadow:0 0 12px rgba(255,181,77,.6);}
+.pvm-win.pvh-lit .pvm-dg,.pvm-screen.pvh-lit .pvm-win.on .pvm-dg{text-shadow:0 0 .1em #fff,0 0 .22em rgba(255,214,90,.95),0 0 .45em rgba(255,190,40,.8);
+  animation:pvmDgGlow 1s cubic-bezier(.45,0,.55,1) infinite;}
+@keyframes pvmDgGlow{0%,100%{scale:1.04;}50%{scale:1.16;}}
+@media (prefers-reduced-motion:reduce){ .pvm-win.pvh-lit .pvm-dg,.pvm-screen.pvh-lit .pvm-win.on .pvm-dg{animation:none;} }
 .pvm-win.rolling .pvm-dg{filter:blur(1.2px);translate:0 -2px;}
 .pvm-gear{position:absolute;z-index:1;filter:drop-shadow(0 2px 1px #14344c30);animation:pvmSpin 7s linear infinite;}
 .pvm-gear.rev{animation-direction:reverse;}

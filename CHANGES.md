@@ -1,3 +1,27 @@
+# MT03A01_L01_S05 — QA sheet: Swiftee's mood on G2's wrong check; no speaker after the answer (2026-12-14)
+
+User: "Fix only these 2: 1) Swiftee returns to normal before the wrong-answer line ends (Sheet1 BUG_06) 2) The speaker can be
+tapped just after the answer is complete (Sheet1 BUG_07)" - from the QA bug sheet of the earlier files, checked against this one.
+
+1. Sheet1 BUG_06 (G2 only - G1, G3-G9 were right): after a wrong «जाँचें» Swiftee went back to normal 0.35 s in, before the
+   wrong-answer line had begun. Now Swiftee stays sad through the line - the 1st wrong check «ध्यान से देखिए, तीन सैकड़े हैं…»,
+   from the 2nd the line naming the column to put right («इसमें सैकड़ा कम है।») - and is normal once it ends, as on the other
+   pages (app.js, HTO_MAT build).
+2. Sheet1 BUG_07 (G1 and G2 - G3-G9 lock at once): the speaker took a tap for ~0.7 s after the answer was complete and replayed
+   the page's line over the celebration until «शाबाश» cut it.
+   - G1: from the tap that fills the last box the keypad is busy until its check has run (K.numpad, split): the speaker greys
+     at once; a wrong last digit's line frees it again, as before.
+   - G2: the right check locks the page (state.locked, as the cards and the keypad do): the speaker greys at once.
+   - pvSpeakerOff(): the speaker off in the same tap (not up to 0.12 s later, at the next state check).
+3. Cache ?v=20261214e (style.css, app.js) in both html files.
+
+Checked (muted Chrome): G1 - the last digit right: the speaker grey at once, five taps 0.06-0.76 s after it ignored, «शाबाश»
+uninterrupted; the last digit wrong: grey at once, taps ignored, its help line plays, then the speaker is live again and replays
+it; a digit before the last leaves the speaker as it was. G2 - the right check: grey at once, taps 0.18-1.1 s after it ignored;
+wrong check 1: Swiftee sad 65.50-71.96 s (the line 65.85-71.96); wrong check 2: sad 73.60-76.25 s (the line to 76.25). G1 and G2
+played through again (idle reminders, three wrong tries, the answer shown, the speaker, the right answer): as before. No errors,
+no missing files.
+
 # MT03A01_L01_S05 — the recorded T3 closing line (2026-12-14)
 
 User: "first I've added the one missing VO, so now use it then we'll decide what to do to these bugs".

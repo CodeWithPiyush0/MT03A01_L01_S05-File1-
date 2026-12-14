@@ -1853,6 +1853,9 @@ Object.assign(PVK, (function(){
         stopNudge(); pad.classList.remove("pulse"); arm(); PVSFX.tap();
         if(SPLIT){ if(b._k === "⌫" || b._k === "✓" || stepping || cur < 0) return;
           vals[cur] = b._k; K.knock(); stepping = true; render(); pop(boxes()[cur]);
+          /* (QA sheet, Sheet1 BUG_07) the last box is in - the answer is complete: busy from this tap (no speaker replay, no
+             reminder) until its check has run - its feedback frees it again (a wrong digit's help), a right answer ends the page */
+          if(nextBox() < 0){ busy = true; pvSpeakerOff(); }
           Object.values(keys).forEach(x => x.classList.remove("hint-on"));
           if(guide != null){ guide++; if(P.onGuide) P.onGuide(guide); }
           setTimeout(()=>{ if(!C.alive() || over) return; open = false; pad.classList.add("pv-hide"); ans.classList.remove("open");
@@ -2494,6 +2497,10 @@ function pvReplay(C){ state.replayAudio = ()=>{ if(isPlaying || !C.alive()) retu
     pvChipPaint(); return true; };
   sync(); const iv = setInterval(()=>{ if(!sync()) clearInterval(iv); }, 120);
 }
+/* (user 2026-12-14, the QA sheet's Sheet1 BUG_07: "There should be no ability to play the sound after answer is chosen") the answer
+   is in: the speaker takes no tap from this very tap - G1's last digit, G2's right check - not only once the page's own check
+   starts (G1 0.7s later) or the page ends (G2). The page's own state keeps it so (pvReplay's sync); this does it at once */
+function pvSpeakerOff(){ state.speakerLive = false; pvChipPaint(); }
 function pvChipPaint(){
   const chip = document.querySelector("#slideHost .tut-audio") || document.getElementById("audioChip"); if(!chip) return;
   chip.classList.toggle("chip-wait", state.speakerLive === false);
@@ -7749,6 +7756,7 @@ PVModules.HTO_MAT = {
       stopNudge(); clearTimeout(idleT); PVSFX.tap();
       if(HTO.KINDS.every(right)){
         fin = true; busy = true; sync(); HTO.KINDS.forEach(k => M.lightCol(k, false));
+        state.locked = true; pvSpeakerOff();   // (QA sheet, Sheet1 BUG_07: answered - the speaker takes no tap, as the cards and the keypad)
         recordResult(slide, wrong === 0);
         try{ XAPI.send("question_answered", { slide_id: slide.id, type: slide.type, phase: slide.phase }, { is_correct: true, attempt: wrong + 1, score: wrong === 0 ? 1 : 0, response: String(n) }); }catch(e){}
         GameBus.emit("hto_built", { slide_id: slide.id, phase: slide.phase, value: wrong === 0, first_try: wrong === 0, attempts: wrong + 1, latency_ms: Date.now() - state.slideStart });
@@ -7768,11 +7776,14 @@ PVModules.HTO_MAT = {
       sfxWrongSoft(); setSwMood("tryagain"); K.shake(chk, 7);
       await C.wait(350).catch(()=>{});
       if(!C.alive()) return;
-      setSwMood("point");
-      if(wrong === 1){ await speak("wr1", true).catch(()=>{}); return; }
+      /* (QA sheet, Sheet1 BUG_06 - user 2026-12-14: Swiftee was back to normal 0.35s in, before the wrong-answer line had begun)
+         Swiftee stays sad through the line - the 2nd wrong check on, the line naming the column to put right - as on the other
+         pages; normal once it ends */
+      if(wrong === 1){ await speak("wr1", true).catch(()=>{}); if(C.alive()) setSwMood("point"); return; }
       /* the 2nd wrong check on: the columns put right one at a time; those already right are done */
       solving = true; HTO.KINDS.forEach(k =>{ if(right(k)) locked.add(k); });
       await step().catch(()=>{});
+      if(C.alive()) setSwMood("point");
     });
     K.run(C, async ()=>{
       K.show(top); K.showTable({ el: M.el }); K.show(B.bar); K.show(chk); await C.wait(250);

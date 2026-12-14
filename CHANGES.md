@@ -1,3 +1,31 @@
+# MT03A01_L01_S05 — the recorded voice-overs replace the stand-ins (2026-12-14)
+
+User: "I've added the Updated VOs in the folder, please replace it with the existing (old) VOs" (assets/voiceover/voiceovers/, 99 mp3).
+
+- All 99 clips are the new recordings: each take finished by tools/build_vo.py --from (lead/tail, -18.5 LUFS, Ogg/Opus)
+  into assets/voiceover/<id>.ogg. The VO manifest now reads 99 clips, 0 to record (was 93 stand-ins).
+- Every take was transcribed and checked against its line. 12 were recorded in revised words, so the lesson's text for them
+  (tools/lessons.py - used for the cue timing, the manifest, and the game's speech bubble) is now what is said:
+  - vo_t1_hundred «…तो बन गया एक सैकड़ा — यानी एक सौ।»; vo_t1_recap «…एक सैकड़ा — एक सौ।»
+  - vo_t3_sent «दो सौ जोड़ तीस जोड़ एक।» (no «इसका संख्या वाक्य है:»)
+  - vo_g2_correct (and its late form) «…और छः इकाइयाँ — यानी तीन सौ छप्पन।»
+  - vo_g5/g6/g7_prompt «… — इनसे कौन-सी संख्या बनेगी? सही संख्या चुनिए।»
+  - vo_gs_hi «मिठाई की फ़ैक्टरी में कुछ ऑर्डर आए हैं। चलिए, ऑर्डर के हिसाब से मिठाइयाँ पैक करते हैं।» (the bubble shows it; fits)
+  - vo_gs_demo «…एक डिब्बा, यानी सैकड़ा।…»; vo_gs_next «अगला ऑर्डर यह है।»; vo_gs_w1 «ऑर्डर में संख्या फिर से देखिए।»;
+    vo_gm_w3 «यहाँ टैप कीजिए।»
+- ⚑ vo_g8_prompt: the line is «संख्या 607 के लिए…»; the transcription heard «670» once and «607» once - check by ear.
+- Cue times re-measured from the new audio (147 of 165 moved; all inside their clips, h/t/o in order). Measured against the
+  words' timings, most land within ~0.3 s; a few come early because the speaker pauses at commas: T2 «…और दो…» (~1 s),
+  T3's closing cue before «इसे» (~1 s), T4 «…और दो इकाइयाँ», G2 «छः इकाइयाँ», G5 «दो इकाइयाँ» (~0.3-0.4 s). (Cutting lines at
+  commas too was tried and dropped: it fixed some of these and put others ~1 s late.)
+- The source takes moved out of assets/ (everything there is preloaded) to vo_source/recorded/; the 93 replaced Edge stand-ins
+  moved to vo_source/edge_tts_replaced/ (the manifest counts a clip with a file in vo_source/edge_tts/ as a stand-in).
+
+How: tools/build_vo.py --from; tools/lessons.py (the 12 lines; card.json, both html rebuilt); node tools/gen_asset_sizes.js
+(296 files); python tools/gen_vo_manifest.py. Muted check: all 15 slides load, no errors, no missing files. Cache
+app.js ?v=20261214a (was 20261211i). The voice-over files keep their names: a returning visitor's browser/host cache
+(1 day on Vercel) can serve an old clip until it expires.
+
 # MT03A01_L01_S05 — Swiftie stays inside her blue circle (2026-12-13)
 
 User: "In celebration the swifty is getting out the circle please fix it asap" (File8 and File2, same sprite sheets).

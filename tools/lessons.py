@@ -62,8 +62,8 @@ slides.append({
     "audio": {"intro": vo("vo_t1_intro", "पहले ब्लॉक्स को पहचानते हैं।"),
               "one": vo("vo_t1_one", "यह एक इकाई है, यानी एक।"),
               "ten": vo("vo_t1_ten", "दस इकाइयाँ एक के ऊपर एक रखें, तो बन गई एक दहाई, यानी दस।"),
-              "hundred": vo("vo_t1_hundred", "अब दस दहाइयों को एक साथ रखें, तो बन गया एक सैकड़ा — सौ।"),
-              "recap": vo("vo_t1_recap", "एक इकाई — एक। एक दहाई — दस। एक सैकड़ा — सौ।")},
+              "hundred": vo("vo_t1_hundred", "अब दस दहाइयों को एक साथ रखें, तो बन गया एक सैकड़ा — यानी एक सौ।"),
+              "recap": vo("vo_t1_recap", "एक इकाई — एक। एक दहाई — दस। एक सैकड़ा — एक सौ।")},
     "data": {}})
 
 # deck slide 4 - Tutorial 2: compose 352 (NOTE: remove the heading "ब्लॉक से संख्या बनाइये")
@@ -86,7 +86,7 @@ slides.append({
     "id": "T3", "phase": "tutorial", "eis": "iconic", "type": "HTO_MAT", "prompt_hi": "",
     "audio": {"intro": vo("vo_t3_intro", "अब इसका उल्टा करते हैं — एक संख्या को तोड़ते हैं।"),
               "num": vo("vo_t3_num", "यह संख्या है दो सौ इकतीस।"),
-              "sent": vo("vo_t3_sent", "इसका संख्या वाक्य है: दो सौ जोड़ तीस जोड़ एक।"),
+              "sent": vo("vo_t3_sent", "दो सौ जोड़ तीस जोड़ एक।"),
               "table": vo("vo_t3_table", "यह एक सैकड़ा, दहाई और इकाई की तालिका है।"),
               "h": vo("vo_t3_h", "अब इस तालिका के सैकड़े में, दो सैकड़े बनाते हैं।"),
               "you": vo("vo_t3_you", "अब आप दहाई और इकाई के ब्लॉक्स बनाइए।"),
@@ -129,7 +129,7 @@ slides.append({"id": "G1", "phase": "guided", "eis": "iconic", "type": "HTO_MAT"
 # (SME 2026-12-09, point 6: every + live from the start - no «फिर दहाइयाँ रखिए» hand-over; the idle reminder repeats the line and
 # lights the number's digits above the table as it names them - so the line names the three places)
 g2 = {"prompt": vo("vo_g2_prompt2", "ब्लॉक्स से तीन सौ छप्पन बनाइए — तीन सैकड़े, पाँच दहाइयाँ और छः इकाइयाँ।"),
-      "correct": vo("vo_g2_correct", "शाबाश! तीन सैकड़े, पाँच दहाइयाँ और छः इकाइयाँ — तीन सौ छप्पन।"),
+      "correct": vo("vo_g2_correct", "शाबाश! तीन सैकड़े, पाँच दहाइयाँ और छः इकाइयाँ — यानी तीन सौ छप्पन।"),
       "wr1": vo("vo_g2_wr1", "ध्यान से देखिए, तीन सैकड़े हैं, पाँच दहाइयाँ, और छः इकाइयाँ हैं।")}
 g2["correct_late"] = late(g2["correct"])
 g2.update(COL_HINTS)
@@ -168,13 +168,13 @@ def pick_eq(sid, n, options, title, prompt, correct, wr2):
 
 # deck slides 11-13 - Guided 4: 400 + 60 + 2 = ? -> pick the number
 slides.append(pick_eq("G5", 462, [264, 462, 400602], "400 + 60 + 2 से कौन-सी संख्या बनेगी?",
-                      "चार सैकड़े, 6 दहाइयाँ और दो इकाइयाँ — कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
+                      "चार सैकड़े, 6 दहाइयाँ और दो इकाइयाँ — इनसे कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
                       "शाबाश! चार सौ बासठ।", "चार सैकड़े, छः दहाइयाँ, और 2 इकाइयाँ।"))
 slides.append(pick_eq("G6", 308, [308, 380, 30008], "300 + 0 + 8 से कौन-सी संख्या बनेगी?",
-                      "तीन सैकड़े, शून्य दहाइयाँ और आठ इकाइयाँ — कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
+                      "तीन सैकड़े, शून्य दहाइयाँ और आठ इकाइयाँ — इनसे कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
                       "शाबाश! तीन सौ आठ।", "तीन सैकड़े, शून्य दहाइयाँ और आठ इकाइयाँ।"))
 slides.append(pick_eq("G7", 240, [240, 204, 20040], "200 + 40 + 0 से कौन-सी संख्या बनेगी?",
-                      "दो सैकड़े, चार दहाइयाँ और शून्य इकाइयाँ — कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
+                      "दो सैकड़े, चार दहाइयाँ और शून्य इकाइयाँ — इनसे कौन-सी संख्या बनेगी? सही संख्या चुनिए।",
                       "शाबाश! दो सौ चालीस।", "दो सैकड़े, चार दहाइयाँ और शून्य इकाइयाँ।"))   # (deck: «शाबाश! तीन सौ आठ।» - slide 12's, copied)
 
 
@@ -214,13 +214,17 @@ ROUNDS = [{"n": 342, "show": "num", "word": "तीन सौ बयालीस
 # to add": one short hello, then on the first order Swiftie puts the 3 boxes of 100 in himself, counting, and hands over.
 # vo_gs_intro1/2/3 are no longer used.)
 # (user 2026-12-10: "remove namaste from the game part as in the beginning of file it already said namaste")
-game_au = {"intro": vo("vo_gs_hi", "मिठाई फ़ैक्टरी में ऑर्डर आए हैं। चलिए, ऑर्डर पैक करते हैं!"),
-           "demo": vo("vo_gs_demo", "ऑर्डर है, तीन सौ बयालीस। सौ मिठाइयों का एक डिब्बा, सैकड़ा। तीन सौ के लिए, तीन डिब्बे — एक, दो, तीन!"),
+# (user 2026-12-14: «I've added the Updated VOs in the folder, please replace it with the existing (old) VOs») the recorded takes
+# replace the stand-ins; 12 lines were recorded in revised words, so their text here is what the recordings say (the cues are
+# measured on it): vo_t1_hundred, vo_t1_recap, vo_t3_sent, vo_g2_correct, vo_g5/g6/g7_prompt, vo_gs_hi, vo_gs_demo, vo_gs_next,
+# vo_gs_w1, vo_gm_w3
+game_au = {"intro": vo("vo_gs_hi", "मिठाई की फ़ैक्टरी में कुछ ऑर्डर आए हैं। चलिए, ऑर्डर के हिसाब से मिठाइयाँ पैक करते हैं।"),
+           "demo": vo("vo_gs_demo", "ऑर्डर है, तीन सौ बयालीस। सौ मिठाइयों का एक डिब्बा, यानी सैकड़ा। तीन सौ के लिए, तीन डिब्बे — एक, दो, तीन!"),
            "demo2": vo("vo_gs_demo2", "अब आपकी बारी! दस मिठाइयों के पैकेट, और एक-एक मिठाई रखिए।"),
            "ask": vo("vo_gs_ask", "ऑर्डर देखिए, और बड़े डिब्बे में उतनी मिठाइयाँ रखिए।"),
-           "next": vo("vo_gs_next", "अगला ऑर्डर आ गया! डिब्बे में उतनी मिठाइयाँ रखिए।"),
-           "w1": vo("vo_gs_w1", "ऑर्डर फिर से देखिए। कितने डिब्बे, कितने पैकेट, और कितनी मिठाइयाँ चाहिए?"),
-           "w3": vo("vo_gm_w3", "हाथ जहाँ दिखा रहा है, वहाँ टैप कीजिए।"),
+           "next": vo("vo_gs_next", "अगला ऑर्डर यह है।"),
+           "w1": vo("vo_gs_w1", "ऑर्डर में संख्या फिर से देखिए।"),
+           "w3": vo("vo_gm_w3", "यहाँ टैप कीजिए।"),
            "ok": vo("vo_gs_ok", "शाबाश! आपने एक ऑर्डर पूरा कर लिया!"),
            "end": vo("vo_gs_end", "वाह! आपने सारे ऑर्डर पूरे कर लिए। आप तो मिठाई फ़ैक्टरी के स्टार हैं!")}
 game_au["ok_late"] = late(game_au["ok"])

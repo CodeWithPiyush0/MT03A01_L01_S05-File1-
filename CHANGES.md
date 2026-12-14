@@ -1,3 +1,27 @@
+# MT03A01_L01_S05 — the recorded T3 closing line (2026-12-14)
+
+User: "first I've added the one missing VO, so now use it then we'll decide what to do to these bugs".
+
+1. vo_t3_done («शाबाश! दो सौ इकतीस यानी दो सौ, और तीस, और एक। इसे संख्याओं का विघटन यानी संख्याओं को तोड़ना कहते हैं।»,
+   the line changed in the lead's review) is now the recording: the take dropped in assets/voiceover/ as mp3, finished like the
+   other recordings (tools/build_vo.py --from: pauses, x1.028, lead/tail, -18.5 LUFS, Ogg/Opus 32k) into
+   assets/voiceover/vo_t3_done.ogg. It was the lesson's last Edge stand-in: lesson_vo_manifest.xlsx now reads "99 clips, 0 to
+   record". Transcribed (faster-whisper): «शाबाश, 231 यानी 230 और 1. इसे संख्याओं का विघटन, यानी संख्याओं को तोड़ना कहते हैं»
+   (the script's line; the transcriber writes «दो सौ, और तीस» as a number).
+   Sources: the take -> vo_source/recorded/vo_t3_done.mp3; the earlier recording (the line before the lead's review) ->
+   vo_source/recorded_replaced/vo_t3_done.mp3; the Edge stand-in -> vo_source/edge_tts_replaced/vo_t3_done-2026-12-14.mp3 (that
+   folder already held an older vo_t3_done.mp3). No mp3 is left in assets/voiceover.
+2. T3's closing lights follow the take (tools/lessons.py, CUES T3 done): the speaker pauses after every part, so the words'
+   places in the text lit «30» 0.8 s and «1» 1.2 s early (on «तीस»). Now from the take's 7 stretches of speech: all three on
+   «दो सौ इकतीस» (1.64 s), 200 on «दो सौ» (3.49 s), 30 on «तीस» (4.93 s, said at 5.01), 1 on «एक» (6.15 s, said at 6.22), off
+   before «इसे» (6.94 s). A take paced otherwise keeps the old way.
+3. card.json, index.html / MT03A01_L01_S05.html (cardData), app.js ASSET_SIZES rebuilt (gen_asset_sizes: 296 files);
+   cache ?v=20261214d (style.css, app.js) in both html files.
+
+Checked (muted Chrome): T3 played through - all three parts lit at 1.70 s of the clip, 200 at 3.52, 30 at 4.95, 1 at 6.17, all
+off at 7.07; the → at 52 s; the speaker's replay of the line lights them the same (1.66 / 3.53 / 4.95 / 6.21). No errors, no
+missing files.
+
 # MT03A01_L01_S05 — 5 re-recorded VOs; T3 as before; G1's 3rd wrong try (2026-12-14)
 
 User: "1) I've updated 5 new VOs that will be used in the file, so now implement all these VOs 2) in t3, remove "231=", make it

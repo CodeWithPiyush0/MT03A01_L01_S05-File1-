@@ -365,6 +365,15 @@ for i in range(3):
     CUES["T4"][f"z{i}"] = {"zero": F(A("T4", f"z{i}"), "शून्य")}
 CUES["T4"]["recap"] = {"n0": F(A("T4", "recap"), "चार सौ दो"), "n1": F(A("T4", "recap"), "चार सौ बीस"), "n2": F(A("T4", "recap"), "बयालीस")}
 CUES["G2"]["correct"]["n"] = F(A("G2", "correct"), "तीन सौ"); CUES["G2"]["correct_late"]["n"] = F(A("G2", "correct_late"), "तीन सौ")
+# (user 2026-12-14: "I've added the one missing VO, so now use it" - the recorded vo_t3_done) «शाबाश! दो सौ इकतीस यानी दो सौ, और
+# तीस, और एक। इसे …»: the speaker pauses after every part - 7 stretches (शाबाश | दो सौ इकतीस यानी | दो सौ | और तीस | और एक |
+# इसे … विघटन | यानी … कहते हैं): num starts the 2nd, h the 3rd, «तीस» / «एक» come after the «और» of the 4th / 5th (by spoken
+# weight), end at the 6th. A take paced otherwise keeps the words' places in the line (above)
+_c = A("T3", "done"); _sg, _dl = segments(_c, 7), clip_len(_c)
+if _sg:
+    _in = lambda s, txt, w: round((s[0] + weight(txt[:txt.index(w)]) / weight(txt) * (s[1] - s[0])) / _dl, 3)
+    CUES["T3"]["done"].update({"num": round(_sg[1][0] / _dl, 3), "h": round(_sg[2][0] / _dl, 3), "t": _in(_sg[3], "और तीस,", "तीस"),
+                               "o": _in(_sg[4], "और एक।", "एक"), "end": round(_sg[5][0] / _dl, 3)})
 # the pick pages: the blocks / the equation / the number in sync with each line
 for sid, words in {"G3": (["दिए", "ब्लॉक्स", "गिनिए"], ["तीन सैकड़े", "शून्य दहाइयाँ", "पाँच इकाइयाँ"], ["तीन सौ पाँच", "तीन सैकड़े", "शून्य दहाइयाँ", "पाँच इकाइयाँ"]),
                    "G4": (["5 सैकड़े", "2 दहाइयाँ", "3 इकाइयाँ"], ["पाँच सैकड़े", "दो दहाइयाँ", "तीन इकाइयाँ"], ["पाँच सौ तेईस", "पाँच सैकड़े", "दो दहाइयाँ", "तीन इकाइयाँ"])}.items():

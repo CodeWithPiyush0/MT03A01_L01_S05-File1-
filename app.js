@@ -5198,7 +5198,7 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_t2_num.ogg": 38418,
   "assets/voiceover/vo_t2_o.ogg": 13020,
   "assets/voiceover/vo_t2_t.ogg": 13850,
-  "assets/voiceover/vo_t3_done.ogg": 41507,
+  "assets/voiceover/vo_t3_done.ogg": 44257,
   "assets/voiceover/vo_t3_h.ogg": 17666,
   "assets/voiceover/vo_t3_intro.ogg": 13901,
   "assets/voiceover/vo_t3_num.ogg": 11699,

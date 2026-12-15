@@ -4968,6 +4968,8 @@ const ASSET_SIZES = {
   "assets/game/box5_insert.webp": 47154,
   "assets/game/box6_front.webp": 34182,
   "assets/game/box6_ribbon.webp": 119058,
+  "assets/game/box7_back.webp": 72470,
+  "assets/game/box7_insert.webp": 53956,
   "assets/game/bubble.webp": 64450,
   "assets/game/candy_h.webp": 7724,
   "assets/game/candy_o.webp": 7056,
@@ -5329,7 +5331,7 @@ const Assets = (function(){
       ["number_machine_body","number_funnel_blue","number_funnel_green","number_funnel_amber","number_gear"].forEach(f=>out.push("assets/number_machine/"+f+".webp"));
     if(s.type === "HTO_SWEETS"){                                                       // (build 6) the sweet factory: wall, belt, machine, sweets, Swiftie
       ["bg_front", "bubble", "sf_machine", "sf_machine_inside", "sf_pole", "belt_slat", "belt_roller", "belt_leg", "sweet_hundred_baked", "sweet_ten_horizontal", "sweet_ten_vertical", "mithai_one",
-       "box4_back", "box5_insert", "box6_front", "box2_lid", "box6_ribbon", "gift_icon", "order_ticket",
+       "box7_back", "box7_insert", "box6_front", "box2_lid", "box6_ribbon", "gift_icon", "order_ticket",
        "sw_front", "sw_front_talk1", "sw_front_talk2", "sw_stand", "sw_stand_talk1", "sw_stand_talk2", "sw_wave", "sw_wave_talk1", "sw_wave_talk2", "sw_peek", "sw_walk1", "sw_walk2", "sw_walk3", "sw_walk4", "sw_cheer"]
         .forEach(f => out.push("assets/game/" + f + "." + IMG_EXT));
       out.push("assets/nudge_hand_new.svg"); }
@@ -8475,7 +8477,9 @@ PVModules.HTO_SWEETS = {
     const BAR = el(UI, "div", "sf-bar"), B = {};
     KS.forEach(k =>{ const b = el(BAR, "div", "sf-src sf-src-" + k);
       b.minus = el(b, "button", "sf-mi", "−"); b.minus.type = "button"; b.minus.setAttribute("aria-label", WORD[k] + " हटाइए");
-      const f = el(b, "button", "sf-src-face"); f.type = "button"; f.setAttribute("aria-label", WORD[k]);
+      /* (user 2026-12-15: "Only plus and minus button should trigger of addition or removal, currently even I tap on sweet image
+         made near button it also adds the sweet which is wrong") the sweet's picture and its name are only a label now - not a button */
+      const f = el(b, "div", "sf-src-face");
       const ic = el(f, "span", "sf-src-ic"); ic.appendChild(unit(k)); el(f, "span", "sf-src-lbl", WORD[k]);
       b.plus = el(b, "button", "sf-pl", "+"); b.plus.type = "button"; b.plus.setAttribute("aria-label", WORD[k] + " जोड़िए");
       b.face = f; B[k] = b; });
@@ -8519,41 +8523,33 @@ PVModules.HTO_SWEETS = {
        the next one with a little bounce.
        FL: each place's floor measured on box4_back (compartment px) - from the back wall's foot (y 13) to the front lip
        (y 192); its left and right edges at the back (b) and at the front (f); the side walls lean in perspective */
-    const FL = { h: { b: [32.5, 500], f: [-5.7, 500] }, t: { b: [-4, 250], f: [-3, 261] }, o: { b: [-19.7, 88.4], f: [-2.3, 129.6] } };
+    /* (user 2026-12-15, their picture of the box: "there would be two compartment for hundred and max 6 tray can be added, there
+       would be 9 compartment for tens and use more space, and 9 compartment for ones and in one row ... also make sure the sizes
+       of sweets should be same as the uploaded reference") the box laid out again (tools/box_layout.py, from Codex's own art):
+       box7_back - the hundreds | tens divider 32.5 px to the left, the tens | ones one 50 px to the right; box7_insert - the
+       hundreds 2 bays as deep as the floor, the tens 9 wider channels, the ones 9 cups in one column. FL is now each place's
+       insert (its tray's edges, compartment px, at the back y 13 and the front y 192): the bays, channels and cups are spread
+       on it. The sizes as in the picture (box px): a box of 100 212 x 170 (a mithai in it about 16 px), a pack of 10 30 x 172
+       (about 17 px), a loose one 25 x 21 - the box of 100 as wide as its 10 sweets in a pack of 10 is long */
+    const FL = { h: { b: [35, 467.6], f: [-6.1, 467.1] }, t: { b: [-36.2, 299.8], f: [-35.3, 310.7] }, o: { b: [30.6, 88.1], f: [47.9, 129.4] } };
+    const MAX = { h: 6, t: 9, o: 9 };                  // 2 bays x 3 high · 9 channels · 9 cups
     const FY0 = 13, FY1 = 192;
     const fx = (k, u, y)=>{ const F = FL[k], v = (y - FY0) / (FY1 - FY0), L = F.b[0] + (F.f[0] - F.b[0]) * v, R = F.b[1] + (F.f[1] - F.b[1]) * v; return L + (R - L) * u; };
     /* the lean of a line on the floor from y a (back) to y b (front), as a skewX about its foot */
     const lean = (k, u, a, b)=> Math.atan((fx(k, u, b) - fx(k, u, a)) / (b - a)) * 180 / Math.PI;
-    /* the hollows (x: the middle of the foot, y: the foot, w/h, sk: the lean) */
-    const HOLE = {
-      /* (user 2026-12-10: "make the hundred and tens compartment little bigger as the box added is bigger than compartment") the
-         shelf behind them thinner, the bays and channels deeper: 55 -> 190 (were 80 / 86 -> 190), so a box of 100 (top at 57) and a
-         pack of 10 (top at 57) sit inside them. tools/insert_tens_shelf.py re-shapes Codex's picture so (split row 316) */
-      h: { n: 3, at: j =>{ const u = (j + .5) / 3; return { x: fx("h", u, 190), y: 190, w: 166, h: 135, sk: lean("h", u, 55, 190) }; } },
-      /* (SME 2026-12-10, round 2, their picture of the box: the tens as the hundreds - a flat shelf at the back, the 9 channels
-         short in front of it, level with the bays: 86 -> 190, was 16 -> 190. box5_insert's tens re-made so by
-         tools/insert_tens_shelf.py from Codex's picture, art_source/sweet_insert/box5_insert_tens_shelf.png) */
-      t: { n: 9, at: j =>{ const u = (j + .5) / 9; return { x: fx("t", u, 190), y: 190, w: 24, h: 135, sk: lean("t", u, 55, 190) }; } },
-      o: { n: 10, at: j =>{ const r = Math.floor(j / 2), cy = 32 + r * 34.5; return { x: fx("o", j % 2 ? .72 : .28, cy), y: cy + 9, w: 34, h: 18, sk: 0, r }; } } };
-    /* (SME 2026-12-10: "the sweets' size looks comparatively inconsistent - ones bigger, tens a little smaller, hundreds the
-       smallest ... adjust it up to some extent") one mithai inside each, on screen: was about 13 px in a box of 100, 21 px in
-       a pack of 10, 43 px loose (1 : 1.6 : 3.2); now about 14.5 / 20.5 / 29 px (1 : 1.4 : 2) - the box of 100 as wide as its
-       bay allows, the pack of 10 at its picture's own proportions, the loose one smaller in a smaller cup. (Fully equal is not
-       possible in this box: 3 boxes of 100 must fit side by side in the hundreds place.) */
-    /* the i-th sweet of a place, sitting in its hollow */
+    /* the i-th sweet of a place, sitting in its hollow (x: the middle of its foot, y: its foot, w/h, z, sk: its lean - a skewX
+       about its foot, so it follows its bay / channel in perspective) */
     const SEAT = {
-      h: i =>{ const bay = i % 3, lv = Math.floor(i / 3), H = HOLE.h.at(bay);
-        return { x: H.x + lv * [3, 0, -2][bay], y: 190 - lv * 27, w: 164, h: 133, z: lv + 1, sk: H.sk }; },
-      /* (user 2026-12-10: "the tens slot is not in the level of hundred, and tens sweet looks smaller") a pack of 10 stands as tall
-         as a box of 100 (its top level with theirs, y 57) in its channel - as a box of 100 stands up out of its bay - and as wide
-         as its picture's proportions (88 x 600) allow: 20 x 134 (was 16 x 108) */
-      t: i =>{ const H = HOLE.t.at(i); return { x: H.x, y: 191, w: 20, h: 134, z: 1, sk: H.sk }; },
-      /* (SME 2026-12-15, the game: "the इकाई is not properly centered within its compartment. Please align it to the center") a
-         loose one's middle on its cup's middle (the cup: 34 x 18, its foot at H.y - its middle 9 px up); it sat 5 px high, the
-         cup's empty lower edge showing under it: foot H.y - 3 -> H.y + 2 */
-      o: i =>{ const H = HOLE.o.at((4 - Math.floor(i / 2)) * 2 + i % 2); return { x: H.x, y: H.y - H.h / 2 + 22 / 2, w: 26, h: 22, z: 2 + H.r, sk: 0 }; } };
-    /* (user 2026-12-10: "make the ones block little smaller as it still looks bigger") a loose one 31 -> 26 px wide (its mithai
-       about 24 px - next to 20.5 in a pack of 10 and 14.5 in a box of 100); it sits inside its cup, the cup's rim round it */
+      /* the hundreds: one box in each bay first, then a 2nd on each, then a 3rd (user 2026-12-10); a box on another stands
+         14 px higher (its lower one's front edge showing under it) */
+      h: i =>{ const u = i % 2 ? .75 : .25, lv = Math.floor(i / 2);
+        return { x: fx("h", u, 190), y: 190 - lv * 14, w: 212, h: 170, z: lv + 1, sk: lean("h", u, 20, 190) }; },
+      /* the tens: a pack of 10 the length of its channel (its foot on the channel's front end, y 189), left to right */
+      t: i =>{ const u = (i + .5) / 9; return { x: fx("t", u, 189), y: 189, w: 30, h: 172, z: 1, sk: lean("t", u, 17, 189) }; },
+      /* the ones: the front (bottom) cup first, then up the column (user 2026-12-10: "in ones filling will start from bottom");
+         each one's middle on its cup's middle (SME 2026-12-15); the cups 17.75 px apart (box7_insert), a front one over the one
+         behind it */
+      o: i =>{ const c = 8 - i, cy = 33 + c * 17.75; return { x: fx("o", .5, cy), y: cy + 21 / 2, w: 25, h: 21, z: 2 + c, sk: 0 }; } };
     const place = k =>{
       list[k].forEach((u, i)=>{ const p = SEAT[k](i);
         Object.assign(u.style, { width: p.w + "px", height: p.h + "px", left: (p.x - p.w / 2) + "px", top: (p.y - p.h) + "px", zIndex: p.z });
@@ -8569,7 +8565,7 @@ PVModules.HTO_SWEETS = {
     function makeBox(n){
       const b = el(BOXES, "div", "sf-box"); b.style.left = TBX + "px"; b.style.top = TB.y + "px";
       const pic = (f, c)=> '<img class="' + c + '" alt="" draggable="false" src="' + GA + f + '.webp">';
-      b.innerHTML = pic("box4_back", "sf-bk") + pic("box5_insert", "sf-insert") +
+      b.innerHTML = pic("box7_back", "sf-bk") + pic("box7_insert", "sf-insert") +   // (user 2026-12-15: the box laid out again - tools/box_layout.py)
         KS.map(k => '<div class="sf-comp sf-c-' + k + '"><span class="sf-tag">' + WORD[k] + '</span><div class="sf-slots"></div></div>').join("") +
         pic("box6_front", "sf-fw") + pic("box2_lid", "sf-lid") +
         '<div class="sf-ribbon">' + pic("box6_ribbon", "") + '</div>';   // (lead review 2026-12-14: "remove white box and number" - no plate on box3_front, no number)
@@ -8593,13 +8589,12 @@ PVModules.HTO_SWEETS = {
     HTO.waiting(C, ()=> live && !fin, ()=> busy || isPlaying);
     const cnt = k => list[k].length, right = k => cnt(k) === D3[k];
     const isOn = k => live && !busy && (guided ? guided === k : !solving);
-    const canAdd = k => isOn(k) && cnt(k) < (guided ? D3[k] : 9), canTake = k => isOn(k) && cnt(k) > (guided ? D3[k] : 0);
+    const canAdd = k => isOn(k) && cnt(k) < (guided ? D3[k] : MAX[k]), canTake = k => isOn(k) && cnt(k) > (guided ? D3[k] : 0);
     window.__sf = { get s(){ return { live, busy, fin, ri, wr, guided, last, n: D3 && KS.map(cnt), box: !!BOX, alive: C.alive() }; } };   // (a test hook)
     const sync = ()=>{
       KS.forEach(k =>{ const on = isOn(k), b = B[k];
         b.classList.toggle("off", !on); b.plus.classList.toggle("off", !canAdd(k)); b.minus.classList.toggle("off", !canTake(k));
-        b.plus.classList.toggle("pulse", guided === k && canAdd(k)); b.minus.classList.toggle("pulse", guided === k && canTake(k));
-        list[k].forEach(u => u.classList.toggle("sf-tap", canTake(k))); });
+        b.plus.classList.toggle("pulse", guided === k && canAdd(k)); b.minus.classList.toggle("pulse", guided === k && canTake(k)); });
       const can = live && !busy && !guided && KS.some(k => cnt(k) > 0);
       pack.classList.toggle("off", !can); pack.disabled = !can; pack.classList.toggle("pulse", !!can && (solving || KS.every(right))); };
     const target = ()=>{ if(guided) return cnt(guided) < D3[guided] ? B[guided].plus : B[guided].minus;
@@ -8639,7 +8634,8 @@ PVModules.HTO_SWEETS = {
     function addUnit(k){
       const u = unit(k); u.style.visibility = "hidden"; BOX.slots[k].appendChild(u); list[k].push(u);
       const seated = el(u,"i","sf-seat-art"); seated.setAttribute("aria-hidden","true");
-      u.addEventListener("click", e =>{ e.stopPropagation(); if(canTake(k) && HTO.quiet()) takeUnit(u); });
+      /* (user 2026-12-15: "Only plus and minus button should trigger of addition or removal") a sweet in the box is not tapped
+         out any more - only its − takes one out */
       relayout(k, u);
       const a = at(B[k].face.querySelector(".sf-u")), b = at(u), f = unit(k); f.classList.add("sf-fly"); UI.appendChild(f);
       const turn = k === "t";
@@ -8656,7 +8652,7 @@ PVModules.HTO_SWEETS = {
         .to(f, { scaleX: 1, scaleY: 1, rotation: 0, duration: dur(.5), ease: "power1.inOut" }, 0);
       try{ PVSFX.plus(); }catch(e){}
     }
-    /* a sweet out of the box (its −, or tapped in the box): it flies back to its button; the others close up */
+    /* a sweet out of the box (its −): it flies back to its button; the others close up */
     function takeUnit(u){
       const k = u._k; stopNudge(); try{ PVSFX.unpop(); }catch(e){}
       const a = at(u), b = at(B[k].face.querySelector(".sf-u"));
@@ -8672,7 +8668,7 @@ PVModules.HTO_SWEETS = {
     const press = b => gsap.fromTo(b, { scale: .86 }, { scale: 1, duration: .3, ease: "back.out(3)" });
     KS.forEach(k =>{
       const add = e =>{ if(e) press(e.currentTarget); if(!C.alive() || !BOX || !canAdd(k) || !HTO.quiet()) return; stopNudge(); addUnit(k); changed(); };
-      B[k].plus.addEventListener("click", add); B[k].face.addEventListener("click", add);
+      B[k].plus.addEventListener("click", add);   // (user 2026-12-15) only the + adds - not the sweet's picture next to it
       B[k].minus.addEventListener("click", e =>{ press(e.currentTarget); if(!C.alive() || !BOX || !canTake(k) || !HTO.quiet()) return; takeUnit(list[k][list[k].length - 1]); }); });
 
     pack.addEventListener("click", async ()=>{
@@ -8802,7 +8798,7 @@ PVModules.HTO_SWEETS = {
       const ES = .25, EW = TB.w * ES, ESTEP = (363 - 282) * ES, ECX = 587, EG = 16;   // (user 2026-12-15: the lower front - the foot at box y 363, was 429)
       const pic = (f, c)=> '<img class="' + c + '" alt="" draggable="false" src="' + GA + f + '.webp">';
       const ends = rounds.map((r, i)=>{ const b = el(DECO, "div", "sf-box sf-closed sf-shut sf-wrapped sf-endbox");
-        b.innerHTML = pic("box4_back", "sf-bk") + pic("box6_front", "sf-fw") + pic("box2_lid", "sf-lid") +
+        b.innerHTML = pic("box7_back", "sf-bk") + pic("box6_front", "sf-fw") + pic("box2_lid", "sf-lid") +
                       '<div class="sf-ribbon">' + pic("box6_ribbon", "") + '</div>';
         const col = i % 2, lvl = Math.floor(i / 2);
         gsap.set(b, { transformOrigin: "0 0", left: 0, top: 0, x: ECX - EW - EG / 2 + col * (EW + EG), y: BASE - (TB.h - FOOT) * ES - lvl * ESTEP, scale: ES });

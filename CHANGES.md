@@ -1,3 +1,63 @@
+# MT03A01_L01_S05 — the game's bar: the sweets' pictures as big as in the user's picture (2026-12-15)
+
+User (a picture of the bar): "the size of these sweets should also be same as the reference images I shared earlier".
+
+1. The pictures between each − and + measured on their picture of the box (stage px) and made that size (style.css, after
+   .sf-src-ic .sf-u): the pack of 10 78 x 15 -> 89 x 16 (their picture 89 x 18; the pack's own proportions kept), the loose
+   one 60 x 50 -> 38 x 32 (their picture 38 x 34). The box of 100 was already its size (65 x 53; their picture 66 x 56).
+   A mithai is now about as big in all three. A sweet still flies from its picture into the box.
+2. Cache ?v=20261215j (style.css, app.js) in both html files.
+
+Checked (muted Chrome): level 2 (405) - the three pictures 65 x 53, 89 x 16, 38 x 32; a + on the ones and on the tens - each
+flies in and sits in its place. No errors, no missing files.
+
+# MT03A01_L01_S05 — the game's box laid out as in the user's picture; only + / − add or take out (2026-12-15)
+
+User (with a picture of the box): "I want the box something like this, there would be two compartment for hundred and max 6
+tray can be addd, there would be 9 compartment for tens and use more space, and 9 compartment for ones and in one row just
+like uploaded reference / also make sure the sizes of sweets should be same as the uploaded reference ... / if needed to
+generate new images add it to the codex file / also there is a bug, Only plus and minus button should trigger of addition or
+removal, currently even I tap on sweet image made near button it also adds the sweet which is wrong".
+
+1. The box (new art, made from Codex's own box and insert by tools/box_layout.py - no new pictures needed, CODEX_ASSETS.md
+   unchanged):
+   - assets/game/box7_back.webp: box4_back with its gold dividers where the picture has them - the सैकड़ा | दहाई one 32 px to
+     the left, the दहाई | इकाई one 50 px to the right (box px), so the tens have more room and the ones are a narrow column.
+   - assets/game/box7_insert.webp: the hundreds 2 bays as deep as the box (the shelf behind them gone), the tens 9 wider
+     channels the full depth, the ones 9 cups in one column down the middle.
+2. Hundreds: one box of 100 in each bay first, then a 2nd and a 3rd on top (each 14 px higher, the ones under it showing) -
+   at most 6; the + goes grey at 6. Tens: at most 9 (one per channel). Ones: at most 9, the bottom cup first, up the column.
+3. Sizes as in the picture: a box of 100 212 x 170 box px (was 164 x 133), a pack of 10 30 x 172 (was 20 x 134), a loose one
+   25 x 21 (was 26 x 22). On the screen one mithai is now about 20 px in a box of 100, 21 px in a pack of 10 and 31 px
+   loose (in the picture about 21 / 25 / 32; it was 16 / 14 / 33) - the box of 100 as wide as a pack of 10 is long.
+4. The bug: the sweet's picture and name between the − and the + are only a label now (not a button), so tapping them does
+   nothing; and a sweet in the box is no longer taken out by tapping it - only the + adds and only the − takes out.
+5. The ribbon labels stay where they were (as in the picture). Not used any more: box4_back.webp, box5_insert.webp (kept).
+6. Cache ?v=20261215i (style.css, app.js) in both html files.
+
+Checked (muted Chrome): level 4 (558) - tapping the three sweet pictures: 0 / 0 / 0; 5 + 5 + 8 by the + buttons, in place
+(bays 3 + 2, 5 channels, 8 cups from the bottom); tapping sweets in the box: still 5 / 5 / 8; more + taps stop at 6 / 9 / 9,
+each + grey; − back to 558, packed: the lid, the belt, the machine as before. No errors, no missing files.
+
+# MT03A01_L01_S05 — the game's पैक करें (check) button: green (2026-12-15)
+
+User: "make the check button green color, but use the shade of green color that look good on this bg and enviroment".
+
+1. The game's pack button (the tick, .sf-pack) is a mint-to-emerald pill, #6FE39C at the top to #1FAE5E at the bottom, with a
+   white tick (was the yellow #FCB717 pill with a navy tick). It is the mint of the sweets machine, a shade deeper so it still
+   stands out on the table screen's dark veil, and it is not confused with the yellow + / - buttons. The pill's size, white
+   border, top bevel and drop shadow are unchanged; the bottom bevel is green instead of brown and the tick has a soft dark-green
+   shadow (style.css, after .sf-pack.pvh-check).
+2. Switched off (nothing in the box yet) it is grey and faded as before; once the order is filled it pulses as before.
+3. Only the game's button changed: the check buttons on the lesson pages keep their yellow pill.
+4. Cache ?v=20261215h (style.css, app.js) in both html files.
+
+How the shade was picked: four greens were tried on the table screen (mint-emerald, the keypad's bright green, a teal close to the
+machine, a darker forest green); the mint-emerald one read best against the veil, the cream cards and the pink box.
+
+Checked (muted Chrome): level 2 (405) - the button grey and faded with the box empty, green and pulsing with the order filled.
+No errors, no missing files.
+
 # MT03A01_L01_S05 — the game's 4th order: 558 (was 158) (2026-12-15)
 
 User: "in game part, incase of 158 make it 558, so that kid make bigger number, rest thing is ok".

@@ -3180,7 +3180,6 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-u-t{width:78px;height:15px;background-image:url("assets/game/sweet_ten_horizontal.webp");}
 .sf-box .sf-u-t,.sf-fly.sf-u-t{background-image:url("assets/game/sweet_ten_vertical.webp");}
 .sf-u-o{width:60px;height:50px;background-image:url("assets/game/mithai_one.webp");}
-.sf-u.sf-tap{cursor:pointer;}
 .sf-fly{position:absolute;z-index:40;pointer-events:none;}
 /* the end: the four packed orders on the belt */
 .sf-gift{position:absolute;top:452px;width:128px;height:128px;background:url("assets/game/gift_icon.webp") 0 0/100% 100%;}
@@ -3217,10 +3216,14 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-src{position:relative;width:236px;height:112px;border:4px solid #fff;border-radius:28px;background:#FFF8EC;display:flex;align-items:center;justify-content:space-between;
   padding:0 8px;box-shadow:0 6px 0 #E8C9A0,0 10px 18px rgba(0,0,0,.3);}
 .sf-src.off{opacity:.55;filter:grayscale(.5);}
-.sf-src-face{border:0;background:none;padding:0;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;width:112px;}
+.sf-src-face{border:0;background:none;padding:0;cursor:default;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;width:112px;}
 .sf-src-ic{height:70px;display:flex;align-items:center;justify-content:center;}
 .sf-src-h .sf-u{scale:.88;} .sf-src-t .sf-u,.sf-src-o .sf-u{scale:1;}
 .sf-src-ic .sf-u{transform-origin:50% 50%;}
+/* (user 2026-12-15: "the size of these sweets should also be same as the reference images I shared earlier") the bar's pictures
+   as big as in their picture of the box: the pack of 10 78 x 15 -> 89 x 16, the loose one 60 x 50 -> 38 x 32 (the box of 100,
+   65 x 53, was already its size) - a mithai about as big in all three */
+.sf-src-t .sf-u{width:89px;height:16px;} .sf-src-o .sf-u{width:38px;height:32px;}
 .sf-src-lbl{font-weight:800;font-size:26px;line-height:1;}   /* (lead review 2026-12-14: the place names bigger, 22 -> 26 px) */
 .sf-src-h .sf-src-lbl{color:#1E56B8;} .sf-src-t .sf-src-lbl{color:#2E7D0F;} .sf-src-o .sf-src-lbl{color:#C46A00;}
 .sf-pl,.sf-mi{width:50px;height:50px;border-radius:50%;border:0;padding:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:38px;line-height:50px;text-align:center;flex:none;}
@@ -3230,6 +3233,12 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-pl.pulse,.sf-mi.pulse{animation:sfPulse 1s ease-in-out infinite;}
 .sf-src.off .sf-src-face{pointer-events:none;}
 .sf-pack.pvh-check{position:relative;margin-left:16px;}
+/* (user 2026-12-15: "make the check button green color, but use the shade of green color that look good on this bg and enviroment")
+   the game's pack button only: a mint-to-emerald pill - the machine's mint, a shade deeper so it holds on the dark veil - with a
+   white tick; the same white border, bevels and drop shadow (the bottom bevel tinted green, not brown); .off / .pulse unchanged */
+.sf-pack.pvh-check{background:linear-gradient(#6FE39C,#1FAE5E);color:#FFFFFF;
+  box-shadow:0 6px 6px rgba(0,0,0,.25),inset 4.54px 9.09px 12.12px rgba(255,255,255,.3),inset -4.54px -4.54px 13.63px rgba(0,80,35,.28);}
+.sf-pack .pvh-chk-ic{filter:drop-shadow(0 2px 0 rgba(0,60,20,.35));}
 /* (user 2026-12-09: "my laptop screen size is bigger and the machine feel cut outside of the 16:9 ratio") the factory is not cut at
    the stage's edge: on a screen wider (or taller) than 16:9 the machine, the belt and the veil carry on into the bands (as the
    meadow game, .stage[data-bg="meadow"]); the wall there is the bands' mirrored wall */

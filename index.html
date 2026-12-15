@@ -12,7 +12,7 @@
      request, so without this the very first paint is unstyled. This inline rule
      lands the loader's own colour on the first frame. -->
 <style>html,body{background:#FFFFFF;margin:0;}</style>
-<link rel="stylesheet" href="style.css?v=20261214e">
+<link rel="stylesheet" href="style.css?v=20261215f">
 <!-- [loading] the landing's own files start downloading with the page, alongside style.css - not only once app.js has
      arrived and asked for them (the boot loader waits for exactly these: app.js Assets, CRIT). http(s) only: on
      file:// a preload of a fetch() fails, and local files need no head start. -->
@@ -209,6 +209,7 @@
    "vo_cel": "assets/voiceover/vo_cel.ogg",
    "vo_g1_correct": "assets/voiceover/vo_g1_correct.ogg",
    "vo_g1_correct_late": "assets/voiceover/vo_g1_correct_late.ogg",
+   "vo_g1_inactivity": "assets/voiceover/vo_g1_inactivity.ogg",
    "vo_g1_prompt": "assets/voiceover/vo_g1_prompt.ogg",
    "vo_g1_teach": "assets/voiceover/vo_g1_teach.ogg",
    "vo_g1_w1_h": "assets/voiceover/vo_g1_w1_h.ogg",
@@ -272,6 +273,7 @@
    "vo_landing": "assets/voiceover/vo_landing.ogg",
    "vo_look": "assets/voiceover/vo_look.ogg",
    "vo_look_htu": "assets/voiceover/vo_look_htu.ogg",
+   "vo_pick_inactivity": "assets/voiceover/vo_pick_inactivity.ogg",
    "vo_pt_guided": "assets/voiceover/vo_pt_guided.ogg",
    "vo_pt_practice": "assets/voiceover/vo_pt_practice.ogg",
    "vo_pt_tutorial": "assets/voiceover/vo_pt_tutorial.ogg",
@@ -308,10 +310,11 @@
   },
   "audio_text": {
    "vo_cel": "शाबाश! आपने कर दिखाया।",
-   "vo_g1_correct": "शाबाश! ब्लॉक्स की कुल संख्या, एक सौ तिरपन।",
+   "vo_g1_correct": "शाबाश! ब्लॉक्स की कुल संख्या एक सौ तिरपन है।",
    "vo_g1_correct_late": "ब्लॉक्स की कुल संख्या, एक सौ तिरपन।",
+   "vo_g1_inactivity": "सही अंक टाइप करिए।",
    "vo_g1_prompt": "ब्लॉक्स गिनिए और उसके नीचे खाली डिब्बे में उसका सही अंक लिखिए — पहले सैकड़ा, फिर दहाई, फिर इकाई।",
-   "vo_g1_teach": "पहले सैकड़े के ब्लॉक गिनिए। फिर कीपैड पर वह अंक दबाइए — वह इस डिब्बे में लिख जाएगा।",
+   "vo_g1_teach": "पहले सैकड़े के ब्लॉक्स गिनिए और सही अंक इस डिब्बे में टाइप करिए।",
    "vo_g1_w1_h": "ध्यान से देखिए, कितने सैकड़े हैं।",
    "vo_g1_w1_o": "ध्यान से देखिए, कितनी इकाइयाँ हैं।",
    "vo_g1_w1_t": "ध्यान से देखिए, कितनी दहाइयाँ हैं।",
@@ -373,6 +376,7 @@
    "vo_landing": "नमस्ते दोस्त! मैं हूँ स्विफ्टी! आज हम सैकड़ा, दहाई और इकाई से संख्याएँ बनाना और तोड़ना सीखेंगे।",
    "vo_look": "ध्यान से देखिए।",
    "vo_look_htu": "ध्यान से देखिए — सैकड़ा, दहाई, इकाई।",
+   "vo_pick_inactivity": "सही संख्या चुनिए।",
    "vo_pt_guided": "बहुत बढ़िया! अब हम साथ मिलकर शुरू करते हैं। चलिए, साथ में करें!",
    "vo_pt_practice": "वाह! अब आपकी बारी।",
    "vo_pt_tutorial": "ध्यान से देखिए और मेरे साथ जानिए। चलिए, शुरू करें!",
@@ -616,6 +620,7 @@
     "w2_t": "vo_g1_w2_t",
     "w2_o": "vo_g1_w2_o",
     "teach": "vo_g1_teach",
+    "inactivity": "vo_g1_inactivity",
     "right_is": "vo_right_is",
     "correct_late": "vo_g1_correct_late"
    },
@@ -625,7 +630,7 @@
     "teach": true,
     "cues": {
      "correct": {
-      "card": 0.717
+      "card": 0.682
      },
      "correct_late": {
       "card": 0.61
@@ -636,9 +641,9 @@
       "o": 0.9
      },
      "teach": {
-      "count": 0.089,
-      "pad": 0.441,
-      "box": 0.768
+      "count": 0.124,
+      "pad": 0.534,
+      "box": 0.683
      }
     }
    }
@@ -802,6 +807,7 @@
     "try_again": "vo_look_htu",
     "wr2": "vo_g5_wr2",
     "wr3": "vo_right_is",
+    "inactivity": "vo_pick_inactivity",
     "correct_late": "vo_g5_correct_late"
    },
    "data": {
@@ -845,6 +851,7 @@
     "try_again": "vo_look_htu",
     "wr2": "vo_g6_wr2",
     "wr3": "vo_right_is",
+    "inactivity": "vo_pick_inactivity",
     "correct_late": "vo_g6_correct_late"
    },
    "data": {
@@ -888,6 +895,7 @@
     "try_again": "vo_look_htu",
     "wr2": "vo_g7_wr2",
     "wr3": "vo_right_is",
+    "inactivity": "vo_pick_inactivity",
     "correct_late": "vo_g7_correct_late"
    },
    "data": {
@@ -924,7 +932,7 @@
    "phase": "guided",
    "eis": "symbolic",
    "type": "HTO_PICK",
-   "prompt_hi": "607 के लिए, सही संख्या वाक्य चुनिए।",
+   "prompt_hi": "607 के लिए सही संख्या वाक्य चुनिए।",
    "audio": {
     "prompt": "vo_g8_prompt",
     "correct": "vo_shabash",
@@ -964,7 +972,7 @@
    "phase": "guided",
    "eis": "symbolic",
    "type": "HTO_PICK",
-   "prompt_hi": "853 के लिए, सही संख्या वाक्य चुनिए।",
+   "prompt_hi": "853 के लिए सही संख्या वाक्य चुनिए।",
    "audio": {
     "prompt": "vo_g9_prompt",
     "correct": "vo_shabash",
@@ -1218,6 +1226,6 @@
 <script src="assets/game/factory-speech-cues.js?v=20261210k"></script>
 <script src="assets/swifty/sheets.js?v=20261214original2d"></script>
 <script src="swifty-sprites.js?v=20261211i"></script>
-<script src="app.js?v=20261214e"></script>
+<script src="app.js?v=20261215f"></script>
 </body>
 </html>

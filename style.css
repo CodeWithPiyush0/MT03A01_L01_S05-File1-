@@ -3154,6 +3154,8 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-tag{font-size:30px;padding:0 22px;top:-76px;height:50px;line-height:53px;}
 /* (user 2026-12-10: «इकाई» at the top middle of its compartment) the middle of the ones place's rim as drawn (box x 898) */
 .sf-c-o .sf-tag{left:38px;}
+/* (user 2026-12-15: "make the ikai label little left") 8 box px (about 10 stage px on the table) to the left - box x 890 */
+.sf-c-o .sf-tag{left:30px;}
 .sf-slots{position:absolute;inset:0;}
 .sf-box .sf-u{position:absolute;transform-origin:50% 100%;filter:drop-shadow(0 2px 1px rgba(90,50,10,.22));}
 .sf-box .sf-u::before{content:"";position:absolute;left:7%;right:7%;bottom:-2px;height:5px;z-index:-1;

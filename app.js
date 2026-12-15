@@ -1644,7 +1644,7 @@ Object.assign(PVK, (function(){
       const idlePulse = on => els.forEach(x => x.classList.toggle("idle-pulse", !!on && !x.classList.contains("locked") && !x.classList.contains("pv-gone")));
       const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{
         if(!C.alive() || busy || over) return;
-        if(pvIdleVisual()) idlePulse(true);                                       // (checklist: the 1st reminder is the line only)
+        idlePulse(true);   // (user 2026-12-15: "after 12 sec of inactivity we play inactive VO that is correct but the options should have pulse effect just like file8 options pages" - from the 1st reminder, as File8; it waited for the 2nd)
         busy = true; const r = M.reask || cfg.reask || "ask";                    // (M.reask: the last help's line - SME 2026-12-01)
         Promise.resolve(typeof r === "function" ? r() : C.say(r)).then(()=>{ busy = false; arm(); }, ()=>{}); }, IDLE_MS); };
       async function onWrong(o){
@@ -1780,7 +1780,7 @@ Object.assign(PVK, (function(){
       const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || busy || over) return;
         const vis = pvIdleVisual();                                                // (checklist: the 1st reminder is the line only)
         if(SPLIT){ if(stepping){ arm(); return; } if(!open && ready && cur >= 0) openPad();   // (user build 4, G1: "the keypad does not opens but the inactivity VO keep playing" - a shut keypad opens)
-          if(vis){ if(guide != null) lightSplit(); else if(cfg.idlePad && open) K.repulse(pad); else if(boxes()[cur]) K.repulse(boxes()[cur]); } }   // (the keypad is open by itself: no hand on the box; cfg.idlePad - MT03A01_L01_S05 G1, lead 2026-12-14: the keypad pulses)
+          if(vis || cfg.idlePad){ if(guide != null) lightSplit(); else if(cfg.idlePad && open) K.repulse(pad); else if(boxes()[cur]) K.repulse(boxes()[cur]); } }   // (the keypad is open by itself: no hand on the box; cfg.idlePad - MT03A01_L01_S05 G1, lead 2026-12-14: the keypad pulses; SME 2026-12-15: "It should pulsate from the first inactivity trigger itself" - from the 1st reminder, not the 2nd)
         else if(!vis){}
         else if(!open){ if(C.slide.type === "MENTAL_ADD") K.repulse(cfg.nudge || ans); else placeNudge(cfg.nudge || ans); }   // (user 2026-11-20, lead review as File6: no hand on the practice pages, the box pulses)
         else if(guide != null) lightKey(); else if(typed.length >= N) K.repulse(ok);   // the answer counter's hand (the decks); cfg.nudge: G4's one box (user 2026-11-02)
@@ -4966,6 +4966,8 @@ const ASSET_SIZES = {
   "assets/game/box3_front.webp": 54394,
   "assets/game/box4_back.webp": 106164,
   "assets/game/box5_insert.webp": 47154,
+  "assets/game/box6_front.webp": 34182,
+  "assets/game/box6_ribbon.webp": 119058,
   "assets/game/bubble.webp": 64450,
   "assets/game/candy_h.webp": 7724,
   "assets/game/candy_o.webp": 7056,
@@ -5101,10 +5103,11 @@ const ASSET_SIZES = {
   "assets/swifty/wave.webp": 1987036,
   "assets/voiceover/sfx_celebrate.ogg": 8344,
   "assets/voiceover/vo_cel.ogg": 11413,
-  "assets/voiceover/vo_g1_correct.ogg": 18367,
+  "assets/voiceover/vo_g1_correct.ogg": 17818,
   "assets/voiceover/vo_g1_correct_late.ogg": 13835,
+  "assets/voiceover/vo_g1_inactivity.ogg": 7250,
   "assets/voiceover/vo_g1_prompt.ogg": 35275,
-  "assets/voiceover/vo_g1_teach.ogg": 29595,
+  "assets/voiceover/vo_g1_teach.ogg": 18986,
   "assets/voiceover/vo_g1_w1_h.ogg": 11273,
   "assets/voiceover/vo_g1_w1_o.ogg": 12845,
   "assets/voiceover/vo_g1_w1_t.ogg": 11838,
@@ -5188,6 +5191,7 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_landing.ogg": 36995,
   "assets/voiceover/vo_look.ogg": 5681,
   "assets/voiceover/vo_look_htu.ogg": 17341,
+  "assets/voiceover/vo_pick_inactivity.ogg": 6380,
   "assets/voiceover/vo_pt_guided.ogg": 20957,
   "assets/voiceover/vo_pt_practice.ogg": 8696,
   "assets/voiceover/vo_pt_tutorial.ogg": 18761,
@@ -5325,7 +5329,7 @@ const Assets = (function(){
       ["number_machine_body","number_funnel_blue","number_funnel_green","number_funnel_amber","number_gear"].forEach(f=>out.push("assets/number_machine/"+f+".webp"));
     if(s.type === "HTO_SWEETS"){                                                       // (build 6) the sweet factory: wall, belt, machine, sweets, Swiftie
       ["bg_front", "bubble", "sf_machine", "sf_machine_inside", "sf_pole", "belt_slat", "belt_roller", "belt_leg", "sweet_hundred_baked", "sweet_ten_horizontal", "sweet_ten_vertical", "mithai_one",
-       "box4_back", "box5_insert", "box3_front", "box2_lid", "box2_ribbon", "gift_icon", "order_ticket",
+       "box4_back", "box5_insert", "box6_front", "box2_lid", "box6_ribbon", "gift_icon", "order_ticket",
        "sw_front", "sw_front_talk1", "sw_front_talk2", "sw_stand", "sw_stand_talk1", "sw_stand_talk2", "sw_wave", "sw_wave_talk1", "sw_wave_talk2", "sw_peek", "sw_walk1", "sw_walk2", "sw_walk3", "sw_walk4", "sw_cheer"]
         .forEach(f => out.push("assets/game/" + f + "." + IMG_EXT));
       out.push("assets/nudge_hand_new.svg"); }
@@ -7651,7 +7655,9 @@ PVModules.HTO_MAT = {
       K.run(C, async ()=>{
         await C.wait(200);
         /* (lead review 2026-12-14) noBoxHand: no hand on each box as its turn comes; idlePad: a child who waits sees the keypad pulse */
-        await K.numpad(C, { answer: n, target: D, split: true, ltr: true, keepRight: true, noShake: true, colCheck: true, reask: "prompt", noBoxHand: true, idlePad: true,
+        /* (SME 2026-12-15: "I've shared a separate inactivity VO (vo_g1_inactivity). Please update that and avoid replaying the entire
+           question") the idle reminder: «सही अंक टाइप करिए।», not the whole prompt (after a wrong try: that help's line, as before) */
+        await K.numpad(C, { answer: n, target: D, split: true, ltr: true, keepRight: true, noShake: true, colCheck: true, reask: C.has("inactivity") ? "inactivity" : "prompt", noBoxHand: true, idlePad: true,
           padAt: { x: padX, y: A.cy - PADH / 2 },
           onReady: P =>{ P.place(padX, A.cy - (P.pad.offsetHeight || PADH) / 2);
             cu("prompt", { show: ()=>{ K.showTable({ el: M.el }); M.fill(n, 120); }, boxes: ()=> K.show(D), h: ()=> pulse("h"), t: ()=> pulse("t"), o: ()=> pulse("o") },
@@ -8028,7 +8034,9 @@ PVModules.HTO_PICK = {
       K.run(C, async ()=>{
         await C.wait(250);
         K.show(E); await C.wait(250); K.show(MC.el); MC.sfx("appear"); await C.wait(300);
-        await K.mcq(C, { options: d.options, answer: d.answer, y: optY, reask: "prompt",
+        /* (SME 2026-12-15, G5/G6/G7: "During inactivity, if no option has been selected, the VO should play only its last instruction:
+           «सही संख्या चुनिए।»") no card tapped yet: the reminder is that line alone; after a wrong try, that help's line (Q.reask) */
+        await K.mcq(C, { options: d.options, answer: d.answer, y: optY, reask: C.has("inactivity") ? "inactivity" : "prompt",
           onReady: Q =>{ Q.box.classList.add("pvh-wide"); adopt(Q, optY);
             const open = ()=>{ if(Q._open) return; Q._open = true; G.centre(A, 0, optY + OPT, 480).then(()=> Q.open()); };
             /* (user 2026-12-08) «चार सैकड़े, 6 दहाइयाँ और दो इकाइयाँ» - 400, 60, 2 lit as each is said (and its funnel) */
@@ -8383,7 +8391,7 @@ PVModules.HTO_SWEETS = {
     const MX = 880, MY = 110;                          // the machine (660 x 580); its body 900-1520, the window at 1210
     const BASE = 574;                                  // where a box stands on the belt
     const TB = { x: 146, y: 150, w: 1040, h: 450 }, PS = .24;   // the table on the stage (box2_* at half size); the parcel's scale
-    const FOOT = 20;                                   // the box art's empty strip under it (box px)
+    const FOOT = 86;                                   // the box art's empty strip under it (box px) - (user 2026-12-15) its front 66 px lower: foot y 364 (was 20: 430)
     const CAM_PASS = 336 - MX, CAM_PEEK = -120, CAM_INTRO = 60; // the machine centred · Treat Town's first view · machine aside
     const TBX = TB.x - CAM_PASS;                       // the table's x in the world
     const SPAWN = -330 - CAM_PASS, PARK_IN = 60 - CAM_PASS, INSIDE = MX + 330 - TB.w * PS / 2, PARK_OUT = 1030 - CAM_PASS, GONE = 1500 - CAM_PASS;
@@ -8492,7 +8500,14 @@ PVModules.HTO_SWEETS = {
     /* (lead review 2026-12-14: "increase the size of hundred compartment - there is space in left and right side" - user: "whole box
        a bit bigger") the open box 8% bigger on the table, its middle where it was; its top a little higher, clear of the bar below
        and under the ticket */
-    const TABLE = { x: -TB.w * .04, y: -13, scale: 1.08 };
+    /* (user 2026-12-15: "so now we have space and we can utilize it, make the box bigger to utilize max space also without disturbing
+       other element or overlapping other elements") with no front wall the open box shows box px 10-1030 across, and from its tags'
+       top (box y 34) to its front rim (y 330): 1.27x fills the stage's width (19 px clear each side - the width is the limit); it
+       stands in the middle of the room between the ticket (its foot y 171) and the bar (its top y 610) - tags from y 195, rim at
+       y 571 (was 1.08x: tags at y 173, rim at y 493) */
+    /* (user 2026-12-15: "add the front part of box just reduce the height of it") the box's lower front is back: it reaches box y 364,
+       so the box is 34-364 tall: 1.26x, in the middle of the same room - tags from y 183, its foot at y 599 (24 px clear each side) */
+    const TS = 1.26, TABLE = { x: 666 - 520 * TS - TB.x, y: 183 - 34 * TS - TB.y, scale: TS };
     const parcel = wx => ({ x: wx - TBX, y: BASE - (TB.h - FOOT) * PS - TB.y, scale: PS });
     /* (SME 2026-12-10, "it should look realistic, the way it looks in a real box of sweets - each should fit there perfectly")
        a moulded insert in the box: every sweet has its own hollow, cut to fit, and the hollows fill their place edge to edge -
@@ -8533,7 +8548,10 @@ PVModules.HTO_SWEETS = {
          as a box of 100 (its top level with theirs, y 57) in its channel - as a box of 100 stands up out of its bay - and as wide
          as its picture's proportions (88 x 600) allow: 20 x 134 (was 16 x 108) */
       t: i =>{ const H = HOLE.t.at(i); return { x: H.x, y: 191, w: 20, h: 134, z: 1, sk: H.sk }; },
-      o: i =>{ const H = HOLE.o.at((4 - Math.floor(i / 2)) * 2 + i % 2); return { x: H.x, y: H.y - 3, w: 26, h: 22, z: 2 + H.r, sk: 0 }; } };
+      /* (SME 2026-12-15, the game: "the इकाई is not properly centered within its compartment. Please align it to the center") a
+         loose one's middle on its cup's middle (the cup: 34 x 18, its foot at H.y - its middle 9 px up); it sat 5 px high, the
+         cup's empty lower edge showing under it: foot H.y - 3 -> H.y + 2 */
+      o: i =>{ const H = HOLE.o.at((4 - Math.floor(i / 2)) * 2 + i % 2); return { x: H.x, y: H.y - H.h / 2 + 22 / 2, w: 26, h: 22, z: 2 + H.r, sk: 0 }; } };
     /* (user 2026-12-10: "make the ones block little smaller as it still looks bigger") a loose one 31 -> 26 px wide (its mithai
        about 24 px - next to 20.5 in a pack of 10 and 14.5 in a box of 100); it sits inside its cup, the cup's rim round it */
     const place = k =>{
@@ -8553,8 +8571,10 @@ PVModules.HTO_SWEETS = {
       const pic = (f, c)=> '<img class="' + c + '" alt="" draggable="false" src="' + GA + f + '.webp">';
       b.innerHTML = pic("box4_back", "sf-bk") + pic("box5_insert", "sf-insert") +
         KS.map(k => '<div class="sf-comp sf-c-' + k + '"><span class="sf-tag">' + WORD[k] + '</span><div class="sf-slots"></div></div>').join("") +
-        pic("box3_front", "sf-fw") + pic("box2_lid", "sf-lid") +
-        '<div class="sf-ribbon">' + pic("box2_ribbon", "") + '</div>';   // (lead review 2026-12-14: "remove white box and number" - no plate on box3_front, no number)
+        pic("box6_front", "sf-fw") + pic("box2_lid", "sf-lid") +
+        '<div class="sf-ribbon">' + pic("box6_ribbon", "") + '</div>';   // (lead review 2026-12-14: "remove white box and number" - no plate on box3_front, no number)
+        /* (user 2026-12-15: "add the front part of box just reduce the height of it", their picture) box6_front / box6_ribbon:
+           box3_front / box2_ribbon 66 box px lower - the rim, one row of dots, the foot (tools/short_front.py) */
       b.comp = {}; b.slots = {}; KS.forEach(k =>{ b.comp[k] = b.querySelector(".sf-c-" + k); b.slots[k] = b.comp[k].querySelector(".sf-slots"); });
       gsap.set(b, { transformOrigin: "0 0" });
       list = { h: [], t: [], o: [] }; return b; }
@@ -8724,6 +8744,8 @@ PVModules.HTO_SWEETS = {
       TK.classList.add("sf-done"); SND.stamp(); sfx("tt_correct_tap", .5);
       KS.forEach((k, i)=> list[k].forEach((u, j)=> gsap.fromTo(u, { scale: 1 }, { scale: 1.12, yoyo: true, repeat: 1, duration: .16, delay: i * .12 + j * .02 })));
       await C.wait(650); C.guard(); barIn(false); stopNudge();
+      /* (user 2026-12-15: "it does not look good, do one thing, add the front part of box just reduce the height of it") the open
+         box has its (lower) front again, so no front comes on here - only the lid, as before */
       const lid = BOX.querySelector(".sf-lid");
       sfx("tt_panel_open", .45); BOX.classList.add("sf-closed");
       await tlDone(gsap.timeline()                                  // the lid drops on from above, lands with a bump
@@ -8748,7 +8770,7 @@ PVModules.HTO_SWEETS = {
           { x: M.PC[0] + Math.cos(a) * 78, y: M.PC[1] + Math.sin(a) * 66, scale: 1.3, opacity: 0, duration: dur(.9), delay: i * .05, ease: "power2.out", onComplete: ()=> s.remove() }); } };
       await tlDone(gsap.timeline()
         .add(()=> SND.zip(), .3)
-        .fromTo(rb, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: dur(1.3), ease: "power1.inOut" }, .3)
+        .fromTo(rb, { clipPath: "inset(" + ((TB.h - FOOT) / TB.h * 100).toFixed(1) + "% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: dur(1.3), ease: "power1.inOut" }, .3)   // (from the box's foot up - user 2026-12-15: the foot is higher now)
         .add(()=> SND.zip(), 1)
         .fromTo(rb, { scale: 1 }, { scale: 1.07, yoyo: true, repeat: 1, duration: dur(.2), ease: "power1.out", transformOrigin: "50% 30%" }, 1.65)
         .add(()=>{ spark(); SND.bow(); try{ PVSFX.magic(); }catch(e){} }, 1.75)
@@ -8777,11 +8799,11 @@ PVModules.HTO_SWEETS = {
       /* (lead review 2026-12-14: "stacking of box does not look good, the top boxes are in the air") a top box stood on the back
          edge of the lid under it (box y 82), so the lower bow showed in front of it; now its foot (box y 429) is on the lid's
          front part (the lid's top ends at box y 296): it rests on it, a thin strip of that lid in front. No number (no plate) */
-      const ES = .25, EW = TB.w * ES, ESTEP = (429 - 282) * ES, ECX = 587, EG = 16;
+      const ES = .25, EW = TB.w * ES, ESTEP = (363 - 282) * ES, ECX = 587, EG = 16;   // (user 2026-12-15: the lower front - the foot at box y 363, was 429)
       const pic = (f, c)=> '<img class="' + c + '" alt="" draggable="false" src="' + GA + f + '.webp">';
       const ends = rounds.map((r, i)=>{ const b = el(DECO, "div", "sf-box sf-closed sf-shut sf-wrapped sf-endbox");
-        b.innerHTML = pic("box4_back", "sf-bk") + pic("box3_front", "sf-fw") + pic("box2_lid", "sf-lid") +
-                      '<div class="sf-ribbon">' + pic("box2_ribbon", "") + '</div>';
+        b.innerHTML = pic("box4_back", "sf-bk") + pic("box6_front", "sf-fw") + pic("box2_lid", "sf-lid") +
+                      '<div class="sf-ribbon">' + pic("box6_ribbon", "") + '</div>';
         const col = i % 2, lvl = Math.floor(i / 2);
         gsap.set(b, { transformOrigin: "0 0", left: 0, top: 0, x: ECX - EW - EG / 2 + col * (EW + EG), y: BASE - (TB.h - FOOT) * ES - lvl * ESTEP, scale: ES });
         return b; });

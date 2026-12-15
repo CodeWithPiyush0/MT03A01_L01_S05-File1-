@@ -1,3 +1,127 @@
+# MT03A01_L01_S05 — the game: «इकाई» ribbon a little to the left (2026-12-15)
+
+User: "make the ikai label little left so that, it does not look center".
+
+1. The ribbon over the ones place moved 8 box px to the left (box x 898 -> 890; about 10 px on the table screen: x 1072-1212 ->
+   1062-1202). Its right end is now clear of the box's rounded corner (style.css, .sf-c-o .sf-tag).
+2. Cache ?v=20261215f (style.css, app.js) in both html files.
+
+Checked (muted Chrome): the table screen, level 2 - before / after side by side; no other ribbon or element moved. No errors.
+
+# MT03A01_L01_S05 — the game box: its front back, lower (2026-12-15)
+
+User: "it does not look good, do one thing, add the front part of box just reduce the height of it, somehting like uploaded
+reference" (their picture: the open box with the gold rim, one row of dots under it and the rounded foot).
+
+1. New art made from the box's own pictures (tools/short_front.py; no new image generation needed):
+   - assets/game/box6_front.webp: box3_front with the 2nd and 3rd rows of dots taken out, so it is 66 box px lower. The gold
+     rim, one row of dots and the rounded foot stay. The piece under the cut is 2.8% wider so the leaning sides run on without
+     a step, and the join is blended over 16 rows of plain pink.
+   - assets/game/box6_ribbon.webp: box2_ribbon with the same rows out of its band down the front, so the wrapped box's
+     ribbon ends at the new foot.
+   - box3_front / box2_ribbon stay in assets/game as the sources (no longer shown).
+2. The open box has its front again, the lower one, all the time (the two style.css rules that hid it are gone). So no front
+   comes up when the order is right: packIt is back to the lid alone, as before today's change.
+3. Everything that stood on the old foot (box y 429-430) now stands on the new one (364): the box on the belt (FOOT 20 -> 86),
+   the end screen's stacked boxes (a top box's foot on the lid under it: 429 -> 363), and the ribbon's wrap starts at the foot.
+4. The table: the box is now box y 34-364 tall (with the front), so it is 1.26x (was 1.27x) to fit the same room: x 23-1309
+   (24 px clear of each edge), ribbons from y 183 (12 px under the ticket), foot at y 599 (11 px over the bar). No overlaps.
+5. ASSET_SIZES: 300 files. Cache ?v=20261215e (style.css, app.js) in both html files.
+
+Checked (muted Chrome), level 2 (405): the open box on the belt, the table (measured), filled, the lid on, the closed box on
+the belt, behind the machine's window being wrapped, out the other side; the end screen's two stacks of two. No errors, no
+missing files.
+
+# MT03A01_L01_S05 — the game: a bigger box on the table; its front clicks on before the lid (2026-12-15)
+
+User: "so now we have space and we can utilize it, make the box bigger to utilize max space also without disturbing other
+element or overlapping other elements, also after successfully adding the required sweets the box front part should get pack
+same way the top lid get attached so that its visible all parts are getting combined".
+
+1. The open box on the table is 1.27x (was 1.08x; app.js HTO_SWEETS, TABLE). The stage's width is the limit: the box now spans
+   x 18-1314 of 1333, 19 px clear of each edge. It is centred in the room between the order ticket (its foot at y 171) and the
+   button bar (its top at y 610): the place ribbons are at y 195-259 (24 px under the ticket) and the front rim is at y 571
+   (39 px over the bar). The ribbon «दहाई» starts at x 836, where the ticket ends, and sits below it. The sweets grow with the
+   box. The belt, the ticket, the bar and the buttons are unchanged.
+2. A right order (packIt): the bar goes; the front wall comes up from below and clicks on with a bump and the lid's click
+   sound; 0.2 s later the lid drops on as before. The child sees the front and then the top join the box. This replaces the
+   front fading in with the lid (style.css: the front is hidden on an open box and shown on a closed one; app.js: its
+   animation). The closed boxes on the belt and at the end are as before.
+   TO REVERT the open front: delete the two .sf-fw rules after .sf-fw in style.css and the front's lines at the top of packIt.
+3. Cache ?v=20261215d (style.css, app.js) in both html files.
+
+Checked (muted Chrome): the table screen measured (box, ribbons, ticket, bar, stage): no overlaps. Level 2 (405) filled and
+packed, at normal speed and at 1/5 speed: the bar leaves, the front rises from under the screen's edge onto the box, then the
+lid, then the closed box rides to the belt and through the wrapper. The end screen's four boxes are whole. No errors, no
+missing files.
+
+# MT03A01_L01_S05 — the options pulse from the 1st idle reminder; the game box without its front (2026-12-15)
+
+User: "In all the pages where we have to select from options, after 12 sec of inactivity we play inactive VO that is correct
+but the options should have pulse effect just like file8 options pages, also in the game part remove front part of box
+temporarily so that sweets remain visible, if it does not look good we'll revert it".
+
+1. G3-G9 (every page with options - K.mcq): the cards still in play pulse from the 1st idle reminder (12 s quiet), with its
+   line, as in File8 (MTG2A01_L03_S03 - the same pulse, .mq-opt.idle-pulse). They used to start only from the 2nd reminder
+   (the 2026-12-08 checklist rule, "the 1st reminder is the line only"). The pulse still stops at a tap, as before.
+2. The game: while the box is open its front wall (box3_front) is not drawn, so the sweets stand in full view - the "10" at
+   the foot of each pack of 10 and the "100" plate of each box of 100 are no longer cut by its rim. When the lid drops on, the
+   front fades in with it (0.45 s), because the lid picture (box2_lid) is only the top and a closed box needs its front.
+   The closed boxes on the belt and at the end are as before. TO REVERT: delete the two rules after .sf-fw in style.css.
+3. Cache ?v=20261215c (style.css, app.js) in both html files.
+
+Checked (muted Chrome): G5 - 1st reminder 12 s after the line: «सही संख्या चुनिए।» with the three cards pulsing (they did
+not before), again at the 2nd. The game, level 2 (405): the box coming on the belt, filled (4 hundreds, 5 ones), packed - the
+lid and front come together, the closed box rides through the wrapper whole. No errors, no missing files.
+
+# MT03A01_L01_S05 — SME feedback: G1's new VOs, idle lines on G1 and G5-G7, G8/G9 heading, the game's ones (2026-12-15)
+
+SME: "G1: Please update the VOs and sync them accordingly. I've shared a separate inactivity VO (vo_g1_inactivity). Please
+update that and avoid replaying the entire question. The keypad is not pulsating during inactivity. Currently, it starts
+pulsating only after 21 seconds (when the third inactivity VO plays). It should pulsate from the first inactivity trigger
+itself. G5 / G6 / G7: During inactivity, if no option has been selected, the VO should play only its last instruction: «सही
+संख्या चुनिए।» G8 / G9: Please remove the comma from the heading text. Game: Also, the इकाई is not properly centered within its
+compartment. Please align it to the center." User: "also I've added three new VOs so u have to use those as well".
+
+1. G1's three new takes (dropped in assets/voiceover/ as mp3), finished like the other recordings (tools/build_vo.py --from)
+   into assets/voiceover/*.ogg. Their text in tools/lessons.py is what they say (transcribed with faster-whisper):
+   - vo_g1_correct: «शाबाश! ब्लॉक्स की कुल संख्या एक सौ तिरपन है।» (was «… संख्या, एक सौ तिरपन।»)
+   - vo_g1_teach: «पहले सैकड़े के ब्लॉक्स गिनिए और सही अंक इस डिब्बे में टाइप करिए।» (was «… गिनिए। फिर कीपैड पर वह अंक
+     दबाइए — वह इस डिब्बे में लिख जाएगा।»)
+   - vo_g1_inactivity (new): «सही अंक टाइप करिए।»
+   vo_g1_correct_late (after a wrong try, no «शाबाश») got no new take: it keeps its recording and its own words.
+   Sources: the takes -> vo_source/recorded/ ("vo_g1_correct (1).mp3" as vo_g1_correct.mp3); the earlier recordings of
+   vo_g1_correct / vo_g1_teach -> vo_source/recorded_replaced/. No mp3 is left in assets/voiceover.
+2. G1 synced to the new takes (tools/lessons.py, CUES G1):
+   - teach: the line no longer says «कीपैड». The hundreds pulse on «सैकड़े» (0.61 s), the hand goes to the keypad's hundreds
+     digit on «सही अंक» (2.63 s), the box lights on «इस डिब्बे» (3.36 s). Timed from the take's 3 stretches of speech
+     (segments() can now look for shorter pauses: 0.12 s here).
+   - correct: the number card on «एक सौ» (3.19 s; the word at 3.25 s), as before.
+3. G1 idle: the reminder is vo_g1_inactivity «सही अंक टाइप करिए।», not the whole question (app.js, HTO_MAT read). After a
+   wrong digit it is still that box's help line, and after the 3rd wrong «सही संख्या यह है।», as before.
+4. G1 idle: the keypad pulses with the 1st reminder (12 s quiet) and every one after it (K.numpad, cfg.idlePad); it used to
+   wait for the 2nd reminder.
+5. G5 / G6 / G7 idle, before any card is tapped: only «सही संख्या चुनिए।» (new clip vo_pick_inactivity), not the whole
+   question (app.js, HTO_PICK expand). After a wrong card the reminder is that try's help line, as before. There is no
+   separate recording of this line, so it is cut from the recorded vo_g6_prompt's last sentence (the same voice; the clearest
+   of the three prompts) -> vo_source/recorded/vo_pick_inactivity.mp3.
+6. G8 / G9 heading: «607 के लिए सही संख्या वाक्य चुनिए।», «853 के लिए सही संख्या वाक्य चुनिए।» - no comma. The VO line is
+   unchanged.
+7. The game: each इकाई sweet sits in the middle of its cup (app.js, HTO_SWEETS SEAT.o). It sat 5 px high, with the empty
+   lower edge of the cup showing below it.
+8. lesson_vo_manifest.xlsx: 101 clips, 0 to record. ASSET_SIZES: 298 files. Cache ?v=20261215a (style.css, app.js) in both
+   html files.
+
+Checked (muted Chrome):
+- G1: teach lights at 0.62 / 2.68 / 3.37 s into the line. The 1st idle reminder comes 12 s after it: vo_g1_inactivity with
+  the keypad pulsing. The speaker then replays the last line. A wrong hundreds digit plays vo_g1_w1_h; its idle reminder is
+  vo_g1_w1_h again, with the keypad pulsing. After the right digit the reminder is vo_g1_inactivity with the pulse again.
+- G5, G6, G7: the 1st and 2nd reminders are vo_pick_inactivity (1.8 s), with the cards pulsing from the 2nd as before. After
+  a wrong card the reminder is vo_look_htu with its lights.
+- G8, G9: the heading has no comma.
+- The game: the 9 ones measured against their cups are within about 1 px.
+- No errors, no missing files.
+
 # MT03A01_L01_S05 — QA sheet: Swiftee's mood on G2's wrong check; no speaker after the answer (2026-12-14)
 
 User: "Fix only these 2: 1) Swiftee returns to normal before the wrong-answer line ends (Sheet1 BUG_06) 2) The speaker can be

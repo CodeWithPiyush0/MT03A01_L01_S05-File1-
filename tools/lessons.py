@@ -113,7 +113,9 @@ slides.append({
 
 # deck slide 7 - Guided 1: read 153 (heading changed; the keypad below the box, digits only, left to right)
 g1 = {"prompt": vo("vo_g1_prompt", "ब्लॉक्स गिनिए और उसके नीचे खाली डिब्बे में उसका सही अंक लिखिए — पहले सैकड़ा, फिर दहाई, फिर इकाई।"),
-      "correct": vo("vo_g1_correct", "शाबाश! ब्लॉक्स की कुल संख्या, एक सौ तिरपन।"),
+      # (SME 2026-12-15: "Please update the VOs and sync them accordingly" - the user's new takes of vo_g1_correct and vo_g1_teach;
+      # their text here is what the recordings say, the cues are measured on it)
+      "correct": vo("vo_g1_correct", "शाबाश! ब्लॉक्स की कुल संख्या एक सौ तिरपन है।"),
       "w1_h": vo("vo_g1_w1_h", "ध्यान से देखिए, कितने सैकड़े हैं।"),
       "w1_t": vo("vo_g1_w1_t", "ध्यान से देखिए, कितनी दहाइयाँ हैं।"),
       "w1_o": vo("vo_g1_w1_o", "ध्यान से देखिए, कितनी इकाइयाँ हैं।"),
@@ -122,11 +124,15 @@ g1 = {"prompt": vo("vo_g1_prompt", "ब्लॉक्स गिनिए और
       "w2_o": vo("vo_g1_w2_o", "यहाँ तीन इकाइयाँ हैं।"),
       # (user build 4: "first time we introduce the keypad, there I think we need to teach the kid what to do with hand nudge") -
       # the demo hand: the hundreds blocks -> the keypad -> the box; it presses nothing (the answer is the child's)
-      "teach": vo("vo_g1_teach", "पहले सैकड़े के ब्लॉक गिनिए। फिर कीपैड पर वह अंक दबाइए — वह इस डिब्बे में लिख जाएगा।"),
+      "teach": vo("vo_g1_teach", "पहले सैकड़े के ब्लॉक्स गिनिए और सही अंक इस डिब्बे में टाइप करिए।"),
+      # (SME 2026-12-15: "I've shared a separate inactivity VO (vo_g1_inactivity). Please update that and avoid replaying the entire
+      # question") the idle reminder says this, not the whole prompt
+      "inactivity": vo("vo_g1_inactivity", "सही अंक टाइप करिए।"),
       # (user 2026-12-14: "for 3rd wrong attempt ... it should play «यहाँ 5 बंडल हैं, तो सही संख्या यह है», and for inactivity «सही
       # संख्या यह है»") the 3rd try: its w2 line, then this one; the idle reminder after it: this one alone
       "right_is": RIGHT_IS}
-g1["correct_late"] = late(g1["correct"])
+# (the new vo_g1_correct ends «… है।»; no new take of its no-«शाबाश» twin came, so the recorded one stays with its own words)
+g1["correct_late"] = vo("vo_g1_correct_late", "ब्लॉक्स की कुल संख्या, एक सौ तिरपन।")
 slides.append({"id": "G1", "phase": "guided", "eis": "iconic", "type": "HTO_MAT", "prompt_hi": "ब्लॉक्स गिनिए और सही संख्या लिखिए।",
                "audio": g1, "data": {"n": 153, "mode": "read", "teach": True}})
 
@@ -164,7 +170,10 @@ slides.append(pick_blocks("G4", 523, [523, 10, 325],
 
 def pick_eq(sid, n, options, title, prompt, correct, wr2):
     au = {"prompt": vo(f"vo_{sid.lower()}_prompt", prompt), "correct": vo(f"vo_{sid.lower()}_correct", correct),
-          "try_again": LOOK3, "wr2": vo(f"vo_{sid.lower()}_wr2", wr2), "wr3": RIGHT_IS}
+          "try_again": LOOK3, "wr2": vo(f"vo_{sid.lower()}_wr2", wr2), "wr3": RIGHT_IS,
+          # (SME 2026-12-15, G5/G6/G7: "During inactivity, if no option has been selected, the VO should play only its last
+          # instruction: «सही संख्या चुनिए।»") - cut from the recorded vo_g6_prompt's last sentence (the same voice)
+          "inactivity": vo("vo_pick_inactivity", "सही संख्या चुनिए।")}
     au["correct_late"] = late(au["correct"])
     assert options.count(n) == 1
     return {"id": sid, "phase": "guided", "eis": "symbolic", "type": "HTO_PICK", "prompt_hi": title,
@@ -193,7 +202,8 @@ def pick_sent(sid, n, options, word, wr2):
     au = {"prompt": vo(f"vo_{sid.lower()}_prompt", f"संख्या {n} के लिए, सही संख्या वाक्य चुनिए।"),
           "correct": vo("vo_shabash", "शाबाश!"), "try_again": LOOK3,
           "wr2": vo(f"vo_{sid.lower()}_wr2", wr2), "wr3": vo(f"vo_{sid.lower()}_wr3", f"{word} का संख्या वाक्य यह है।")}
-    return {"id": sid, "phase": "guided", "eis": "symbolic", "type": "HTO_PICK", "prompt_hi": f"{n} के लिए, सही संख्या वाक्य चुनिए।",
+    # (SME 2026-12-15, G8/G9: "Please remove the comma from the heading text") - the heading only; the VO line is as recorded
+    return {"id": sid, "phase": "guided", "eis": "symbolic", "type": "HTO_PICK", "prompt_hi": f"{n} के लिए सही संख्या वाक्य चुनिए।",
             "audio": au, "data": {"n": n, "mode": "sentence", "options": options, "answer": answer}}
 
 
@@ -281,12 +291,12 @@ def weight(t):
 _SEGS = {}
 
 
-def segments(cid, k):
-    """the clip's speech as k stretches split at its k-1 longest pauses (>= 0.2s), or None when it has fewer"""
-    if (cid, k) not in _SEGS:
+def segments(cid, k, d=0.2):
+    """the clip's speech as k stretches split at its k-1 longest pauses (>= d s, 0.2 s by default), or None when it has fewer"""
+    if (cid, k, d) not in _SEGS:
         f = os.path.join(ROOT, "assets", "voiceover", cid + ".ogg"); dur = clip_len(cid); out = None
         if dur and k > 1:
-            err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", f, "-af", "silencedetect=n=-35dB:d=0.2", "-f", "null", "-"],
+            err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", f, "-af", f"silencedetect=n=-35dB:d={d}", "-f", "null", "-"],
                                  capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
             st = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", err)]; en = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", err)]
             gaps = [(a, b) for a, b in zip(st, en) if a > 0.3 and b < dur - 0.2]
@@ -302,8 +312,8 @@ def segments(cid, k):
                     gaps = sorted(sorted(gaps, key=lambda g: g[0] - g[1])[:k - 1])
                 edges = [0.28] + [x for g in gaps for x in g] + [dur - 0.36]
                 out = [(edges[2 * j], edges[2 * j + 1]) for j in range(k)]
-        _SEGS[(cid, k)] = out
-    return _SEGS[(cid, k)]
+        _SEGS[(cid, k, d)] = out
+    return _SEGS[(cid, k, d)]
 
 
 def frac(cid, phrase, after=None):
@@ -357,7 +367,9 @@ CUES = {
            # (user 2026-12-09) «पहले सैकड़ा, फिर दहाई, फिर इकाई» - each column's blocks (and its head) pulse as it is named
            "prompt": {"h": F(A("G1", "prompt"), "सैकड़ा", after="पहले"), "t": F(A("G1", "prompt"), "दहाई", after="फिर"),
                       "o": F(A("G1", "prompt"), "इकाई", after="फिर दहाई")},
-           "teach": {"count": F(A("G1", "teach"), "सैकड़े"), "pad": F(A("G1", "teach"), "कीपैड"), "box": F(A("G1", "teach"), "इस डिब्बे")}},
+           # (SME 2026-12-15: the new take «पहले सैकड़े के ब्लॉक्स गिनिए और सही अंक इस डिब्बे में टाइप करिए।» - no «कीपैड» in it) the
+           # hand on the hundreds' key on «सही अंक», the box on «इस डिब्बे»
+           "teach": {"count": F(A("G1", "teach"), "सैकड़े"), "pad": F(A("G1", "teach"), "सही अंक"), "box": F(A("G1", "teach"), "इस डिब्बे")}},
     "G2": {r: {"h": F(A("G2", r), "तीन सैकड़े"), "t": F(A("G2", r), "पाँच दहाइयाँ"), "o": F(A("G2", r), "छः इकाइयाँ")}
            for r in ("correct", "correct_late", "wr1", "prompt")},
 }
@@ -374,6 +386,13 @@ if _sg:
     _in = lambda s, txt, w: round((s[0] + weight(txt[:txt.index(w)]) / weight(txt) * (s[1] - s[0])) / _dl, 3)
     CUES["T3"]["done"].update({"num": round(_sg[1][0] / _dl, 3), "h": round(_sg[2][0] / _dl, 3), "t": _in(_sg[3], "और तीस,", "तीस"),
                                "o": _in(_sg[4], "और एक।", "एक"), "end": round(_sg[5][0] / _dl, 3)})
+# (SME 2026-12-15: "Please update the VOs and sync them accordingly") the new vo_g1_teach has no sentence marks but two short pauses
+# (0.31 s, 0.17 s) - 3 stretches: «पहले सैकड़े के ब्लॉक्स गिनिए» | «और सही अंक» | «इस डिब्बे में टाइप करिए»: pad after the «और» of
+# the 2nd (by spoken weight), box at the 3rd's start. A take paced otherwise keeps the words' places in the line (above)
+_c = A("G1", "teach"); _sg, _dl = segments(_c, 3, 0.12), clip_len(_c)
+if _sg:
+    _in = lambda s, txt, w: round((s[0] + weight(txt[:txt.index(w)]) / weight(txt) * (s[1] - s[0])) / _dl, 3)
+    CUES["G1"]["teach"].update({"pad": _in(_sg[1], "और सही अंक", "सही"), "box": round(_sg[2][0] / _dl, 3)})
 # the pick pages: the blocks / the equation / the number in sync with each line
 for sid, words in {"G3": (["दिए", "ब्लॉक्स", "गिनिए"], ["तीन सैकड़े", "शून्य दहाइयाँ", "पाँच इकाइयाँ"], ["तीन सौ पाँच", "तीन सैकड़े", "शून्य दहाइयाँ", "पाँच इकाइयाँ"]),
                    "G4": (["5 सैकड़े", "2 दहाइयाँ", "3 इकाइयाँ"], ["पाँच सैकड़े", "दो दहाइयाँ", "तीन इकाइयाँ"], ["पाँच सौ तेईस", "पाँच सैकड़े", "दो दहाइयाँ", "तीन इकाइयाँ"])}.items():

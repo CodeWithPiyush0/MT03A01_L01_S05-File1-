@@ -222,7 +222,7 @@ HI_D = ["शून्य", "एक", "दो", "तीन", "चार", "पा
 ROUNDS = [{"n": 342, "show": "num", "word": "तीन सौ बयालीस"},
           {"n": 405, "show": "num", "word": "चार सौ पाँच"},
           {"n": 260, "show": "num", "word": "दो सौ साठ"},
-          {"n": 158, "show": "num", "word": "एक सौ अट्ठावन"}]
+          {"n": 558, "show": "num", "word": "पाँच सौ अट्ठावन"}]   # (user 2026-12-15: "in case of 158 make it 558, so that kid make bigger number")
 # (build 10, user 2026-12-08: "In all the levels the question should simple number 342 not in 300+40+2" - every order as digits)
 # (build 6, user 2026-12-08: "we're going ahead with मिठाई फ़ैक्टरी" - the demo, made simple: a clean factory, the order's
 # number built in a big sweet box with sweets instead of blocks - a box of 100 = सैकड़ा, a pack of 10 = दहाई, one sweet =

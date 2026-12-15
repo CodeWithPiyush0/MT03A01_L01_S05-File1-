@@ -1,3 +1,20 @@
+# MT03A01_L01_S05 — the game's 4th order: 558 (was 158) (2026-12-15)
+
+User: "in game part, incase of 158 make it 558, so that kid make bigger number, rest thing is ok".
+
+1. The 4th order is 558 (tools/lessons.py, ROUNDS). The ticket shows 558; the child puts in 5 boxes of 100 (3 side by side, 2
+   stacked on them), 5 packs of 10 and 8 single sweets.
+2. Its place-by-place hint (a 2nd wrong pack) names the new number: vo_gm_hint4 «पाँच सौ अट्ठावन में, पाँच सैकड़े, पाँच दहाइयाँ
+   और आठ इकाइयाँ हैं।» (was «एक सौ अट्ठावन में, एक सैकड़ा, …»). There is no recording of the new line, so it is an Edge TTS
+   stand-in (hi-IN-SwaraNeural, tools/edge_vo.py) -> vo_source/edge_tts/vo_gm_hint4.mp3. The earlier recording ->
+   vo_source/recorded_replaced/vo_gm_hint4.mp3. lesson_vo_manifest.xlsx now reads "101 clips, 1 to record" (this one).
+   Its cues (the ticket's digit lit and its place wiggling as each is named): hundreds 2.11 s (said 2.12), tens 3.27 s (3.40),
+   ones 4.60 s (4.78).
+3. Cache ?v=20261215g (style.css, app.js) in both html files.
+
+Checked (muted Chrome): level 4 - the ticket 558, 5 + 5 + 8 sweets in the box, packed, through the machine and out. No errors,
+no missing files.
+
 # MT03A01_L01_S05 — the game: «इकाई» ribbon a little to the left (2026-12-15)
 
 User: "make the ikai label little left so that, it does not look center".

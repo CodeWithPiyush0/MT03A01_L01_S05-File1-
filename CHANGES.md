@@ -1,3 +1,27 @@
+# MT03A01_L01_S05 — the game's box: the ones' ribbon «इ.» (was «ई.») (2026-12-15)
+
+User: "use this "इ." instead of "ई."".
+
+1. The ribbon label over the ones' compartment reads «इ.» (app.js, HTO_SWEETS, TAG.o); «सै.» and «द.» as they were. Its place
+   is unchanged (over the middle of the ones' compartment, box x 920).
+2. Cache ?v=20261215l (style.css, app.js) in both html files.
+
+Checked (muted Chrome): level 4 (558) - «सै.», «द.», «इ.» on the ribbons, «इ.» x 1127-1213 on the stage. No errors, no missing files.
+
+# MT03A01_L01_S05 — the game's box: the ribbon labels short, «सै.» «द.» «ई.» (2026-12-15)
+
+User: "for the label "Ikai, dahai, sakra" make it in short form "ई. द. सै . " as ones label is getting out of the compartment".
+
+1. The three ribbon labels on the box read «सै.», «द.», «ई.» (were «सैकड़ा», «दहाई», «इकाई»): app.js, HTO_SWEETS, TAG. The
+   names under the pictures in the bar and the buttons' spoken names stay full.
+2. «ई.» over the middle of the ones' own compartment (box x 920, was 890): since the box was laid out again its divider is
+   50 px further right, so at 890 even the short label hung over the divider into the tens (style.css, .sf-c-o .sf-tag
+   left 30 -> 60 px). «सै.» and «द.» stay where they were - over the middle of theirs.
+3. Cache ?v=20261215k (style.css, app.js) in both html files.
+
+Checked (muted Chrome): level 4 (558) filled - «सै.» x 345-437, «द.» x 856-942, «ई.» x 1127-1213 on the stage, each over its
+own compartment. No errors, no missing files.
+
 # MT03A01_L01_S05 — the game's bar: the sweets' pictures as big as in the user's picture (2026-12-15)
 
 User (a picture of the bar): "the size of these sweets should also be same as the reference images I shared earlier".

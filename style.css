@@ -3156,6 +3156,9 @@ html:has(.sf),body:has(.sf){overflow:clip;}
 .sf-c-o .sf-tag{left:38px;}
 /* (user 2026-12-15: "make the ikai label little left") 8 box px (about 10 stage px on the table) to the left - box x 890 */
 .sf-c-o .sf-tag{left:30px;}
+/* (user 2026-12-15: "make it in short form ... as ones label is getting out of the compartment") the short «ई.» over the middle of
+   the ones' own compartment as box7_back has it now (its divider 50 px further right: the opening box x 898-943) - box x 920 */
+.sf-c-o .sf-tag{left:60px;}
 .sf-slots{position:absolute;inset:0;}
 .sf-box .sf-u{position:absolute;transform-origin:50% 100%;filter:drop-shadow(0 2px 1px rgba(90,50,10,.22));}
 .sf-box .sf-u::before{content:"";position:absolute;left:7%;right:7%;bottom:-2px;height:5px;z-index:-1;

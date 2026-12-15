@@ -8472,6 +8472,9 @@ PVModules.HTO_SWEETS = {
     const unit = k =>{ const u = el(null, "div", "sf-u sf-u-" + k);
       u._k = k; return u; };
     const WORD = { h: "सैकड़ा", t: "दहाई", o: "इकाई" };
+    /* (user 2026-12-15: "for the label "Ikai, dahai, sakra" make it in short form "ई. द. सै." as ones label is getting out of the
+       compartment") the box's ribbon labels short; the bar's names (and the buttons' spoken names) stay full */
+    const TAG = { h: "सै.", t: "द.", o: "इ." };   // (user 2026-12-15: "use this "इ." instead of "ई."")
 
     /* the sources: each sweet with a − and a +, and the pack button */
     const BAR = el(UI, "div", "sf-bar"), B = {};
@@ -8566,7 +8569,7 @@ PVModules.HTO_SWEETS = {
       const b = el(BOXES, "div", "sf-box"); b.style.left = TBX + "px"; b.style.top = TB.y + "px";
       const pic = (f, c)=> '<img class="' + c + '" alt="" draggable="false" src="' + GA + f + '.webp">';
       b.innerHTML = pic("box7_back", "sf-bk") + pic("box7_insert", "sf-insert") +   // (user 2026-12-15: the box laid out again - tools/box_layout.py)
-        KS.map(k => '<div class="sf-comp sf-c-' + k + '"><span class="sf-tag">' + WORD[k] + '</span><div class="sf-slots"></div></div>').join("") +
+        KS.map(k => '<div class="sf-comp sf-c-' + k + '"><span class="sf-tag">' + TAG[k] + '</span><div class="sf-slots"></div></div>').join("") +
         pic("box6_front", "sf-fw") + pic("box2_lid", "sf-lid") +
         '<div class="sf-ribbon">' + pic("box6_ribbon", "") + '</div>';   // (lead review 2026-12-14: "remove white box and number" - no plate on box3_front, no number)
         /* (user 2026-12-15: "add the front part of box just reduce the height of it", their picture) box6_front / box6_ribbon:

@@ -3215,6 +3215,9 @@ html:has(.sf),body:has(.sf){overflow:clip;}
   font-weight:800;font-size:31px;line-height:1.38;color:#7A3A0A;}
 .sf-bubble p span{display:block;width:100%;overflow-wrap:break-word;}
 .sf-bar{left:666px;top:610px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;}
+/* (user 2026-12-15: "increase the space between HTO buttons, specially where we have both plus and minus button as when i gave it
+   to kid he got confused") the three cards wider apart, 18 -> 64 px: a card's + and the next card's − were 42 px apart, now 88 */
+.sf-bar{gap:64px;}
 /* the sources (build 8): a card per sweet - its − on the left, the sweet and its name (tap = add), its + on the right */
 .sf-src{position:relative;width:236px;height:112px;border:4px solid #fff;border-radius:28px;background:#FFF8EC;display:flex;align-items:center;justify-content:space-between;
   padding:0 8px;box-shadow:0 6px 0 #E8C9A0,0 10px 18px rgba(0,0,0,.3);}
@@ -3295,6 +3298,30 @@ html.dev-frame169 .stage-wrap::after{content:"";position:absolute;inset:0;pointe
 .cb-foot{position:absolute;left:0;top:0;height:22px;border-radius:50%;background:radial-gradient(closest-side,#4a2a0e99 0%,#4a2a0e55 55%,#4a2a0e00);opacity:0;z-index:6;pointer-events:none;}
 .cb-ring{position:absolute;left:0;top:0;width:200px;height:140px;border:3px solid #fff6c9;border-radius:50%;opacity:0;z-index:60;}
 .cb-glint{position:absolute;left:0;top:0;width:9px;height:9px;background:#fff8cf;border-radius:2px;opacity:0;z-index:61;box-shadow:0 0 5px #ffcf6280;}
+/* (user 2026-12-15: "I want some cool animation and some cool font (but must be readable for kid) in the cover page", after the
+   cover title of the same author's MT03A03_L03_S03 - then "I don't like the font, maybe because of its color or font … fix it")
+   the cover's title as her sticker: the lesson's own Baloo 2 (800 - the rounded letters every page uses), the words tilted on
+   a gentle arc (her hi03ArcTitle - set in app.js). Then (user: "it has two stroke, and its too thick which does not looks
+   good, also change the font color the yeelow color doesn't looks good, use the color that compliment the bg and scene") one
+   thin white stroke (6 px; the 11 px white and the 18 px navy 3D edge are gone) and a blue fill - the blue of the card's frame
+   and of the hundred block, sky to deep, top to bottom - against the peach wall and the mint seat back; a soft shadow. Two
+   copies of the words, one over the other (.cvt-w the white stroke, .cvt-f the fill), each in its pieces (.cvt-s: an akshara -
+   सं, ख्या, ब …): a piece moves in both at once, so the stroke never covers its neighbour's fill. The pieces move on the
+   cover's own timeline (app.js, the 2.5D cover); --sh: where the fill's shine is (100% off on the left). (Yatra One, tried
+   first, is gone - its files too.) */
+.sg-story #sgTitle.cvt,.sg-story #sgTitle.cvt.compact{position:relative;font-family:var(--font-hi);font-weight:800;font-size:72px;line-height:1.3;
+  color:transparent;text-shadow:none;white-space:nowrap;max-width:none;word-spacing:.15em;filter:drop-shadow(0 4px 5px rgba(20,40,90,.28));}
+.sg-story .sg-content #sgTitle.cvt{top:-4px;}   /* (10 px lower than the plain title: the marks over the top line and the arc clear the card's top) */
+.cvt .cvt-l{display:block;white-space:nowrap;}
+.cvt .cvt-w{position:absolute;left:0;top:0;width:100%;color:#FFFFFF;-webkit-text-stroke:6px #FFFFFF;}
+.cvt .cvt-f{position:relative;}
+.cvt .cvt-wd{display:inline-block;transform-origin:50% 100%;}
+/* (a piece's box padded and pulled back by the same: the letters stay put, but the fill - painted only inside the box - reaches
+   the marks over the top line, the dot of सं, the curl of ओ) */
+.cvt .cvt-s{display:inline-block;transform-origin:50% 80%;padding:.4em .2em;margin:-.4em -.2em;}
+.cvt .cvt-f .cvt-s{--sh:100%;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%) var(--sh) 0/250% 100% no-repeat,
+  linear-gradient(#5FB0FF 5%,#2F82DE 50%,#1E56B8);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.cvt .cvt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 
 /* (SME 2026-12-09, point 12) a page being built takes no transition - what it hides at mount is hidden at once (app.js mountSlide) */
 #slideHost.pv-mounting, #slideHost.pv-mounting *{transition:none !important;}
@@ -3323,6 +3350,13 @@ html.dev-frame169 .stage-wrap::after{content:"";position:absolute;inset:0;pointe
 .pv-src-bar.pvh-srcbar.pvh-pm .pv-plus.off{opacity:.35;filter:grayscale(.85);pointer-events:none;}
 .pv-src-bar.pvh-srcbar.pvh-pm .pv-plus.pulse{animation:pvBtnPulse 1.15s cubic-bezier(.34,.62,.3,1) infinite;}
 .pv-src-bar.pvh-srcbar.pvh-pm .pv-src.done{opacity:.45;filter:grayscale(.7);}
+/* (user 2026-12-15: "increase the space between HTO buttons, specially where we have both plus and minus button as when i gave it
+   to kid he got confused" / "in g2, it still feels less space between them") the halves wider apart: 27 px more each side of
+   the thin line, so a half's + and the next half's − are 88 px apart (were 34) - as in the game's bar */
+.pv-src-bar.pvh-srcbar.pvh-pm .pv-src-div{margin:16px 27px;}
+/* (user 2026-12-15: "do the same for T3 too") T3's + box (each half [block +], the whole half the button): the same 27 px more
+   each side of the thin line - a half's + and the next half's block 108 px apart (were 54) */
+.pv-src-bar.pvh-srcbar .pv-src-div{margin:16px 27px;}
 @media (prefers-reduced-motion:reduce){ .pv-src-bar.pvh-srcbar.pvh-pm .pv-plus.pulse{animation:none;} }
 /* (SME 2026-12-09, point 10: "the box made in each digit … should have either pulse and glow effect") a digit being said no longer
    gets a yellow box: it glows (a warm halo round the figure itself) and breathes while it is lit */

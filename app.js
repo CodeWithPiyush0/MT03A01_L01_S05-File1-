@@ -8954,6 +8954,59 @@ PVModules.HTO_SWEETS = {
   burst(X100,B-RH/2,7.95,1.2);
   /* the three side by side: each hops in turn - one, ten, hundred - and then they stay (no fade, no loop) */
   beat(one,8.9);beat(ten,9.4);beat(hundred,9.9);
+  /* (user 2026-12-15: "I want some cool animation and some cool font (but must be readable for kid) in the cover page", the title
+     of the same author's MT02A03_L09_S01 as the reference; then, her MT03A03_L03_S03 open to us - user: "I don't like the font,
+     maybe because of its color or font" - its look: Baloo 2, a gold fill, a white edge, a navy 3D edge, the words tilted on a
+     gentle arc; then "it has two stroke, and its too thick … the yeelow color doesn't looks good, use the color that compliment
+     the bg and scene": one thin white stroke, a blue fill) the title - a sticker in the lesson's own Baloo 2 (style.css .cvt) -
+     in its pieces,
+     each akshara (सं, ख्या, ब, ना, ओ, …), on this same timeline: the first words drop in piece by piece and each lands with a
+     small squash (बनाओ - put together); the last word («तोड़ो») pops in whole, shakes, breaks in two and snaps back (तोड़ो -
+     broken apart); a shine runs across it; when the hundred is made the pieces hop in a wave. It ends whole and still, as the
+     blocks do (and a reduced-motion screen gets that end at once). boot() has already put the card's title in. */
+  const ttl=$("sgTitle"),TT=(()=>{
+    const txt=ttl?ttl.textContent.trim():"";if(!txt)return null;
+    const seg=w=>{const g=(typeof Intl!=="undefined"&&Intl.Segmenter)?[...new Intl.Segmenter("hi",{granularity:"grapheme"}).segment(w)].map(s=>s.segment):[...w];
+      const out=[];g.forEach(c=>{const p=out[out.length-1];   /* a mark, a vowel sign, a letter after a halant, a comma: the piece before's */
+        if(p&&(/[्‌‍]$/.test(p)||/^[ऀ-ःऺ-ॏ॑-ॗॢॣ‌‍,.!?।]/.test(c)))out[out.length-1]=p+c;else out.push(c);});
+      return out;};
+    const words=txt.split(/\s+/).filter(Boolean).map(seg);
+    ttl.classList.add("cvt");ttl.textContent="";
+    const sr=document.createElement("span");sr.className="cvt-sr";sr.textContent=txt;ttl.appendChild(sr);
+    const L=["cvt-w","cvt-f"].map(cls=>{const l=document.createElement("span");l.className="cvt-l "+cls;l.setAttribute("aria-hidden","true");
+      const ps=[],n=words.length;words.forEach((w,j)=>{if(j)l.appendChild(document.createTextNode(" "));
+        /* each word on the arc (her hi03ArcTitle: the outer words a little lower and turned outward) */
+        const wd=document.createElement("span");wd.className="cvt-wd";const pos=n>1?(j-(n-1)/2)/((n-1)/2):0;
+        wd.style.transform="translateY("+(pos*pos*14).toFixed(1)+"px) rotate("+(pos*4.5).toFixed(1)+"deg)";l.appendChild(wd);
+        w.forEach(s=>{const e=document.createElement("span");e.className="cvt-s";e.textContent=s;wd.appendChild(e);ps.push(e);});});
+      ttl.appendChild(l);return ps;});
+    const pieces=L[1].map((_,i)=>L.map(l=>l[i]));   /* a piece: its white (the stroke) and its fill copy - they move as one */
+    let k=0;return {all:L.flat(),fill:L[1],pieces,words:words.map(w=>w.map(()=>pieces[k++]))};
+  })();
+  if(TT){
+    const W=TT.words,last=W[W.length-1],lastAll=last.flat();
+    gsap.set(TT.all,{opacity:0});   /* (till the timeline starts - the boot loader is over the cover till then) */
+    tl.set(TT.all,{opacity:0,x:0,y:-44,rotation:0,scaleX:1,scaleY:1},0).set(TT.fill,{"--sh":"100%"},0);
+    const land=(p,t)=>tl.fromTo(p,{scaleX:1.12,scaleY:.82},{scaleX:1,scaleY:1,duration:.3,ease:"back.out(3)",immediateRender:false},t);
+    /* the first words: from above, a little turned, one piece after another (a beat between the words) */
+    let t=.15;
+    W.slice(0,-1).forEach(w=>{w.forEach((p,i)=>{
+        tl.fromTo(p,{y:-44,rotation:(i%2?10:-10)},{y:0,rotation:0,duration:.5,ease:"back.out(2)",immediateRender:false},t)
+          .to(p,{opacity:1,duration:.18},t);land(p,t+.45);t+=.13;});t+=.1;});
+    /* the last word: in whole with a pop, a shake, apart (its first piece stays where it is, tipped; the rest fly out to the right,
+       turned - so it never runs into the word before it), back together */
+    const tb=t+.15,n=last.length;
+    tl.fromTo(lastAll,{y:-30,scaleX:.3,scaleY:.3},{y:0,scaleX:1,scaleY:1,duration:.5,ease:"back.out(2.4)",immediateRender:false},tb)
+      .to(lastAll,{opacity:1,duration:.15},tb)
+      .to(lastAll,{x:"+=4",duration:.05,yoyo:true,repeat:5,ease:"none"},tb+.65);
+    last.forEach((p,i)=>{const d=i-(n-1)/2;
+      tl.to(p,{x:d<0?0:d*112,y:-10,rotation:d*20,duration:.3,ease:"power3.out"},tb+1)
+        .to(p,{x:0,y:0,rotation:0,duration:.25,ease:"power3.in"},tb+1.6);land(p,tb+1.85);});
+    /* a shine across the fill, left to right */
+    TT.fill.forEach((f,i)=>tl.to(f,{"--sh":"0%",duration:.8,ease:"power1.inOut"},tb+2.3+i*.05));
+    /* the hundred made (7.95): the pieces hop in a wave */
+    TT.pieces.forEach((p,i)=>tl.to(p,{y:-12,duration:.16,yoyo:true,repeat:1,ease:"power1.out"},8.05+i*.045));
+  }
   let restart=true;
   document.addEventListener("sg-greeting-start",()=>{if(tl.progress()<1)restart=true;});   /* once built, it stays built */
   document.addEventListener("visibilitychange",()=>{if(document.hidden)tl.pause();});

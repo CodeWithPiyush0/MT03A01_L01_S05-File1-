@@ -1,3 +1,111 @@
+# MT03A01_L01_S05 — the cover's title: one thin white stroke, a blue fill (2026-12-15)
+
+User: "it has two stroke, and its too thick which does not looks good, also change the font color the yeelow color doesn't
+looks good, use the color that compliment the bg and scene".
+
+1. One stroke: a 6 px white one (the 11 px white and, under it, the 18 px navy 3D edge are gone - the title is two layers now,
+   the stroke and the fill, not three; app.js, style.css .cvt). A soft shadow under it as before, a little lighter.
+2. The fill: the blue of the card's frame and of the hundred block (#5FB0FF -> #2F82DE -> #1E56B8, sky to deep, top to
+   bottom) - the complement of the peach wall, and at home with the mint seat back. Chosen on a side by side of 6 fills with
+   one white stroke on the wall (blue, navy, teal, purple, white-on-navy, berry) and two stroke widths (6 / 4 px): blue at 6.
+   Teal (the seat back, deeper) was the runner-up - a one-line swap.
+3. Font (Baloo 2 800, 72 px), arc and animation as before.
+4. Cache ?v=20261215r (style.css, app.js) in both html files.
+
+Checked (muted Chrome): the cover - frames of the timeline, the end (title whole and still, Play button in), reduced motion
+(the end at once). No errors, no missing files.
+
+# MT03A01_L01_S05 — the cover's title: Baloo 2 as a gold sticker (Yatra One gone) (2026-12-15)
+
+User: "I don't like the font, maybe because of its color or font, IDK but I'm not liking it / fix it / also ananaya's repo is
+not public so you can see her file as well for inspiration". (The repo, MT03A03_L03_S03, is open now and was read.)
+
+Her cover title: Baloo 2 (the lessons' own font), a gold fill (pale yellow to orange), a white edge and a dark 3D edge, the
+words tilted on a gentle arc (hi03ArcTitle: the outer words a little lower and turned outward), flying in word by word - on
+a dark navy room. On our cream wall the orange of the version before read weak and the purple edge heavy; Yatra One's brush
+letters were the other half of it.
+
+1. The title is back in Baloo 2 800 (72 px; was Yatra One 76 px) - her sticker: gold fill (#FFE27A -> #FFB020 -> #FF8A00),
+   a white edge, under it a navy (#1B3C8C) edge dropped 6 px, a soft navy shadow. Chosen on a side by side of 8 colour
+   schemes on our wall (gold / white / navy; blue; purple; white on purple; gold on navy; green; coral; blue-purple): hers
+   reads clearly here too and is what the user pointed at. Blue (the hundred's) was the runner-up - a two-line swap.
+2. The words on her arc: «संख्या» and «तोड़ो» 14 px lower and turned 4.5° outward, the middle words 1.6 px / 1.5°
+   (style.css .cvt-wd, app.js - the same numbers as her hi03ArcTitle). The pieces' animation (drop in, break, shine, wave)
+   is as before; 10 px lower than the plain title now (was 14).
+3. Yatra One is gone: its two woff2 files deleted, its @font-face, the loader's entries and the Devanagari sample for
+   document.fonts.load reverted; ASSET_SIZES regenerated (302 files - as before the font).
+4. Cache ?v=20261215q (style.css, app.js) in both html files.
+
+Checked (muted Chrome): the cover - frames of the timeline, the end (title whole and still, Play button in), reduced motion
+(the end at once); the boot loader and the start of the cover about 2.0-2.1 s (3 runs). No errors, no missing files.
+
+# MT03A01_L01_S05 — the cover's title: a new font and an animation; T3's + box wider apart (2026-12-15)
+
+User: "do the same for T3 too, / also I want some cool animation and some cool font (but must be readable for kid) in the cover
+page / if you look this file "https://github.com/ananya-goswami/MT03A03_L03_S03" / it has cool animation in the title of the file".
+
+The repo named (MT03A03_L03_S03) is not open to us (GitHub: not found - private, or another name). The reference used instead:
+the same author's public lesson MT02A03_L09_S01, whose cover title (Baloo 2 as an orange sticker with a white edge and a blue
+3D edge) moves with the lesson's idea (लंबाई मापना - the letters spread out like a ruler's marks).
+
+1. T3's + box ([block +] | [block +] | [block +]): 27 px more each side of the thin line between the halves, as G2 - a half's +
+   and the next half's block 108 px apart (were 54). Box x 322-1011 (was 376-957), still centred under the table; the hand's
+   demo still lands on the सैकड़ा + (style.css, .pvh-srcbar .pv-src-div).
+2. The cover title «संख्या बनाओ, संख्या तोड़ो» in a new font, Yatra One (The Yatra Project Authors, SIL OFL 1.1; Google
+   Fonts' Devanagari and Latin parts - the comma is Latin): a brush-painted Devanagari whose letters keep their usual shapes,
+   clear at this size. Chosen from a side by side of 8 Devanagari display fonts (Baloo 2, Modak, Yatra One, Anek Devanagari,
+   Biryani, Palanquin Dark, Yantramanav, Mukta); Modak was the most playful but its ख्या closes up. 76 px (was Baloo 2, 66 px,
+   plain purple), 14 px lower than before so the marks over the top line clear the card's top.
+   New files: assets/fonts/yatraone-deva.woff2 (72 KB), assets/fonts/yatraone-latin.woff2 (16 KB). They are landing files
+   (the boot loader waits for them, as for Baloo 2 800 - no font swap on the cover); ASSET_SIZES regenerated (304 files).
+3. The title as a sticker: an orange fill (yellow to orange, top to bottom), a white edge and under it a deep purple edge
+   dropped 7 px, a soft shadow - three copies of the words, one over the other (style.css .cvt-x / .cvt-w / .cvt-f).
+4. Its animation - on the cover's own timeline, with the blocks (app.js, the 2.5D cover). The words are cut into their aksharas
+   (सं ख्या | ब ना ओ, | सं ख्या | तो ड़ो - the cut never splits a conjunct or a vowel sign):
+   - 0.15-1.5 s: «संख्या बनाओ, संख्या» drop in piece by piece, a little turned, each landing with a small squash (बनाओ - put
+     together);
+   - 1.5-3.7 s: «तोड़ो» pops in whole, shakes, breaks - «तो» tips, «ड़ो» flies out to the right - and snaps back (तोड़ो -
+     broken apart);
+   - 3.8-5.1 s: a shine runs across the title;
+   - 8.05 s, when the hundred is made: the pieces hop in a wave.
+   It plays once and ends whole and still, as the blocks do; the timeline's length (10.26 s) and the Play button's moment are
+   unchanged. A reduced-motion screen gets the end at once.
+5. Cache ?v=20261215p (style.css, app.js) in both html files.
+
+Checked (muted Chrome): T3 - the box measured as above, the hand on the सैकड़ा +. The cover - frames of the timeline (pieces,
+break, shine, wave), the end (title whole, Play button in), reduced motion (title whole at once); the boot loader and the start
+of the cover take as long as before (about 2.0-2.5 s, 3 runs each, before and after). No errors, no missing files.
+
+# MT03A01_L01_S05 — G2: the − / + box's halves wider apart (2026-12-15)
+
+User: "in g2, it still feels less space between them / did u even change it or u just fix in only game part?" (on the change
+before: "increase the space between HTO buttons, specially where we have both plus and minus button as when i gave it to kid he
+got confused"). The change before was the game's bar only; G2's box is a different control.
+
+1. G2's box ([− flat +] | [− rod +] | [− cube +]): 27 px more each side of the thin line between the halves, so a half's + and
+   the next half's − are 88 px apart (were 34) - the same as in the game's bar. Inside each half nothing moved (− / block / +
+   12 px apart, buttons 60 px). The box and the check button stay centred together: box x 166-969 (was 220-915), check
+   997-1167 (was 943-1113). style.css, .pvh-pm .pv-src-div.
+2. Not changed: T3's + box (+ only, no −) - say if it should be spread the same way.
+3. Cache ?v=20261215n (style.css, app.js) in both html files.
+
+Checked (muted Chrome): G2 (356) - the box measured as above, the thin lines at x 459-461 and 717-719. No errors, no missing
+files.
+
+# MT03A01_L01_S05 — the game's bar: the three cards wider apart (2026-12-15)
+
+User: "increase the space between HTO buttons, specially where we have both plus and minus button as when i gave it to kid he
+got confused".
+
+1. The gap between the सैकड़ा, दहाई and इकाई cards is 64 px (was 18): a card's + and the next card's − are 88 px apart (were
+   42). The cards themselves (size, −, picture, name, +) are unchanged (style.css, .sf-bar gap).
+2. The pack button is one gap further right as well (the bar's gap is one value): the इकाई + to the pack button 92 px (was 46).
+   The bar stays centred on the stage: x 123-1209 (was 192-1140).
+3. Cache ?v=20261215m (style.css, app.js) in both html files.
+
+Checked (muted Chrome): level 2 (405) - the bar measured as above; level 1 (342) - the demo hand's fingertip on the सैकड़ा +.
+No errors, no missing files.
+
 # MT03A01_L01_S05 — the game's box: the ones' ribbon «इ.» (was «ई.») (2026-12-15)
 
 User: "use this "इ." instead of "ई."".

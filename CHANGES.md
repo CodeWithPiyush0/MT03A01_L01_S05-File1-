@@ -1,3 +1,23 @@
+# MT03A01_L01_S05 — G2 only: no hand on the check (its pulse instead); a wrong attempt lights the digits alone (2026-12-16, 6th)
+
+User: "there is two issue in this file, in g2, the position of hand nudge on check button is not right so remove hand nudge, only
+pulse animation is enough, and in case of wrong attempt, the blocks should not pulsate, only number will highlight - this change
+is needed in only g2 of this file only".
+
+1. No hand on the check button. Where it went before - the idle reminder once the number is built, and the end of the guided
+   step when every column is right - the check pulses instead (chkHint, till the next change or line; in the guided step its
+   pulse was already there). The hand still goes to the −/+ buttons as before.
+2. A wrong attempt: the first wrong check's line («ध्यान से देखिए…») lights the number's digits as it names the places - the
+   wrong columns' blocks no longer wiggle. The guided step (2nd wrong on): the column being put right has its head word lit,
+   its blocks no longer glow / pulse; the hand on its button and its pulse as before.
+3. Nothing else: G1, T3, the game and the correct line's lights (columns lit as said) are as they were.
+4. Cache ?v=20261216f (app.js; style.css unchanged) in both html files.
+
+Checked (muted Chrome, G2 = slide 5): 356 built, the child waits - two reminders in, no hand, the check pulsing. 2 hundreds +
+check: during the line no animation on any block (0 per block), no glow, the digits lighting; the 2nd check: the सैकड़ा head
+word lit, no block glow, the hand on the सैकड़ा +; the columns put right one by one by the pulsing buttons - all right: no hand,
+the check pulsing, live. 0 page errors. Shots: scratchpad r8/g2_a_idle.png, g2_a_wr1.png, g2_a_guided.png, g2_b_solved.png.
+
 # MT03A01_L01_S05 — T3: one [block +] box per column, smaller, like G2 (2026-12-16, 5th)
 
 User: "now do the same for buttons in t3" (after G2's per-column −/+ boxes, smaller cards, greyed cards).

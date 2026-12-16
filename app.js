@@ -7776,6 +7776,9 @@ PVModules.HTO_MAT = {
     HTO.bandIntro(G, AG, G._y);
     const cnt = k => M.list[k].length;
     let guided = null, solving = false, wrong = 0, fin = false, busy = true, idleT = 0, last = "prompt";
+    /* (user 2026-12-16, G2 only: "the position of hand nudge on check button is not right so remove hand nudge, only pulse
+       animation is enough") no hand on the check - where it would have gone, the check pulses (chkHint) till the next change */
+    let chkHint = false;
     const locked = new Set();
     HTO.waiting(C, ()=> !fin, ()=> busy || isPlaying);
     const right = k => cnt(k) === D3[k];
@@ -7792,10 +7795,12 @@ PVModules.HTO_MAT = {
         /* (user 2026-12-16: "when other buttons are disabled then gray out the blocks of that button's card as well … so that kid
            does not get confused") neither button live - the card's block greys with them (style.css .pvh-one .pv-src.idle) */
         b.classList.toggle("idle", !canAdd(k) && !canTake(k));
-        M.lightCol(k, guided === k && !busy);
+        /* (user 2026-12-16, G2 only: "in case of wrong attempt, the blocks should not pulsate, only number will highlight") the
+           guided column: its head word lights, its blocks do not glow / pulse */
+        { const h = M.th(k); if(h) h.classList.toggle("hl", guided === k && !busy); }
         M.list[k].forEach(x => x.classList.toggle("pvh-tap", canTake(k))); });
       const can = !busy && !fin && !guided && HTO.KINDS.some(k => cnt(k) > 0);
-      chk.classList.toggle("off", !can); chk.disabled = !can; chk.classList.toggle("pulse", can && solving); };
+      chk.classList.toggle("off", !can); chk.disabled = !can; chk.classList.toggle("pulse", can && (solving || chkHint)); };
     M.onAdd = b => b.addEventListener("click", ()=> tapBlock(b));
     /* where the hand goes when the child waits */
     const target = ()=>{ if(guided) return cnt(guided) < D3[guided] ? B[guided].dot : B[guided].mi;
@@ -7804,24 +7809,25 @@ PVModules.HTO_MAT = {
       return cnt(k) < D3[k] ? B[k].dot : B[k].mi; };
     /* the top number's digits light as the line names its places (3 सैकड़े, 5 दहाइयाँ, 6 इकाइयाँ); wig: the wrong columns'
        blocks shake too (the 1st wrong check only) */
-    const digits = (role, wig)=> HTO.cu(C, role, Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.flash(top.digit(k), 1100); if(wig && !right(k)) M.wiggleCol(k); }])),
+    /* (user 2026-12-16, G2 only) wig is no longer acted on: the wrong columns' blocks do not wiggle - the digits light alone */
+    const digits = (role, wig)=> HTO.cu(C, role, Object.fromEntries(HTO.KINDS.map(k => [k, ()=>{ HTO.flash(top.digit(k), 1100); }])),
                                         { h: .25, t: .5, o: .75 });
     const play = (role, wig)=> role === "prompt" || role === "wr1" ? digits(role, wig) : C.say(role);
     HTO.fx(C, "prompt", ()=> digits("prompt").finally(()=> sync()));
     HTO.fx(C, "wr1", ()=> digits("wr1").finally(()=> sync()));
     /* a line: nothing takes a tap and no hand until it ends (SME 2026-12-09) */
-    const speak = async (role, wig)=>{ stopNudge(); clearTimeout(idleT); busy = true; sync(); last = role;
+    const speak = async (role, wig)=>{ stopNudge(); clearTimeout(idleT); busy = true; chkHint = false; sync(); last = role;
       try{ await play(role, wig); } finally { busy = false; } if(!C.alive()) return; sync(); arm(); };
     const arm = ()=>{ clearTimeout(idleT); idleT = pvIdleT(()=>{ if(!C.alive() || fin || busy) return;
         const vis = pvIdleVisual();   // (checklist: the 1st reminder is the line only)
-        speak(last).then(()=>{ if(vis && C.alive() && !fin && !busy) placeNudge(target()); }, ()=>{}); }, IDLE_MS); };
+        speak(last).then(()=>{ if(vis && C.alive() && !fin && !busy){ const t = target(); if(t === chk){ chkHint = true; sync(); } else placeNudge(t); } }, ()=>{}); }, IDLE_MS); };
     /* File8's solve: the next wrong column, its line, only its helping button; none left - the check pulses */
     const step = async ()=>{
       guided = HTO.KINDS.find(k => !right(k) && !locked.has(k)) || null;
-      if(!guided){ last = "prompt"; sync(); placeNudge(chk); arm(); return; }
+      if(!guided){ last = "prompt"; sync(); arm(); return; }   // (the check pulses - sync: solving - no hand on it)
       const k = guided; await speak(k + (cnt(k) < D3[k] ? "_less" : "_more"));
       if(C.alive() && guided === k) placeNudge(target()); };
-    const changed = k =>{
+    const changed = k =>{ chkHint = false;
       if(guided === k && right(k)){ locked.add(k); stopNudge(); try{ _tone([660, 990], "sine", .25, .07); }catch(e){} guided = null; sync(); step().catch(()=>{}); return; }
       sync(); arm(); if(guided) placeNudge(target()); };
     const take = k =>{ const L = M.list[k]; if(!L.length) return; stopNudge(); PVSFX.unpop(); M.removeAt(L[L.length - 1]); changed(k); };

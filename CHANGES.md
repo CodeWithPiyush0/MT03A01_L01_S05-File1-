@@ -1,3 +1,128 @@
+# MT03A01_L01_S05 — T3: one [block +] box per column, smaller, like G2 (2026-12-16, 5th)
+
+User: "now do the same for buttons in t3" (after G2's per-column −/+ boxes, smaller cards, greyed cards).
+
+1. T3's + box is three boxes now, one [block +] per column under its column's middle (app.js: HTO.sources opt.split,
+   HTO.placeBoxes - the same placing as G2's, now one helper for both: inside the stage, neighbours 14 px apart), 76 tall with a
+   56 px + (were one bar 104 tall with a 68 px +; style.css .pvh-one for the + only boxes too). The दहाई and इकाई columns are kept
+   just wide enough for their boxes (minColW), so the table is 867 × 310 (was 756 × 310 - a little wider, the same height).
+2. A half that is off greys as a whole - block and + - as it always did on T3 (.pv-src.off); the hand still builds the hundreds
+   on its + and the child the tens and the ones, only that column's box live.
+3. G2 unchanged in looks; its placing moved into the shared helper.
+4. Cache ?v=20261216e (style.css, app.js) in both html files.
+
+Checked (muted Chrome): T3 (slide 2): the boxes come in under their columns (सैकड़ा middle 484 / box 482, दहाई 826 / 823, इकाई
+1011 / 1008), all off; the hand taps the सैकड़ा + (two hundreds); then «अब आप» - the दहाई box alone live and pulsing with the
+hand on it, the other two grey through. G2 as the last round (table 867 × 454, boxes 331-560 / 670-866 / 890-1088 at 587-663).
+0 page errors, 0 4xx. Shots: scratchpad r8/t3_a_1boxes.png, t3_a_3tens.png.
+
+# MT03A01_L01_S05 — G2: the number up top, a taller table, smaller −/+ cards, idle cards greyed (2026-12-16, 4th)
+
+User: "move the number little upwards as there is some space at top, and this way the table can get little bigger, I don't
+want to change the placement of buttons, also we can decrease the size of plus and minus buttons and its cards, and when other
+buttons are disabled then gray out (disabled) the blocks of that button's card as well as currently buttons are disabled and
+blocks made on the card is with color so that kid does not get confused".
+
+1. The page starts 24 px from the top (G2's own area AG): the number 25-103, by Swiftie's head; the table from 117 (was 157).
+   The boxes and the check stay where they were (under their columns; the check under them in the middle).
+2. The −/+ cards 76 tall with 56 px buttons (were 94 / 68; style.css .pvh-one), the block pictures in them smaller with the
+   card; the gaps a little tighter (number → table 14, table → boxes 16, boxes → check 10).
+3. The table 867 × 454 (was 867 × 392): rods 175 px (were 150). Its left edge is kept at 166 or more, clear of Swiftie's circle.
+4. A card with neither button live greys as a whole (app.js G2 sync → .idle; style.css: its block picture at .4 opacity,
+   grey, like the buttons): while a line plays, in the guided step for the other two columns, and for a locked column. A card
+   with one button live (− off at 0 blocks, + live) keeps its colour.
+5. Cache ?v=20261216d (style.css, app.js) in both html files.
+
+Checked (muted Chrome, G2 = slide 5): band open (the page under it at scale .81) then closed; the number 25-103, the table
+117-571, boxes 587-663, check 673-735, nothing clipped; 3 / 5 / 6 taps + check → correct, the boxes and check fade, the table
+grows (×1.08), the digit boxes 3 / 5 / 6 light; the next page's band back. Wrong flow: the wiggle line; the 2nd check → only
+the सैकड़ा + live (its block in colour), the दहाई and इकाई cards grey through, the hand on the +; hundreds right → that card
+locked (grey), the दहाई + next. 0 page errors, 0 4xx. Shots: scratchpad r8/g2_k_2closed.png, g2_k_3built.png, g2_k_w2.png.
+
+# MT03A01_L01_S05 — G2: File2's two-row table - the tens in two rows, the ones five to a row, compact (2026-12-16, 3rd)
+
+User: "see my file2, how it arranges the blocks of ones and tens in the pages where we arrange hundred blocks in two rows,
+implement something like that".
+
+1. File2's fold (its round 6, point 3) in HTO.geom / mat: with the hundreds two to a row (hRow 2) the tens stand in two rows
+   as well (tRows 2: half in each, a short second row centred under the first - 3 + 2 for 5), the ones five to a row (5 + 1 for
+   6), the blocks close together, and the table no wider than they need - centred: 867 × 392 (the full-width stretch and the
+   spreading of the last round are gone, the code too).
+2. The दहाई and इकाई columns are kept just wide enough for their −/+ boxes (minColW: the box's width + 24): दहाई 250, इकाई 259,
+   सैकड़ा 358 - so each box sits inside its column (box middles 412 / 716 / 971 under column middles 415 / 719 / 974).
+3. The blocks as last round (rods 150 px: two rows of them in the room between the number and the boxes).
+4. Cache ?v=20261216c (style.css unchanged, app.js) in both html files.
+
+Still open, for you: with the table 867 wide there is room now at the END of the boxes' row (the इकाई box ends at 1088, the
+stage's edge is 1293) for the check button beside the boxes instead of under them - that would give the table the check's row
+(74 px) and the blocks a quarter more (rods 187 px, as before the two-row change). Not done: you asked for the check below.
+
+Checked (muted Chrome, G2 = slide 5): band open then closed, nothing clipped; 3 / 5 / 6 taps + check → correct, the boxes and the
+check fade, the table grows (×1.12, 180-1153 × 180-620), the digit boxes 3 / 5 / 6 light; the next page's band back. Wrong flow:
+the wiggle line, then the सैकड़ा + alone pulsing with the hand, right → locked, the दहाई + next. T3's + box as before (108 px
+gaps). 0 page errors, 0 4xx. Shots: scratchpad r8/g2_i_2closed.png, g2_i_3built.png, g2_i_4b_said.png, g2_j_w3.png.
+
+# MT03A01_L01_S05 — G2: the hundreds two to a row, the table the full width, the blocks spread (2026-12-16, 2nd)
+
+User: "the buttons below the ones column look bigger as the ones column is small, do one thing, arrange the hundred blocks two
+blocks per row and arrange the tens and ones blocks in such a way that max space can utilize and buttons below also look better".
+
+1. The hundreds two to a row (HTO.fit hRow 2): 2 + 2 for the 4 the column may hold (3 asked + 1). The height sets the scale
+   now, not the width: the table is 1253 × 392 (was 1253 × 268) and its blocks are 150 px tall (rods; were 190) - two rows
+   of them have to fit in the room between the number and the boxes.
+2. The table the stage's full width (HTO.mat minW): what is left over after the columns' own needs is split evenly over the
+   three, so सैकड़ा is 525 wide, दहाई 388, इकाई 340 (were 800 / 257 / 195) - the इकाई box (235) sits inside its column now,
+   the दहाई box too, and the three boxes stand at their columns' middles (305 / 762 / 1126, boxes 302 / 759 / 1123).
+3. The blocks spread out in their wider columns (HTO.mat spread): the rods up to 6× their usual gap apart, the cubes 4.5×,
+   the two flats of a row 1.8× - capped by the column's width - rather than huddled in the middle. Nothing else changes: the
+   blocks' slots, counts, lights, the guided step are as they were; T2 / T3 / G1 / T4 do not pass minW or spread.
+4. The gaps a little tighter (number → table 16, table → boxes 18, boxes → check 12).
+5. Cache ?v=20261216b (style.css unchanged this round, app.js) in both html files.
+
+Not done, for you to decide: the blocks could be a quarter bigger again (rods 187 px, as before the two-row change) if the check
+button shared the boxes' row (between the सैकड़ा and दहाई boxes - there is a 230 px gap there) instead of its own row under
+them: the table would be 1253 × 467. Built in the scratchpad only (r8/alt, shot r8/g2_alt_3built.png), one line to switch.
+
+Checked (muted Chrome, G2 = slide 5): the band open, the page under it at scale .86; closed: the number 63-141, the table
+157-549, the boxes 567-661, the check 673-735, nothing clipped; 3 / 5 / 6 taps + check → correct, the boxes and the check fade,
+the table grows (204-596), the digit boxes 3 / 5 / 6 light; the next page's band back. Wrong flow: 2 hundreds + check → the
+wiggle line; the 2nd check → the सैकड़ा + alone pulsing with the hand on it; right → locked, the दहाई + next. T3's + box
+(108 px gaps) and the game's demo hand as before. 0 page errors, 0 4xx. Shots: scratchpad r8/g2_g_2closed.png,
+g2_g_3built.png, g2_h_w3.png.
+
+# MT03A01_L01_S05 — G2: a −/+ box under each column, the check under them, the band closes (2026-12-16)
+
+User (SME feedback on G2): "separate the plus minus button for each column, like plus and minus button for hundred column will
+be just below the hundred column, same for tens and ones, and check button will be below; we need more space so after
+completion of instruction close the instruction panel, just like we did in file2, so that we'll have space, and yet again we
+need to utilize max space as possible".
+
+1. One [− block +] box per column (app.js HTO.sources opt.split, style.css .pvh-one), each centred under its column's middle,
+   kept inside the stage; दहाई and इकाई are narrow, so those two boxes stay 14 px apart (the दहाई box gives way, 20 px left of
+   its column's middle). The buttons 68 px (were 60 - T3's size; the room is there, a bigger target). Everything else as it was:
+   − takes one away, a block tapped in the table goes back, the guided step pulses the one right button with the hand on it,
+   the locked column's box greys.
+2. The check button under the boxes, in the middle of the table (was beside the one bar).
+3. The instruction band closes into Swiftie's circle once «356 बनाइए» is said - File2's way (round 2, point 8: body.band-mini,
+   HTO.closeBand): the page is laid out for the whole height (HTO.AREA.full, from the stage's top: the number, then the
+   table, the boxes, the check), shown a little smaller under the open band while the line plays (HTO.bandIntro: scale .94
+   about the bottom middle, its top under the band), and grows into its place as the band goes. The circle and its speaker
+   stay; while the band is closed the page is not clipped at the band's line (style.css body.band-mini .slide-stage). Every
+   page opens with the band open (mountSlideNow takes the class off). Only G2 closes it.
+4. Max space: the table stays 1252 × 268 (the stage's full width) - its blocks are already as big as the width allows
+   (4 hundreds in one row; two rows would need 395 px for 190 px rods and would come out smaller), so the height won is
+   spent on the bigger buttons and the check's own row, and the whole stands centred (number 122, table 218-486, boxes
+   506-600, check 614-676).
+5. Cache ?v=20261216a (style.css, app.js) in both html files.
+
+Checked (muted Chrome, G2 = slide 5): the band open with the page under it, scale .94; the band gone after the line, scale 1,
+the number whole (599-734 × 122-200) clear of Swiftie's circle (its bottom 150); the boxes under their columns (सैकड़ा middle 443
+/ box 440, दहाई 971 / 951, इकाई 1197 / 1195), 14 px between दहाई and इकाई; 3 / 5 / 6 taps + check → correct: the boxes and the
+check fade, the table grows (267-535), the digit boxes 3 / 5 / 6 light with the line; the next page opens with the band back.
+A wrong check (2 hundreds): «ध्यान से देखिए…» with the wiggle; the 2nd: the सैकड़ा + alone live and pulsing, the hand on it; the
+hundreds right → locked (grey box), the दहाई + pulses with the hand. T3's + box and the game's bar as before (108 / 88 px gaps).
+0 page errors, 0 4xx. Shots: scratchpad r8/g2_c_1open.png, g2_c_2closed.png, g2_c_3built.png, g2_d_4b_said.png, g2_e_w3.png.
+
 # MT03A01_L01_S05 — the cover's title: one thin white stroke, a blue fill (2026-12-15)
 
 User: "it has two stroke, and its too thick which does not looks good, also change the font color the yeelow color doesn't

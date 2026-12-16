@@ -3358,6 +3358,23 @@ html.dev-frame169 .stage-wrap::after{content:"";position:absolute;inset:0;pointe
    each side of the thin line - a half's + and the next half's block 108 px apart (were 54) */
 .pv-src-bar.pvh-srcbar .pv-src-div{margin:16px 27px;}
 @media (prefers-reduced-motion:reduce){ .pv-src-bar.pvh-srcbar.pvh-pm .pv-plus.pulse{animation:none;} }
+/* (user 2026-12-16, SME feedback on G2: "separate the plus minus button for each column … check button will be below … close the
+   instruction panel after the instruction, like File2 … utilize max space") */
+/* the instruction band closes into Swiftie's circle after its line (File2 round 2, point 8: body.band-mini - app.js HTO.closeBand);
+   the circle and its speaker stay. Every page opens with it open (mountSlideNow) */
+.prompt-band{transition:clip-path .5s cubic-bezier(.45,.05,.35,1),opacity .35s ease .15s;clip-path:inset(0 0 0 0 round 999px);}
+body.band-mini .prompt-band{clip-path:inset(0 100% 0 0 round 999px);opacity:0;pointer-events:none;}
+body.band-mini .slide-stage{overflow:visible;}   /* the band's room is the page's now - nothing of it is clipped there (File2's .slide-stage:has(.pvs-vc)) */
+/* G2's [− block +] box, one per column (sources opt.split): a little tighter than the three-in-one bar; T3's [block +] box the
+   same way (user 2026-12-16: "do the same for buttons in t3") */
+.pv-src-bar.pvh-srcbar.pvh-pm.pvh-one .pv-src{padding:0 10px;gap:10px;}
+.pv-src-bar.pvh-srcbar.pvh-one:not(.pvh-pm) .pv-src{padding:0 12px;gap:12px;}
+/* (user 2026-12-16: "decrease the size of plus and minus buttons and its cards") 56 px buttons in a 76 px card (were 68 / 94) */
+.pv-src-bar.pvh-srcbar.pvh-one .pv-plus{width:56px;height:56px;font-size:46px;line-height:56px;}
+/* (user 2026-12-16: "when other buttons are disabled then gray out the blocks of that button's card as well") a card with neither
+   button live (app.js G2 sync: .idle): its block greys as its buttons do */
+.pv-src-bar.pvh-srcbar.pvh-pm.pvh-one .pv-src.idle .pv-src-blk{opacity:.4;filter:grayscale(.85);transition:opacity .2s,filter .2s;}
+@media (prefers-reduced-motion:reduce){ .prompt-band{transition:none;} }
 /* (SME 2026-12-09, point 10: "the box made in each digit … should have either pulse and glow effect") a digit being said no longer
    gets a yellow box: it glows (a warm halo round the figure itself) and breathes while it is lit */
 .pvh-n.pvh-lit,.pvh-dg.pvh-lit,.tt-tk-body .pvh-n.pvh-lit{background:none;box-shadow:none;border-radius:0;

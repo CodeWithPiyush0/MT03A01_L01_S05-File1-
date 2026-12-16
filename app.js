@@ -4586,6 +4586,7 @@ function mountSlideNow(idx){
   state.audioReplays = 0; state.gateNavUntilAudio = false; state.endBtnPending = false;
   state.speakerLive = undefined; state.seqTalk = false; state.slideDone = false;   // [QA BUG_09/07] the speaker, per page
   document.body.classList.remove("spk-done");
+  document.body.classList.remove("band-mini");   // (user 2026-12-16) a page that closes the instruction band (G2 - HTO.closeBand) does it for itself: every page opens with it open
   state.replayAudio = null;   // a module may set a slide-specific replay (e.g. teach slides whose
                               // audio roles aren't in the autoPlayChain order); else the chip replays the chain
   state.ownsAudio = false;    // a module that drives its OWN audio sequence sets this → skip autoPlayChain
@@ -6933,7 +6934,10 @@ const HTO = (function(){
   /* tut.sw: Swiftie's corner of the tutorial card (his right edge, the top of his head) - nothing grows into it */
   /* tut: inside the tutorial card (52 px from every stage edge, 10 px border - style.css .tut-card.tc-pv), 20 px clear of
      the border; its bottom stays above the → button. sw: Swiftie's corner (his right edge, the top of his head) */
-  const AREA = { tut: { x0: 82, x1: 1251, y0: 80, y1: 590, sw: { x: 214, y: 505 } }, main: { x0: 40, x1: 1293, y0: 146, y1: 735 } };
+  /* full (user 2026-12-16, G2): the whole height once the instruction band has closed (closeBand, below) - from the stage's
+     top. Swiftie's circle stays (18..150 px down, up to 150 across): a full-width table must start 152 or lower - G2 puts its
+     number (78 px) first, so its table starts at 158 */
+  const AREA = { tut: { x0: 82, x1: 1251, y0: 80, y1: 590, sw: { x: 214, y: 505 } }, main: { x0: 40, x1: 1293, y0: 146, y1: 735 }, full: { x0: 40, x1: 1293, y0: 62, y1: 735 } };
   Object.values(AREA).forEach(a =>{ a.w = a.x1 - a.x0; a.h = a.y1 - a.y0; a.cx = (a.x0 + a.x1) / 2; a.cy = (a.y0 + a.y1) / 2; });
 
   function sizes(s){
@@ -6957,11 +6961,16 @@ const HTO = (function(){
     const oRow = o.oRow || 5, oRows = Math.max(1, Math.ceil(cap.o / oRow));
     const head = Math.round(Math.min(64, Math.max(34, 46 * s))), pad = S.pad, minC = Math.max(head * 2.7, 96 * s);
     const oc = Math.min(Math.max(cap.o, 1), oRow), tc = Math.max(cap.t, 1);
-    const hW = Math.max(minC, hRow * S.flatW + (hRow - 1) * S.gap + 2 * pad);
-    const tW = Math.max(minC, tc * S.rodW + (tc - 1) * S.rg + 2 * pad);
-    const oW = Math.max(minC, oc * S.G + (oc - 1) * S.cg + 2 * pad);
-    const inH = Math.max(hRows * S.rodH + (hRows - 1) * S.gap, oRows * S.cH + (oRows - 1) * S.cg, S.rodH);
-    return { S, cap, hRow, hRows, oRow, head, pad, hW, tW, oW, inH, W: hW + tW + oW, H: head + inH + 2 * pad };
+    /* o.tRows 2 (user 2026-12-16, G2: "see my file2, how it arranges the blocks of ones and tens in the pages where we arrange
+       hundred blocks in two rows" - File2 round 6, point 3): with the hundreds in two rows the tens stand in two rows as well,
+       half in each - the column as tall as the hundreds', half as wide; the ones five to a row as ever. o.minColW {h, t, o}:
+       a column no narrower than this (G2: its −/+ box has to fit under it) */
+    const tRows = o.tRows > 1 && tc > 1 ? 2 : 1, tPer = tRows > 1 ? Math.ceil(tc / 2) : tc, mcw = o.minColW || {};
+    const hW = Math.max(minC, mcw.h || 0, hRow * S.flatW + (hRow - 1) * S.gap + 2 * pad);
+    const tW = Math.max(minC, mcw.t || 0, tPer * S.rodW + (tPer - 1) * S.rg + 2 * pad);
+    const oW = Math.max(minC, mcw.o || 0, oc * S.G + (oc - 1) * S.cg + 2 * pad);
+    const inH = Math.max(hRows * S.rodH + (hRows - 1) * S.gap, oRows * S.cH + (oRows - 1) * S.cg, S.rodH, tRows * S.rodH + (tRows - 1) * S.gap);
+    return { S, cap, hRow, hRows, oRow, tRows, head, pad, hW, tW, oW, inH, W: hW + tW + oW, H: head + inH + 2 * pad };
   }
   /* the biggest s whose table fits w x h - the best of a few hundreds-per-row */
   function fit(o, w, h, sMax){
@@ -6994,6 +7003,13 @@ const HTO = (function(){
         const step = c > 1 ? Math.min(S.flatW + S.gap, (hW - 2 * pad - S.flatW) / (c - 1)) : 0, gw = (c - 1) * step + S.flatW;
         const rh = rows > 1 ? Math.min(S.rodH + S.gap, (inH - S.rodH) / (rows - 1)) : 0, gh = (rows - 1) * rh + S.rodH;
         return { x: colX.h + (hW - gw) / 2 + (i % per) * step, y: top + (inH - gh) / 2 + r * rh }; }
+      if(k === "t" && g.tRows > 1 && n > 1){
+        /* two rows, half in each (File2's): a short second row centred under the first */
+        const per = Math.ceil(n / 2), r = Math.floor(i / per), col = i % per;
+        const step = per > 1 ? Math.min(S.rodW + S.rg, (tW - 2 * pad - S.rodW) / (per - 1)) : 0, gw = (per - 1) * step + S.rodW;
+        const rh = Math.min(S.rodH + S.gap, inH - S.rodH), gh = rh + S.rodH;
+        const c0 = (per - Math.min(per, n - r * per)) * step / 2;
+        return { x: colX.t + (tW - gw) / 2 + c0 + col * step, y: top + (inH - gh) / 2 + r * rh }; }
       if(k === "t"){ const step = n > 1 ? Math.min(S.rodW + S.rg, (tW - 2 * pad - S.rodW) / (n - 1)) : 0, gw = (n - 1) * step + S.rodW;
         return { x: colX.t + (tW - gw) / 2 + i * step, y: top + (inH - S.rodH) / 2 }; }
       const fitRow = Math.max(1, Math.floor((oW - 2 * pad + S.cg) / (S.G + S.cg))), per = Math.min(g.oRow, fitRow);
@@ -7300,8 +7316,13 @@ const HTO = (function(){
      its own button) - here a half for each kind asked; h: its height */
   /* opt.minus (G2 - SME 2026-12-09, point 6: "add minus button which is missing"): each half is [− block +], two buttons of the
      same make (b.mi, b.dot); the half itself is no button then */
+  /* opt.split (user 2026-12-16, G2: "separate the plus minus button for each column"): one box per kind, each its own
+     .pv-src-bar (S[k].bar; S.bars all of them) - placed one by one by the page, not as one bar */
   function sources(par, kinds, h, opt){
     const pm = !!(opt && opt.minus);
+    if(opt && opt.split){ const S = { bars: [] };
+      kinds.forEach(k =>{ const s = sources(par, [k], h, { minus: pm }); s.bar.classList.add("pvh-one"); S[k] = s[k]; S[k].bar = s.bar; S.bars.push(s.bar); });
+      return S; }
     const bar = add(par, "div", "pv-src-bar pvh-srcbar pv-hide" + (pm ? " pvh-pm" : ""), "height:" + px(h)), S = {};
     kinds.forEach((k, i)=>{ if(i) add(bar, "i", "pv-src-div");
       const b = add(bar, pm ? "div" : "button", "pv-src pvh-src-" + k); if(!pm) b.type = "button"; b._kind = k;
@@ -7328,8 +7349,30 @@ const HTO = (function(){
     G.animate([{ scale: "1" }, { scale: String(k) }], { duration: ms, easing: "cubic-bezier(.45,.05,.35,1)" }); G.style.scale = String(k);   // (build 4: the move's own ease - no overshoot)
     PVSFX.move(); return glide(G, { x: cx - lc, y: A.cy - hC / 2 }, ms, false).catch(()=>{}); }
 
+  /* (user 2026-12-16, G2: "after completion of instruction close the instruction panel, just like we did in file2, so that we'll
+     have space") as File2 (round 2, point 8): the instruction band closes into Swiftie's circle (body.band-mini - style.css; the
+     circle and its speaker stay). A page laid out for the whole height (AREA.full) shows smaller under the open band first -
+     bandIntro(G, A, top): its group scaled about the area's bottom middle so its top (stage px) sits under the band; closeBand:
+     the band goes and the group grows into its place. Every page opens with the band open (mountSlideNow) */
+  const BAND_Y = AREA.main.y0 + 12;   // the open band's bottom edge, a little clear
+  function bandIntro(G, A, top){ const k = Math.min(1, (A.y1 - BAND_Y) / Math.max(1, A.y1 - top));
+    G.style.transformOrigin = px(A.cx - G._x) + " " + px(A.y1 - G._y); G.style.scale = k < .999 ? String(k) : "1"; return k; }
+  async function closeBand(C, G){ if(document.body.classList.contains("band-mini")) return;
+    document.body.classList.add("band-mini"); try{ PVSFX.move(); }catch(e){}
+    const k = parseFloat((G && G.style.scale) || "1");
+    if(G && k < .999){ if(!K.reduce()) G.animate([{ scale: String(k) }, { scale: "1" }], { duration: 560, easing: "cubic-bezier(.45,.05,.35,1)" }); G.style.scale = "1"; }
+    await C.wait(600); }
+
+  /* (user 2026-12-16, G2 then T3: "do the same for buttons in t3") the per-column boxes (sources opt.split): each at its column's
+     middle (xOf(k), the group's px = the stage's), inside the stage, neighbours 14 px apart - a narrow column's box pushes the
+     one on its left over */
+  function placeBoxes(B, xOf, y){ const GAP = 14, ks = KINDS.filter(k => B[k]), bw = {}, bx = {};
+    ks.forEach(k =>{ bw[k] = B[k].bar.offsetWidth; bx[k] = Math.max(12, Math.min(1321 - bw[k], xOf(k) - bw[k] / 2)); });
+    for(let i = ks.length - 1; i > 0; i--){ const a = ks[i - 1], b = ks[i]; if(bx[a] + bw[a] + GAP > bx[b]) bx[a] = bx[b] - GAP - bw[a]; }
+    ks.forEach(k => setXY(B[k].bar, bx[k], y)); }
+
   return { FLAT, WORD, KINDS, SRC, AREA, split3, placeVal, sizes, blk, geom, fit, mat, digitRow, num3, expansion, machine, group, scene, waiting, cu, fx,
-           amber, lit, flash, pulse, nudgeOn, note, fuseSfx, burst, sources, checkBtn, quiet, grow };
+           amber, lit, flash, pulse, nudgeOn, note, fuseSfx, burst, sources, checkBtn, quiet, grow, bandIntro, closeBand, placeBoxes };
 })();
 const HTO_JOIN = HTO.FLAT.JOIN;
 
@@ -7494,13 +7537,18 @@ PVModules.HTO_MAT = {
        SME's "not 231 = 200 + 30 + 1"); the table and the + box come in under it (all of it centred again); the hand builds the hundreds, the child the tens and
        the ones (only that half of the box live); the box goes, the rest centres; the number and its parts lit as said ---- */
     if(mode === "decompose"){
-      const rowH = 82, gT = 22, gB = 20, barH = 104, topH = rowH;
-      const F = HTO.fit({ cap: D3 }, A.w, A.h - (topH + gT + gB + barH), 2.6);
+      /* (user 2026-12-16: "now do the same for buttons in t3" - after G2) one [block +] box per column, under its column's middle
+         (sources opt.split, placeBoxes), 76 tall with a 56 px + (were one bar of three halves, 104 / 68); the दहाई and इकाई
+         columns kept just wide enough for their boxes (minColW). A half that is off greys as a whole, block and +, as before */
+      const rowH = 82, gT = 22, gB = 20, barH = 76, topH = rowH;
+      const B = HTO.sources(G, HTO.KINDS, barH, { split: true });
+      const MCW = { t: B.t.bar.offsetWidth + 24, o: B.o.bar.offsetWidth + 24 };
+      const F = HTO.fit({ cap: D3, minColW: MCW }, A.w, A.h - (topH + gT + gB + barH), 2.6);
       const E = HTO.expansion(G, n, A.cx, 0, rowH, false), P = E.parts;
       const top = HTO.num3(G, n, A.cx, 0, rowH, "pvh-top");
-      const M = HTO.mat(G, { cx: A.cx, y: topH + gT, s: F.s, hRow: F.hRow, cap: D3 });
+      const M = HTO.mat(G, { cx: A.cx, y: topH + gT, s: F.s, hRow: F.hRow, cap: D3, minColW: MCW });
       const yBar = M.y + M.H + gB;
-      const B = HTO.sources(G, HTO.KINDS, barH); B.place(A.cx, yBar);
+      HTO.placeBoxes(B, k => M.cx(k), yBar);
       const btn = B; HTO.KINDS.forEach(k => btn[k].classList.add("off"));
       [top, M.el].forEach(e => e.classList.add("pv-hide"));
       G.centre(A, 0, rowH);
@@ -7570,7 +7618,7 @@ PVModules.HTO_MAT = {
            each head's word glows and pops as the line names it (File8's beatHead) */
         await cu("table", { in: comeIn, h: ()=> M.beatHead("h"), t: ()=> M.beatHead("t"), o: ()=> M.beatHead("o") }, { in: .05, h: .19, t: .37, o: .53 });
         comeIn(); await moving; C.guard();
-        await C.wait(300); K.show(B.bar); await G.centre(A, 0, yBar + barH, 700); C.guard();
+        await C.wait(300); B.bars.forEach(b => K.show(b)); await G.centre(A, 0, yBar + barH, 700); C.guard();
         /* the hundreds by the hand (the deck: "auto tapping using hand nudge"); the other two halves stay off */
         const H = K.hand(sc); let tapping = null;
         btn.h.classList.remove("off"); M.lightCol("h");
@@ -7580,8 +7628,8 @@ PVModules.HTO_MAT = {
         busy = false;
         await childStep("t"); C.guard();
         await childStep("o"); C.guard();
-        fin = true; busy = true; stopNudge(); B.bar.classList.add("pv-gone");
-        /* the box goes; the sentence and the table grow into the room it leaves (as G2), centred */
+        fin = true; busy = true; stopNudge(); B.bars.forEach(b => b.classList.add("pv-gone"));
+        /* the boxes go; the sentence and the table grow into the room they leave (as G2), centred */
         await HTO.grow(G, A, M.y + M.H, M.W); C.guard();
         const doneFx = { num: ()=>{ HTO.KINDS.forEach(k => HTO.flash(P[k], 1100)); setSwMood("happy"); },
                          h: ()=>{ HTO.flash(P.h, 900); M.beatCol("h", 120); }, t: ()=>{ HTO.flash(P.t, 900); M.beatCol("t", 90); }, o: ()=>{ HTO.flash(P.o, 900); M.beatCol("o", 80); } },
@@ -7692,19 +7740,40 @@ PVModules.HTO_MAT = {
        (no wiggle, no pulsing blocks). Wrong (File8's game): 1st - the wrong columns wiggle with «ध्यान से देखिए…»; from the 2nd -
        one wrong column at a time, «इसमें सैकड़ा कम / ज़्यादा है।» with only the button that puts it right live, pulsing, the hand on
        it; right, it locks and the next; then the check pulses. Right: the box and the button go and the table grows ---- */
-    const tH = 78, gT = 18, gB = 22, barH = 104, dz = 76, gD = 16;
+    /* (user 2026-12-16, SME feedback: "separate the plus minus button for each column, like plus and minus button for hundred
+       column will be just below the hundred column, same for tens and ones, and check button will be below; we need more space
+       so after completion of instruction close the instruction panel, just like we did in file2; utilize max space as possible")
+       one [− block +] box per column, centred under it (kept inside the stage); the check button under them, in the middle. The
+       page is laid out for the whole height (AREA.full - the band closes once «356 बनाइए» is said), shown smaller under the
+       open band till then (HTO.bandIntro / closeBand) */
+    const AF = HTO.AREA.full;
+    /* (user 2026-12-16: "the buttons below the ones column look bigger as the ones column is small, do one thing, arrange the
+       hundred blocks two blocks per row and arrange the tens and ones blocks in such a way that max space can utilize and
+       buttons below also look better"; then "see my file2, how it arranges the blocks of ones and tens in the pages where we
+       arrange hundred blocks in two rows, implement something like that") File2's two-row table (its round 6): the hundreds
+       two to a row, the tens in two rows as well (half in each), the ones five to a row, the blocks close together and the
+       table no wider than they need - centred. The दहाई and इकाई columns are kept just wide enough for their −/+ boxes
+       (minColW), so each box sits inside its column */
+    /* (user 2026-12-16: "move the number little upwards as there is some space at top, and this way the table can get little
+       bigger, I don't want to change the placement of buttons, also we can decrease the size of plus and minus buttons and its
+       cards") the page from 24 px down (AG - the number up by Swiftie's head, the table under it from ~116), the boxes 76 tall
+       with 56 px buttons (style.css .pvh-one; were 94 / 68), the gaps a little tighter; the table never reaches Swiftie's
+       circle (its left edge 166 or more) */
+    const AG = Object.assign({}, AF, { y0: 24 }); AG.h = AG.y1 - AG.y0; AG.cy = (AG.y0 + AG.y1) / 2;
+    const tH = 78, gT = 14, gB = 16, barH = 76, gC = 10, chkH = 62, dz = 76, gD = 16;
     const cap = { h: D3.h + 1, t: D3.t + 1, o: D3.o + 1 }, MAX = cap;
-    const F = HTO.fit({ cap }, A.w, A.h - (tH + gT + gB + barH), 2.4);
-    const top = HTO.num3(G, n, A.cx, 0, tH, "pvh-target");
-    const M = HTO.mat(G, { cx: A.cx, y: tH + gT, s: F.s, hRow: F.hRow, cap });
+    const B = HTO.sources(G, HTO.KINDS, barH, { minus: true, split: true }), chk = HTO.checkBtn(G, "जाँचें");
+    const MCW = { t: B.t.bar.offsetWidth + 24, o: B.o.bar.offsetWidth + 24 };
+    const F = HTO.fit({ cap, hRow: 2, tRows: 2, minColW: MCW }, Math.min(AG.w, 2 * (AG.cx - 166)), AG.h - (tH + gT + gB + barH + gC + chkH), 2.4);
+    const top = HTO.num3(G, n, AG.cx, 0, tH, "pvh-target");
+    const M = HTO.mat(G, { cx: AG.cx, y: tH + gT, s: F.s, hRow: F.hRow, tRows: 2, cap, minColW: MCW });
     const yBar = M.y + M.H + gB;
-    const B = HTO.sources(G, HTO.KINDS, barH, { minus: true }), chk = HTO.checkBtn(G, "जाँचें");
     const D = HTO.digitRow(G, M, M.y + M.H + gD, dz); D.classList.add("pv-hide");
-    /* the + box and the button, side by side, centred */
-    { const bw = B.bar.offsetWidth, cw = chk.offsetWidth || 170, gap = 28, x = A.cx - (bw + gap + cw) / 2;
-      K.setXY(B.bar, x, yBar); K.setXY(chk, x + bw + gap, yBar + (barH - (chk.offsetHeight || 62)) / 2); }
+    HTO.placeBoxes(B, k => M.cx(k), yBar);   // each under its column's middle
+    K.setXY(chk, AG.cx - (chk.offsetWidth || 170) / 2, yBar + barH + gC);
     [top, M.el, chk].forEach(e => e.classList.add("pv-hide"));
-    G.centre(A, 0, yBar + barH);
+    G.centre(AG, 0, yBar + barH + gC + chkH);
+    HTO.bandIntro(G, AG, G._y);
     const cnt = k => M.list[k].length;
     let guided = null, solving = false, wrong = 0, fin = false, busy = true, idleT = 0, last = "prompt";
     const locked = new Set();
@@ -7720,6 +7789,9 @@ PVModules.HTO_MAT = {
         b.dot.disabled = !canAdd(k); b.mi.disabled = !canTake(k);
         b.dot.classList.toggle("pulse", guided === k && canAdd(k)); b.mi.classList.toggle("pulse", guided === k && canTake(k));
         b.classList.toggle("done", locked.has(k) && !fin);
+        /* (user 2026-12-16: "when other buttons are disabled then gray out the blocks of that button's card as well … so that kid
+           does not get confused") neither button live - the card's block greys with them (style.css .pvh-one .pv-src.idle) */
+        b.classList.toggle("idle", !canAdd(k) && !canTake(k));
         M.lightCol(k, guided === k && !busy);
         M.list[k].forEach(x => x.classList.toggle("pvh-tap", canTake(k))); });
       const can = !busy && !fin && !guided && HTO.KINDS.some(k => cnt(k) > 0);
@@ -7770,8 +7842,8 @@ PVModules.HTO_MAT = {
         GameBus.emit("hto_built", { slide_id: slide.id, phase: slide.phase, value: wrong === 0, first_try: wrong === 0, attempts: wrong + 1, latency_ms: Date.now() - state.slideStart });
         sfxCorrect(); try{ confettiCannon(); }catch(e){} setSwMood("happy"); C.late = wrong > 0;
         /* the box and the button go; the table grows into the room they leave */
-        B.bar.classList.add("pv-gone"); chk.classList.add("pv-gone"); K.show(D);
-        await HTO.grow(G, A, D._y + dz, M.W);
+        B.bars.forEach(b => b.classList.add("pv-gone")); chk.classList.add("pv-gone"); K.show(D);
+        await HTO.grow(G, AG, D._y + dz, M.W);
         const say = x =>{ HTO.KINDS.forEach(j => M.lightCol(j, j === x)); D.set(x, D3[x]); HTO.flash(D.box[x], 1000); HTO.flash(top.digit(x), 1000); M.beatCol(x, 90); };
         await HTO.cu(C, "correct", { h: ()=> say("h"), t: ()=> say("t"), o: ()=> say("o"), n: ()=>{ M.lightCol("o", false); HTO.flash(top, 1400); } },
                      { h: .2, t: .4, o: .6, n: .8 }).catch(()=>{});
@@ -7794,8 +7866,10 @@ PVModules.HTO_MAT = {
       if(C.alive()) setSwMood("point");
     });
     K.run(C, async ()=>{
-      K.show(top); K.showTable({ el: M.el }); K.show(B.bar); K.show(chk); await C.wait(250);
+      K.show(top); K.showTable({ el: M.el }); B.bars.forEach(b => K.show(b)); K.show(chk); await C.wait(250);
       await speak("prompt");
+      /* (user 2026-12-16) «356 बनाइए» said: the band closes into Swiftie's circle; the page grows into the whole height */
+      await HTO.closeBand(C, G);
     });
   }
 };

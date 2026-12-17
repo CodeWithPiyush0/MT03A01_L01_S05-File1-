@@ -1,3 +1,33 @@
+# MT03A01_L01_S05 — QA: the speaker back with Swiftie after a wrong attempt; the hand on the "next" button (2026-12-17)
+
+User (QA): "1) did you removed the hand nudge on next button in the file part (not the game part)? as in the live version the hand
+nudge still appears on the next button. 2) After wrong attmept swifty get sad in instruction panel, and speaker button get disabled
+which is correct but there is sligh delay in enabling speaker button which is an issue".
+
+1. The hand on the "next" button - nothing to change, checked instead. In the lesson part the engine never points the hand at
+   आगे (nudgeNavBtn has been a no-op since the QA checklist's [04]: "never at आगे, शुरू करें, or any other button"), and G2's
+   check button (जाँचें) lost its hand in the 6th round of 2026-12-16 (commit 5c6094e, cache 20261216f): the check pulses where
+   the hand went. A live version that still shows the hand on it is older than that commit (or holds the old app.js - the cache
+   name changed with it, so a fresh load brings the new one).
+2. The speaker after a wrong attempt. Measured: Swiftie back to normal the instant the wrong line ends; the speaker live
+   0.84 s later (the engine's fixed 0.7 s hold after every clip - user 2026-11-20, "so it never flashes blue between two
+   lines" - plus the chip's own 0.13 s fade). Now (app.js setPlaying): the line over and the page WAITING FOR THE CHILD (its
+   build / cards / keypad step live and not busy - pvReplay's waits, read once the line's end work has run: state.pvWaiting),
+   the hold is dropped and the speaker is back at once, with Swiftie; the chip repainted then (state.pvSync), not at the next
+   120 ms tick. Between two lines of a page (its step busy) the 0.7 s hold stays, so nothing flashes blue between them. The
+   → button, held while a voice plays, comes back at the same moment as the speaker, as before.
+3. Cache ?v=20261217a (app.js; style.css unchanged) in both html files.
+
+Checked (muted Chrome, G2 = slide 5): 2 hundreds + check (wrong): line end → Swiftie back +0 ms, speaker live +160 ms (was
++844); the 2nd check (the सैकड़ा line, the hand on the +): +138 ms (was +825) - the remainder is the chip's fade. G1 (a wrong
+digit) and G3 (a card): no short live spell before a line (no flash between lines); slides 0-14 mount, 0 page errors, 0 4xx.
+The hand sweep (G2 with 356 built through three reminders, after the 1st wrong check, and with every column right and the check
+pulsing; T1-T4 with आगे on, 30 s each): no hand in any of them; in the guided step the hand on the दहाई + (the solved state - every column right, the check pulsing, no hand - as checked in the 6th round of 2026-12-16; that path is unchanged).
+Shots: scratchpad r8/g2spk_after.png, g2hand_a.png, g2hand_b.png.
+
+Note (not done, for the user): File2 has the same 0.7 s hold (its setPlaying), so its speaker lags Swiftie the same way after
+a wrong attempt.
+
 # MT03A01_L01_S05 — G2 only: no hand on the check (its pulse instead); a wrong attempt lights the digits alone (2026-12-16, 6th)
 
 User: "there is two issue in this file, in g2, the position of hand nudge on check button is not right so remove hand nudge, only
